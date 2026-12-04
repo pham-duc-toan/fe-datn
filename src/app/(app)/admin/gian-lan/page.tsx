@@ -20,10 +20,10 @@ import { UserName } from "@/components/common/user-name";
 import { api, post } from "@/lib/api";
 import { formatDateTime, formatDuration, formatNumber } from "@/lib/format";
 import { FRAUD_TYPE, genericStatus } from "@/lib/labels";
-import type { Paged } from "@/lib/types";
+import type { Paged, PublicProfile } from "@/lib/types";
 import { useUrlPage, useUrlState } from "@/lib/use-url-state";
 
-type Case = { id: string; type: string; projectId: string | null; userIds: string[]; evidence: Record<string, unknown>; status: string; createdAt: string; updatedAt: string; resolvedAt: string | null; note: string | null; blocked: boolean };
+type Case = { id: string; type: string; projectId: string | null; userIds: string[]; evidence: Record<string, unknown>; status: string; createdAt: string; updatedAt: string; resolvedAt: string | null; note: string | null; blocked: boolean; penalties: { userId: string; points: number; before: number; after: number }[] };
 type CaseDetail = Case & { users: { userId: string; submissions: number; medianWorkSeconds: number | null; reputation: number | null }[] };
 
 const sec = (v: unknown) => (typeof v === "number" ? (v >= 3600 ? formatDuration(v) : `${formatNumber(v, v < 10 ? 1 : 0)} giây`) : "—");
@@ -47,9 +47,20 @@ function Evidence({ ev }: { ev: Record<string, unknown> }) {
 
 function Detail({ id, onDone }: { id: string; onDone: () => void }) {
   const q = useQuery({ queryKey: ["fraud", id], queryFn: () => api<CaseDetail>(`/quality/admin/fraud-cases/${id}`) });
+  const ids = q.data?.userIds ?? [];
+  // Tên hiển thị cho ô chọn người bị trừ uy tín (hồ sơ nhiều tài khoản — có thể có người vô tội dùng chung mạng).
+  const ten = useQuery({
+    queryKey: ["public-profiles", ids],
+    queryFn: () => api<PublicProfile[]>("/users/public", { query: { ids: ids.join(",") } }),
+    enabled: ids.length > 1,
+  });
   if (q.isPending) return <Loading />;
   if (!q.data) return null;
   const c = q.data;
+  const tenCua = (u: string) => {
+    const p = ten.data?.find((x) => x.userId === u);
+    return p ? `${p.displayName} (@${p.username})` : "tài khoản " + u.slice(0, 8);
+  };
   return (
     <div className="space-y-4 px-4 pb-6">
       <p className="text-sm">
@@ -85,6 +96,16 @@ function Detail({ id, onDone }: { id: string; onDone: () => void }) {
           ))}
         </TableBody>
       </Table>
+      {c.penalties.length > 0 && (
+        <div className="space-y-1 text-sm">
+          <p className="font-medium">Đã trừ uy tín</p>
+          {c.penalties.map((p) => (
+            <p key={p.userId}>
+              <UserName id={p.userId} />: trừ {p.points} điểm ({p.before} → {p.after})
+            </p>
+          ))}
+        </div>
+      )}
       <div className="space-y-2">
         <p className="text-sm font-medium">Bằng chứng</p>
         <Evidence ev={c.evidence} />
@@ -103,12 +124,30 @@ function Detail({ id, onDone }: { id: string; onDone: () => void }) {
             trigger={<Button variant="destructive">Xác nhận gian lận</Button>}
             title="Xác nhận gian lận"
             destructive
+            description="Có thể khoá tài khoản, trừ uy tín, hoặc cả hai. Người bị trừ uy tín nhận được thông báo kèm ghi chú."
             fields={[
-              { name: "note", label: "Ghi chú (làm lý do khoá)", type: "textarea", required: true },
+              { name: "note", label: "Ghi chú (lý do — người bị trừ uy tín sẽ đọc được)", type: "textarea", required: true },
               { name: "blockAccounts", label: "Khoá mọi tài khoản trong hồ sơ", type: "checkbox", defaultValue: true },
+              {
+                name: "penalty",
+                label: "Trừ uy tín (số điểm)",
+                type: "number",
+                placeholder: "Để trống nếu không trừ",
+                hint: "Từ 1 đến 100, thấp nhất về 0. Uy tín sẽ tăng dần lại khi người đó làm tốt các bài sau.",
+              },
+              ...(c.userIds.length > 1
+                ? c.userIds.map((u) => ({ name: `tru_${u}`, label: `Trừ uy tín của ${tenCua(u)}`, type: "checkbox" as const, defaultValue: true }))
+                : []),
             ]}
             onConfirm={async (v) => {
-              await post(`/quality/admin/fraud-cases/${id}/resolve`, { action: "confirm", note: v.note, blockAccounts: v.blockAccounts === true });
+              const diem = String(v.penalty ?? "").trim();
+              await post(`/quality/admin/fraud-cases/${id}/resolve`, {
+                action: "confirm",
+                note: v.note,
+                blockAccounts: v.blockAccounts === true,
+                reputationPenalty: diem ? Number(diem) : null,
+                penalizedUserIds: diem && c.userIds.length > 1 ? c.userIds.filter((u) => v[`tru_${u}`] === true) : null,
+              });
               onDone();
             }}
           />
@@ -201,6 +240,7 @@ export default function FraudPage() {
                         <TableCell>
                           <StatusBadge entry={genericStatus(c.status)} />
                           {c.blocked && <span className="ml-1 text-xs text-destructive">đã khoá</span>}
+                          {c.penalties?.length > 0 && <span className="ml-1 text-xs text-destructive">đã trừ uy tín</span>}
                         </TableCell>
                         <TableCell className="text-right">
                           <Button size="xs" variant="outline" onClick={() => setOpen(c.id)}>

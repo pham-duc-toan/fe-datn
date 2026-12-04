@@ -8,7 +8,7 @@ import { ToneBadge } from "@/components/common/status-badge";
 import { QueryState } from "@/components/common/states";
 import { UserName } from "@/components/common/user-name";
 import { api } from "@/lib/api";
-import { formatDateTime, formatNumber } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
 import { FINISH_REASON } from "@/lib/labels";
 import type { Project } from "@/lib/types";
 
@@ -28,7 +28,6 @@ type Summary = {
   notApplicable: number;
   goldAnswers: number;
   goldAccuracyPercent: number | null;
-  tools: { tool: string; krippendorffAlpha: number | null; fleissKappa: number | null; alphaMetric: string | null; itemCount: number; labelCount: number; computedAt: string | null }[];
   archivedAt: string | null;
 };
 type LabelerQ = {
@@ -44,12 +43,8 @@ type LabelerQ = {
   rewarded?: boolean | null;
   goldAnswers: number;
   goldAccuracyPercent: number | null;
-  dawidSkeneSkill: Record<string, number>;
   reputation: number | null;
-  stapleMask?: Record<string, { sensitivity: number; specificity: number; sampleCount: number }>;
 };
-
-const METRIC: Record<string, string> = { nominal: "danh nghĩa", interval: "khoảng", cer: "CER", kendall: "Kendall", set_f1: "1 − F1 tập đối tượng" };
 
 export function QualityTab({ project: p }: { project: Project }) {
   const sum = useQuery({ queryKey: ["quality", p.id], queryFn: () => api<Summary>(`/quality/projects/${p.id}/summary`) });
@@ -70,46 +65,6 @@ export function QualityTab({ project: p }: { project: Project }) {
               <StatCard label="Câu có đa số / hoà phiếu" value={`${s.agreed} / ${s.disputed}`} hint={`${s.samplesEvaluated} câu được so · ${s.labelCount} câu trả lời`} />
               <StatCard label="Đúng câu kiểm tra" value={s.goldAccuracyPercent !== null ? `${s.goldAccuracyPercent}%` : "—"} hint={`${s.goldAnswers} lượt trả lời`} />
             </div>
-            <Card>
-              <CardHeader>
-                <CardTitle>Mức đồng thuận theo công cụ</CardTitle>
-                <CardDescription>Krippendorff alpha: 1 = nhất trí hoàn toàn, ≤ 0 = như đoán bừa. Tính một lần sau khi chấm, khi đã đủ bài của mọi người.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                {s.tools.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">
-                    {s.gradedAt ? "Đang tính, vui lòng xem lại sau ít phút." : "Có sau khi dự án đóng thu bài và chấm xong."}
-                  </p>
-                ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Công cụ</TableHead>
-                      <TableHead>Alpha</TableHead>
-                      <TableHead>Fleiss&apos; kappa</TableHead>
-                      <TableHead>Thang đo</TableHead>
-                      <TableHead>Mẫu / nhãn</TableHead>
-                      <TableHead>Tính lúc</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {s.tools.map((t) => (
-                      <TableRow key={t.tool}>
-                        <TableCell className="font-medium">{t.tool}</TableCell>
-                        <TableCell>{formatNumber(t.krippendorffAlpha, 3)}</TableCell>
-                        <TableCell>{formatNumber(t.fleissKappa, 3)}</TableCell>
-                        <TableCell>{t.alphaMetric ? METRIC[t.alphaMetric] ?? t.alphaMetric : "—"}</TableCell>
-                        <TableCell>
-                          {t.itemCount} / {t.labelCount}
-                        </TableCell>
-                        <TableCell>{formatDateTime(t.computedAt)}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-                )}
-              </CardContent>
-            </Card>
           </>
         )}
       </QueryState>
@@ -117,7 +72,7 @@ export function QualityTab({ project: p }: { project: Project }) {
         <CardHeader>
           <CardTitle>Từng bài làm</CardTitle>
           <CardDescription>
-            Giống đa số = số câu khớp kết quả gộp / số câu so được (câu bỏ trống tính là không khớp). Kỹ năng Dawid–Skene (0–1) cần ≥ 5 nhãn, có sau khi chấm; STAPLE chỉ để tham khảo.
+            Giống đa số = số câu khớp kết quả gộp / số câu so được (câu bỏ trống tính là không khớp).
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -131,8 +86,6 @@ export function QualityTab({ project: p }: { project: Project }) {
                     <TableHead>Giống đa số</TableHead>
                     <TableHead>Câu kiểm tra</TableHead>
                     <TableHead>Kết quả</TableHead>
-                    <TableHead>Dawid–Skene</TableHead>
-                    <TableHead>STAPLE (nhạy / đặc hiệu)</TableHead>
                     <TableHead>Uy tín</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -158,20 +111,6 @@ export function QualityTab({ project: p }: { project: Project }) {
                             {!l.passed && l.rewarded === true && <ToneBadge tone="info">được thưởng (lấp suất)</ToneBadge>}
                           </span>
                         )}
-                      </TableCell>
-                      <TableCell className="text-xs">
-                        {Object.entries(l.dawidSkeneSkill).map(([k, v]) => (
-                          <div key={k}>
-                            {k}: {formatNumber(v, 2)}
-                          </div>
-                        ))}
-                      </TableCell>
-                      <TableCell className="text-xs">
-                        {Object.entries(l.stapleMask ?? {}).map(([k, v]) => (
-                          <div key={k}>
-                            {k}: {formatNumber(v.sensitivity, 2)} / {formatNumber(v.specificity, 2)}
-                          </div>
-                        ))}
                       </TableCell>
                       <TableCell>{l.reputation ?? "—"}</TableCell>
                     </TableRow>
