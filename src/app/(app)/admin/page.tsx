@@ -83,7 +83,7 @@ export default function AdminHome() {
   const [from, setFrom] = useState(daysAgo(29));
   const [to, setTo] = useState(isoDay(new Date()));
   const ov = useQuery({ queryKey: ["admin-overview", from, to], queryFn: () => api<Overview>("/admin/stats/overview", { query: { from, to } }) });
-  const rec = useQuery({ queryKey: ["reconciliation"], queryFn: () => api<{ healthy: boolean; entryCount: number; unbalancedEntries: string[]; balanceMismatches: string[]; negativeAccounts: string[]; brokenChain: number[] }>("/ledger/admin/reconciliation") });
+  const rec = useQuery({ queryKey: ["reconciliation"], queryFn: () => api<{ healthy: boolean; transferCount: number; grandTotal: number; balanceMismatches: string[]; negativeAccounts: string[] }>("/ledger/admin/reconciliation") });
   const health = useQuery({ queryKey: ["system-health"], queryFn: () => api<SystemHealth>("/admin/system-health"), refetchInterval: 60000 });
   const o = ov.data;
 
@@ -108,7 +108,7 @@ export default function AdminHome() {
           <AlertOctagon />
           <AlertTitle>Sổ cái không cân — sự cố nghiêm trọng về tiền</AlertTitle>
           <AlertDescription>
-            {rec.data.unbalancedEntries.length} bút toán lệch · {rec.data.balanceMismatches.length} số dư lệch · {rec.data.negativeAccounts.length} tài khoản âm · {rec.data.brokenChain.length} mắt xích hỏng
+            {rec.data.balanceMismatches.length} tài khoản có số dư không khớp lịch sử · {rec.data.negativeAccounts.length} tài khoản bị âm · tổng tiền toàn hệ thống lệch {formatNumber(rec.data.grandTotal)}đ
           </AlertDescription>
         </Alert>
       )}
@@ -119,7 +119,7 @@ export default function AdminHome() {
         <StatCard
           label="Đối soát sổ cái"
           value={rec.data ? rec.data.healthy ? <span className="flex items-center gap-1.5 text-emerald-600"><CheckCircle2 className="size-5" /> Cân</span> : <span className="text-destructive">Lệch</span> : "—"}
-          hint={rec.data ? `${formatNumber(rec.data.entryCount)} bút toán` : undefined}
+          hint={rec.data ? `${formatNumber(rec.data.transferCount)} lần chuyển tiền` : undefined}
         />
         <StatCard label="Tiền nạp" value={formatVnd(o?.depositsVnd)} />
         <StatCard label="Trả người làm" value={formatVnd(o?.labelerPayoutsVnd)} hint="Thưởng bài đạt + doanh thu link + hoa hồng" />
