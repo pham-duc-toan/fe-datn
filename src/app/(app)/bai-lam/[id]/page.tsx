@@ -13,8 +13,7 @@ import { PageHeader } from "@/components/common/page-header";
 import { KeyValue } from "@/components/common/misc";
 import { StatusBadge, ToneBadge } from "@/components/common/status-badge";
 import { ErrorState, Loading } from "@/components/common/states";
-import { Workspace } from "@/components/labeling/workspace";
-import { initialData } from "@/components/labeling/schema";
+import { AttemptReviewer } from "@/components/project/attempt-review";
 import { useProject } from "@/components/project/use-project";
 import { FreeTextNotice, hasFreeText, schemaToolKinds } from "@/components/project/free-text-notice";
 import { api, post } from "@/lib/api";
@@ -165,12 +164,10 @@ export default function AttemptPage() {
   const detail = useQuery({ queryKey: ["attempt", id], queryFn: () => api<Attempt>(`/tasks/attempts/${id}`) });
   const s = (mine.data ?? []).find((x) => x.attemptId === id) ?? null;
   const project = useProject(s?.projectId ?? detail.data?.projectId ?? "");
-  const [idx, setIdx] = useState(0);
 
   if (mine.isPending || detail.isPending) return <Loading />;
   if (detail.error) return <ErrorState error={detail.error} />;
   const a = detail.data!;
-  const q = a.questions[Math.min(idx, a.questions.length - 1)];
 
   return (
     <>
@@ -184,51 +181,7 @@ export default function AttemptPage() {
         description={`Bắt đầu ${formatDateTime(a.startedAt)}${a.submittedAt ? ` · nộp ${formatDateTime(a.submittedAt)}` : ""}`}
       />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="min-w-0 space-y-4">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm">Câu trả lời của bạn ({a.answeredCount}/{a.questionCount})</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-wrap gap-1.5">
-                {a.questions.map((x, i) => (
-                  <button
-                    key={x.sampleId}
-                    type="button"
-                    onClick={() => setIdx(i)}
-                    className={cn(
-                      "flex size-8 items-center justify-center rounded-md border text-xs tabular-nums",
-                      x.answer ? "border-emerald-300 bg-emerald-50 dark:bg-emerald-950/40" : "text-muted-foreground",
-                      i === idx && "ring-2 ring-primary",
-                    )}
-                  >
-                    {i + 1}
-                  </button>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-          {q && (
-            <>
-              <p className="text-sm font-medium">
-                Câu {idx + 1} {q.answer ? "" : "— bỏ trống"}
-              </p>
-              <Workspace
-                key={q.sampleId}
-                schema={a.labelSchema}
-                modality={q.modality}
-                fileUrl={q.fileUrl}
-                watermarkText={q.watermarkText}
-                content={q.content}
-                question={q.question}
-                metadata={q.metadata}
-                value={initialData(a.labelSchema, q.answer)}
-                readOnly
-                seed={q.sampleId}
-              />
-            </>
-          )}
-        </div>
+        <AttemptReviewer attempt={a} graded={!!s?.gradedAt} title="Câu trả lời của bạn" />
         <div className="space-y-4">
           {s ? <ResultCard s={s} freeText={hasFreeText(schemaToolKinds(a.labelSchema))} /> : <Loading />}
           {s && <AppealCard s={s} onDone={() => void qc.invalidateQueries({ queryKey: ["my-attempts"] })} />}

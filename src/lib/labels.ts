@@ -248,7 +248,8 @@ export const HISTORY_ACTION: Record<string, string> = {
 
 export const FRAUD_TYPE: Record<string, string> = {
   qua_nhanh: "Làm quá nhanh",
-  mot_nhan_lien_tuc: "Chọn một lớp liên tục",
+  /** Luật cũ đã bỏ (kiến trúc 3.45) — chỉ còn để hiện hồ sơ đã xử lý trước đây. */
+  mot_nhan_lien_tuc: "Chọn một lớp liên tục (luật cũ, đã bỏ)",
   chung_ip: "Nhiều tài khoản chung IP",
   chung_thiet_bi: "Nhiều tài khoản chung thiết bị",
 };

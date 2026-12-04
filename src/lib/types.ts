@@ -374,7 +374,26 @@ export type AttemptQuestion = {
   metadata: SampleMeta;
   answer: LabelData | null;
   answeredAt: string | null;
+  /** Chỉ câu kiểm tra (câu vàng) của bài ĐÃ CHẤM: đúng / sai (bỏ trống = sai). Không kèm đáp án. null = câu thường / chưa chấm. */
+  goldCorrect?: boolean | null;
 };
+
+/** Kết quả một câu thường khi xem lại bài (quality, kiến trúc 3.45). */
+export type ReviewResult = "match" | "mismatch" | "skipped" | "notCounted";
+
+/** GET /quality/projects/{p}/attempts/{a}/review — tính bằng việc nền; "pending" thì hỏi lại sau vài giây. */
+export type AttemptReview =
+  | { state: "notGraded" | "archived" | "pending" | "failed" }
+  | {
+      state: "ready";
+      computedAt: string;
+      majorityUsed: boolean;
+      counts: Record<ReviewResult, number>;
+      questions: { sampleId: string; result: ReviewResult; majority: LabelData | null }[];
+    };
+
+/** GET /tasks/admin/attempts/{id} — admin xem một bài bất kỳ. */
+export type AdminAttempt = { projectName: string; summary: AttemptSummary; attempt: Attempt };
 
 export type AttemptState = "inProgress" | "submitted" | "expired" | "cancelled";
 export type AppealState = "none" | "open" | "accepted" | "rejected";
