@@ -11,7 +11,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { PageHeader } from "@/components/common/page-header";
 import { Field, StatCard } from "@/components/common/misc";
 import { api } from "@/lib/api";
-import { daysAgo, formatDateTime, formatNumber, formatVnd, isoDay } from "@/lib/format";
+import { daysAgo, formatDate, formatDateTime, formatNumber, formatVnd, isoDay } from "@/lib/format";
+import type { DoiSoatSoCai } from "./doi-soat/page";
 
 type Overview = {
   auditSince: string | null;
@@ -83,7 +84,7 @@ export default function AdminHome() {
   const [from, setFrom] = useState(daysAgo(29));
   const [to, setTo] = useState(isoDay(new Date()));
   const ov = useQuery({ queryKey: ["admin-overview", from, to], queryFn: () => api<Overview>("/admin/stats/overview", { query: { from, to } }) });
-  const rec = useQuery({ queryKey: ["reconciliation"], queryFn: () => api<{ healthy: boolean; transferCount: number; grandTotal: number; balanceMismatches: string[]; negativeAccounts: string[] }>("/ledger/admin/reconciliation") });
+  const rec = useQuery({ queryKey: ["reconciliation"], queryFn: () => api<DoiSoatSoCai>("/ledger/admin/reconciliation") });
   const health = useQuery({ queryKey: ["system-health"], queryFn: () => api<SystemHealth>("/admin/system-health"), refetchInterval: 60000 });
   const o = ov.data;
 
@@ -106,9 +107,10 @@ export default function AdminHome() {
       {rec.data && !rec.data.healthy && (
         <Alert variant="destructive" className="mb-6">
           <AlertOctagon />
-          <AlertTitle>Sổ cái không cân — sự cố nghiêm trọng về tiền</AlertTitle>
+          <AlertTitle>Sổ sách tiền bị lệch — sự cố nghiêm trọng</AlertTitle>
           <AlertDescription>
-            {rec.data.balanceMismatches.length} tài khoản có số dư không khớp lịch sử · {rec.data.negativeAccounts.length} tài khoản bị âm · tổng tiền toàn hệ thống lệch {formatNumber(rec.data.grandTotal)}đ
+            {(rec.data.days[0]?.status === "lech" ? rec.data.days[0].summary : rec.data.lastFullCheck?.summary) ?? "Có tài khoản không khớp lịch sử."}{" "}
+            <Link href="/admin/doi-soat" className="underline">Xem trang đối soát</Link>
           </AlertDescription>
         </Alert>
       )}
@@ -117,9 +119,15 @@ export default function AdminHome() {
         <StatCard label="Dự án publish" value={formatNumber(o?.projectsPublished)} hint={`${formatNumber(o?.businessesVerified)} doanh nghiệp được xác minh`} />
         <StatCard label="Bài làm đã nộp" value={formatNumber(o?.attemptsSubmitted)} hint={`${formatNumber(o?.projectsGraded)} dự án chấm xong · ${formatNumber(o?.projectsCompleted)} hoàn thành`} />
         <StatCard
-          label="Đối soát sổ cái"
-          value={rec.data ? rec.data.healthy ? <span className="flex items-center gap-1.5 text-emerald-600"><CheckCircle2 className="size-5" /> Cân</span> : <span className="text-destructive">Lệch</span> : "—"}
-          hint={rec.data ? `${formatNumber(rec.data.transferCount)} lần chuyển tiền` : undefined}
+          label="Đối soát tiền"
+          value={
+            !rec.data ? "—"
+            : rec.data.status === "lech" ? <span className="text-destructive">Lệch</span>
+            : rec.data.status === "khop" ? <span className="flex items-center gap-1.5 text-emerald-600"><CheckCircle2 className="size-5" /> Khớp</span>
+            : rec.data.status === "loi" ? <span className="text-amber-600">Chưa xong</span>
+            : "—"
+          }
+          hint={rec.data?.lastClosedDay ? <Link href="/admin/doi-soat" className="hover:underline">Đến hết ngày {formatDate(rec.data.lastClosedDay)}</Link> : undefined}
         />
         <StatCard label="Tiền nạp" value={formatVnd(o?.depositsVnd)} />
         <StatCard label="Trả người làm" value={formatVnd(o?.labelerPayoutsVnd)} hint="Thưởng bài đạt + doanh thu link + hoa hồng" />
