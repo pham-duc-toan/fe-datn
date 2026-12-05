@@ -74,6 +74,7 @@ const DUYET: { href: string; label: string }[] = [
   { href: "/admin/kyb", label: "Hồ sơ doanh nghiệp (KYB)" },
   { href: "/admin/xac-minh", label: "Xác minh danh tính" },
   { href: "/admin/rut-tien", label: "Duyệt rút tiền" },
+  { href: "/admin/chi-tien", label: "Chi tiền rút" },
   { href: "/admin/nap-tien", label: "Nạp chuyển khoản" },
   { href: "/admin/khieu-nai", label: "Khiếu nại bài làm" },
   { href: "/admin/link", label: "Link bị báo cáo" },

@@ -1,7 +1,7 @@
 import {
   BadgeCheck, BarChart3, Bell, Briefcase, Building2, ClipboardCheck, Coins, FileText, Gavel, Heart, Home, KeyRound, Landmark,
   LayoutTemplate, Link2, ListChecks, Megaphone, PlusCircle, ScrollText, Search, Settings, ShieldAlert, ShieldCheck, Store, Tags, Ticket,
-  Trophy, UserCog, Users, Wallet, Fingerprint, Receipt, Scale, Share2, type LucideIcon,
+  Trophy, UserCog, Users, Wallet, Fingerprint, Receipt, Scale, Share2, Banknote, type LucideIcon,
 } from "lucide-react";
 import type { Role } from "./types";
 
@@ -94,6 +94,7 @@ export const NAV: Record<Role, NavGroup[]> = {
       title: "Tiền",
       items: [
         { href: "/admin/rut-tien", label: "Duyệt rút tiền", icon: Coins },
+        { href: "/admin/chi-tien", label: "Chi tiền rút", icon: Banknote },
         { href: "/admin/nap-tien", label: "Nạp chuyển khoản", icon: Landmark },
         { href: "/admin/hoa-don", label: "Hoá đơn", icon: FileText },
         { href: "/admin/doi-soat", label: "Đối soát tiền", icon: Scale },

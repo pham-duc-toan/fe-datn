@@ -156,6 +156,14 @@ export const WITHDRAWAL_STATE: Record<string, Entry> = {
 };
 export const withdrawalState = (s: string | null | undefined) => pick(WITHDRAWAL_STATE, s);
 
+/** Lenh chi tien rut (admin chuyen khoan bang tay). */
+export const PAYOUT_STATUS: Record<string, Entry> = {
+  requested: ["Chờ chuyển khoản", "warning"],
+  succeeded: ["Đã chuyển", "success"],
+  failed: ["Không chuyển được", "danger"],
+};
+export const payoutStatus = (s: string | null | undefined) => pick(PAYOUT_STATUS, s);
+
 export const KYB_STATUS: Record<string, Entry> = {
   draft: ["Chưa nộp", "muted"],
   submitted: ["Chờ duyệt", "warning"],
@@ -271,7 +279,6 @@ export const EARNING_KIND: Record<string, string> = {
 };
 
 export const PROVIDER_LABEL: Record<string, string> = {
-  sandbox: "Cổng thử nghiệm",
   vnpay: "VNPay",
   momo: "MoMo",
   zalopay: "ZaloPay",

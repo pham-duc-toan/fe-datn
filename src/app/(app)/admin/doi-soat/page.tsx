@@ -57,10 +57,7 @@ export type DoiSoatSoCai = {
 type DoiSoatCong = {
   day: string;
   provider: string;
-  gatewayStatus: "khop" | "lech" | "khong_ho_tro";
   ledgerStatus: "khop" | "lech";
-  gatewayCount: number;
-  gatewayTotalVnd: number;
   systemCount: number;
   systemTotalVnd: number;
   ledgerCount: number;
@@ -75,7 +72,6 @@ const KET_QUA: Record<string, [string, Tone]> = {
   khop: ["Khớp", "success"],
   lech: ["Lệch", "danger"],
   loi: ["Chưa đối soát được", "warning"],
-  khong_ho_tro: ["Cổng chưa có báo cáo tự động", "muted"],
   chua_doi_soat: ["Chưa có ngày nào khép", "muted"],
   khong_ro: ["Chưa xem được kết quả", "muted"],
 };
@@ -282,7 +278,7 @@ export default function DoiSoatPage() {
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-2">
-          <CardTitle>Đối soát với cổng thanh toán</CardTitle>
+          <CardTitle>Đối soát nạp / rút tiền</CardTitle>
           <Button
             size="sm"
             variant="outline"
@@ -298,8 +294,8 @@ export default function DoiSoatPage() {
         </CardHeader>
         <CardContent>
           <p className="mb-3 text-sm text-muted-foreground">
-            So ba nơi cho từng ngày: báo cáo của cổng thanh toán, lệnh nạp /
-            lệnh rút thành công của hệ thống, và số tiền đã ghi vào ví.
+            So từng ngày, theo từng kênh: lệnh nạp / lệnh rút thành công của
+            hệ thống với số tiền đã ghi vào ví.
           </p>
           <QueryState query={cong}>
             {() => (
@@ -307,10 +303,8 @@ export default function DoiSoatPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Ngày</TableHead>
-                    <TableHead>Cổng</TableHead>
-                    <TableHead>So với cổng</TableHead>
+                    <TableHead>Kênh</TableHead>
                     <TableHead>So với ví</TableHead>
-                    <TableHead className="text-right">Cổng ghi</TableHead>
                     <TableHead className="text-right">Hệ thống ghi</TableHead>
                     <TableHead className="text-right">Ví ghi</TableHead>
                     <TableHead>Ghi chú</TableHead>
@@ -320,7 +314,7 @@ export default function DoiSoatPage() {
                   {theoNgay.size === 0 && (
                     <TableRow>
                       <TableCell
-                        colSpan={8}
+                        colSpan={6}
                         className="text-center text-muted-foreground"
                       >
                         Chưa có ngày nào được đối soát.
@@ -356,15 +350,7 @@ export default function DoiSoatPage() {
                                 : (PROVIDER_LABEL[r.provider] ?? r.provider)}
                             </TableCell>
                             <TableCell>
-                              <StatusBadge entry={ketQua(r.gatewayStatus)} />
-                            </TableCell>
-                            <TableCell>
                               <StatusBadge entry={ketQua(r.ledgerStatus)} />
-                            </TableCell>
-                            <TableCell className="text-right">
-                              {r.gatewayStatus === "khong_ho_tro"
-                                ? "—"
-                                : `${formatNumber(r.gatewayCount)} · ${formatVnd(r.gatewayTotalVnd)}`}
                             </TableCell>
                             <TableCell className="text-right">{`${formatNumber(r.systemCount)} · ${formatVnd(r.systemTotalVnd)}`}</TableCell>
                             <TableCell className="text-right">{`${formatNumber(r.ledgerCount)} · ${formatVnd(r.ledgerTotalVnd)}`}</TableCell>

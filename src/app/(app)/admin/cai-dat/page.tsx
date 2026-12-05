@@ -26,7 +26,7 @@ import { cn } from "@/lib/utils";
 
 type Setting = { key: string; name: string; group: string; type: string; unit: string; min: number | null; max: number | null; effect: string; description: string; choices: string[] | null; multiple?: boolean; defaultValue: unknown; value: unknown; version: number; updatedAt: string | null; updatedBy: string | null };
 
-const PROVIDER_LABEL: Record<string, string> = { sandbox: "Cổng giả lập (sandbox)", vnpay: "VNPay", momo: "MoMo" };
+const PROVIDER_LABEL: Record<string, string> = { vnpay: "VNPay", momo: "MoMo", zalopay: "ZaloPay" };
 const GATE_PAYOUT_LABEL: Record<string, string> = { perClick: "Trả ngay từng lượt", batched: "Gom lại trả theo đợt" };
 
 /** Nhóm setting điều chỉnh cách hệ thống chạy bên trong — gom vào mục "Nâng cao", mặc định gập. */

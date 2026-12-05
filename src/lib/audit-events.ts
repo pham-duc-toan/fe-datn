@@ -194,7 +194,7 @@ export const AUDIT_FIELD: Record<string, { label: string; kind: FieldKind }> = {
 };
 
 export const AUDIT_VALUE_LABEL: Record<string, Record<string, string>> = {
-  provider: { sandbox: "Cổng giả lập", vnpay: "VNPay", momo: "MoMo", manual_transfer: "Chuyển khoản" },
+  provider: { vnpay: "VNPay", momo: "MoMo", zalopay: "ZaloPay", manual_transfer: "Chuyển khoản" },
   audience: { all: "Mọi người", labeler: "Người gán nhãn", business: "Doanh nghiệp" },
   via: { join_request: "Đơn xin tham gia", invitation: "Lời mời", invite_code: "Mã mời", owner: "Chủ dự án", open: "Tự tham gia" },
   reasons: { trung_ip_nguoi_gioi_thieu: "Trùng IP người giới thiệu", nhieu_tai_khoan_cung_ip: "Nhiều tài khoản cùng IP", dot_bien: "Tăng đột biến" },

@@ -30,7 +30,7 @@ export default function AdminWithdrawalsPage() {
     <>
       <PageHeader
         title="Duyệt rút tiền"
-        description="Lệnh vượt ngưỡng tự duyệt vào đây; tiền của labeler đã bị giữ. Từ chối thì tiền hoàn lại ví."
+        description="Lệnh vượt ngưỡng tự duyệt vào đây; tiền của labeler đã bị giữ. Duyệt xong, lệnh chuyển sang mục Chi tiền rút để bạn chuyển khoản. Từ chối thì tiền hoàn lại ví."
         actions={
           <Select value={state} onValueChange={(v) => { setState(v); setPage(1); }}>
             <SelectTrigger className="w-44">
@@ -87,7 +87,7 @@ export default function AdminWithdrawalsPage() {
                                 onClick={async () => {
                                   try {
                                     await post(`/ledger/admin/withdrawals/${w.id}/approve`);
-                                    toast.success("Đã duyệt — đang chuyển khoản");
+                                    toast.success("Đã duyệt — lệnh đã sang mục Chi tiền rút");
                                     done();
                                   } catch (e) {
                                     toast.error(errorMessage(e));
