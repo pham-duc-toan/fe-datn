@@ -144,7 +144,7 @@ export type Project = {
   ndaVersion: number;
   requireVerifiedIdentity: boolean;
   consentRequired: boolean;
-  /** Doanh nghiệp bật mẫu xem trước trên thẻ chợ (mặc định bật; hệ thống tự lấy 1 mẫu thật). */
+  /** Người thuê bật mẫu xem trước trên thẻ chợ (mặc định bật; hệ thống tự lấy 1 mẫu thật). */
   previewEnabled: boolean;
   /** Mã lý do không được hiện mẫu (NDA / nhạy cảm / riêng tư); null = được. */
   previewBlockedReason: string | null;
@@ -152,7 +152,7 @@ export type Project = {
   languages: string[];
   deleteFilesAfterClose: boolean;
   filesPurgedAt: string | null;
-  /** Chỉ admin: lúc doanh nghiệp đã xoá dự án đã kết thúc khỏi tài khoản của họ (dữ liệu vẫn giữ). */
+  /** Chỉ admin: lúc người thuê đã xoá dự án đã kết thúc khỏi tài khoản của họ (dữ liệu vẫn giữ). */
   hiddenByOwnerAt?: string | null;
   isOwner: boolean;
   ownerId: string | null;
@@ -212,7 +212,7 @@ export type Readiness = {
   qualityGoldCount: number;
   entranceGoldCount: number;
   platformFeePercent: number;
-  /** Đơn giá mỗi nhãn khách vãng lai (cổng link) — do ADMIN đặt, doanh nghiệp chỉ được thông báo. */
+  /** Đơn giá mỗi nhãn khách vãng lai (cổng link) — do ADMIN đặt, người thuê chỉ được thông báo. */
   gateUnitPriceVnd: number;
   platformFeePerPassVnd: number;
   estimatedCostVnd: number;
@@ -366,7 +366,7 @@ export type AttemptQuestion = {
   modality: Modality;
   /** Ảnh: có chữ "nguồn: …" vẽ sẵn; video: danh sách phát HLS (…/index.m3u8) CHỈ đoạn của mẫu, mốc 0 = đầu mẫu. */
   fileUrl: string | null;
-  /** Video: chữ "nguồn: <người xem> - <doanh nghiệp> - <domain>" vẽ đè lên trình phát. null với loại khác. */
+  /** Video: chữ "nguồn: <người xem> - <người thuê> - <domain>" vẽ đè lên trình phát. null với loại khác. */
   watermarkText?: string | null;
   content: SampleContent | null;
   /** Ngữ cảnh / câu hỏi riêng của mẫu (tuỳ chọn). Câu hỏi của từng công cụ nằm trong labelSchema.tools[].question. */
@@ -535,8 +535,6 @@ export type WithdrawalState = "pendingApproval" | "requested" | "completed" | "f
 export type Withdrawal = {
   id: string;
   amountVnd: number;
-  taxVnd: number;
-  netVnd: number;
   state: WithdrawalState;
   createdAt: string;
   failureReason: string | null;
@@ -582,20 +580,6 @@ export type ShortLink = {
 
 export type Notification = { id: string; type: string; title: string; body: string; link: string | null; createdAt: string; readAt: string | null };
 
-export type KybProfile = {
-  businessId: string;
-  status: "draft" | "submitted" | "verified" | "rejected";
-  companyName: string;
-  taxCode: string;
-  address: string;
-  hasLicense: boolean;
-  licenseFileName: string | null;
-  /** Link xem giấy phép (sống ngắn) — chỉ chính chủ. */
-  licenseUrl?: string | null;
-  rejectReason: string | null;
-  submittedAt: string | null;
-  reviewedAt: string | null;
-};
 
 export type IdentityVerification = {
   userId: string;
@@ -644,7 +628,7 @@ export interface Tag {
 
 /* ---------- Gợi ý dự án — feed của reco-svc (kiến trúc 3.39) ---------- */
 
-/** Một mẫu xem trước trên thẻ (doanh nghiệp chọn 1–3 mẫu thật). File qua media-svc có watermark mang mã người xem. */
+/** Một mẫu xem trước trên thẻ (người thuê chọn 1–3 mẫu thật). File qua media-svc có watermark mang mã người xem. */
 export type FeedPreview = {
   sampleId: string;
   modality: Modality;
@@ -691,7 +675,7 @@ export type FeedCard = {
   liked: boolean;
   /** Toàn bộ công cụ + câu hỏi (luôn có). */
   tools: FeedTool[];
-  /** Tối đa 1 mẫu xem trước hệ thống tự lấy (rỗng khi doanh nghiệp tắt / NDA / nhạy cảm / riêng tư). */
+  /** Tối đa 1 mẫu xem trước hệ thống tự lấy (rỗng khi người thuê tắt / NDA / nhạy cảm / riêng tư). */
   previews: FeedPreview[];
 };
 

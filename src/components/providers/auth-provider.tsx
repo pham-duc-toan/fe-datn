@@ -24,7 +24,7 @@ type AuthContextValue = {
   applyTokens: (t: TokenResponse) => Promise<void>;
   logout: () => Promise<void>;
   reload: () => Promise<void>;
-  /** Làm mới token để lấy claim mới (email_verified, kyb_verified, identity_verified — mục 2.3). */
+  /** Làm mới token để lấy claim mới (email_verified, identity_verified — mục 2.3). */
   forceRefresh: () => Promise<void>;
 };
 

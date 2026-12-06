@@ -56,7 +56,7 @@ export function QuestionInput({ value, onChange }: { value: string; onChange: (v
 }
 
 /**
- * Nhập mẫu bằng tay cho văn bản / cặp / danh sách — doanh nghiệp không phải biết JSON. Mỗi mẫu một khối;
+ * Nhập mẫu bằng tay cho văn bản / cặp / danh sách — người thuê không phải biết JSON. Mỗi mẫu một khối;
  * văn bản có thêm "dán nhiều mẫu" (mỗi dòng một mẫu).
  */
 export function ManualRows({

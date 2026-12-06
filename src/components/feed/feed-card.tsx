@@ -29,7 +29,7 @@ type Props = {
   onNotInterested?: () => void;
   /** Đã thích / bỏ thích xong (trang "Dự án đã thích" bỏ thẻ khỏi danh sách). */
   onLikedChange?: (liked: boolean) => void;
-  /** Bản xem trước cho doanh nghiệp — không ghi lượt mở, nút không bấm được. */
+  /** Bản xem trước cho người thuê — không ghi lượt mở, nút không bấm được. */
   preview?: boolean;
 };
 
@@ -138,7 +138,7 @@ export function FeedCard({ p, requestId, sessionId, active = true, onNotInterest
   );
 }
 
-/** Khung sáng: 1 mẫu thật hệ thống tự lấy (hoặc ô trống khi doanh nghiệp tắt) + toàn bộ câu hỏi và công cụ của bài. */
+/** Khung sáng: 1 mẫu thật hệ thống tự lấy (hoặc ô trống khi người thuê tắt) + toàn bộ câu hỏi và công cụ của bài. */
 function KhungXemTruoc({ p, active, children }: { p: Card; active: boolean; children: ReactNode }) {
   const Icon = MODALITY_ICON[p.modality];
   const mau = p.previews[0];
@@ -166,7 +166,7 @@ function KhungXemTruoc({ p, active, children }: { p: Card; active: boolean; chil
           ) : (
             <div className="flex flex-col items-center gap-2 px-14 text-center text-muted-foreground">
               <ImageOff className="size-8 opacity-60" />
-              <p className="text-xs">Doanh nghiệp không cho xem trước mẫu — mở dự án để xem bài.</p>
+              <p className="text-xs">Người thuê không cho xem trước mẫu — mở dự án để xem bài.</p>
             </div>
           )}
         </div>

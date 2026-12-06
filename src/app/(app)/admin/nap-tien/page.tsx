@@ -53,7 +53,7 @@ export default function AdminDepositsPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="pl-4">Doanh nghiệp</TableHead>
+                      <TableHead className="pl-4">Người thuê</TableHead>
                       <TableHead className="text-right">Số tiền</TableHead>
                       <TableHead>Nội dung CK</TableHead>
                       <TableHead>Kênh</TableHead>
@@ -84,7 +84,7 @@ export default function AdminDepositsPage() {
                         <TableCell>
                           {(x.status === "awaitingApproval" || x.status === "pending") && x.provider === "manual_transfer" && (
                             <div className="flex justify-end gap-1">
-                              <ActionDialog trigger={<Button size="xs"><Check /> Duyệt</Button>} title="Xác nhận đã nhận tiền" fields={[{ name: "bankTxnRef", label: "Mã giao dịch ngân hàng", placeholder: "FT26100812345", hint: "Nên có — chống duyệt trùng" }]} onConfirm={async (v) => { await post(`/payments/admin/deposits/${x.intentId}/approve`, { bankTxnRef: v.bankTxnRef || null }); done(); }} successMessage="Đã cộng tiền vào ví doanh nghiệp" />
+                              <ActionDialog trigger={<Button size="xs"><Check /> Duyệt</Button>} title="Xác nhận đã nhận tiền" fields={[{ name: "bankTxnRef", label: "Mã giao dịch ngân hàng", placeholder: "FT26100812345", hint: "Nên có — chống duyệt trùng" }]} onConfirm={async (v) => { await post(`/payments/admin/deposits/${x.intentId}/approve`, { bankTxnRef: v.bankTxnRef || null }); done(); }} successMessage="Đã cộng tiền vào ví người thuê" />
                               <ActionDialog trigger={<Button size="xs" variant="outline"><X /> Từ chối</Button>} title="Từ chối lệnh nạp" destructive fields={[{ name: "reason", label: "Lý do", type: "textarea", required: true }]} onConfirm={async (v) => { await post(`/payments/admin/deposits/${x.intentId}/reject`, { reason: v.reason }); done(); }} />
                             </div>
                           )}

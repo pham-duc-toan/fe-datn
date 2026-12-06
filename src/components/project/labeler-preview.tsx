@@ -72,7 +72,7 @@ function NoiDung({ p, d }: { p: Project; d: PreviewDraft }) {
     staleTime: 60_000,
   });
   // Mẫu xem trước của thẻ chợ = mẫu hệ thống tự lấy (trial.previewSampleId — đã có link xem / nội dung trong bài xem
-  // thử). Chỉ hiện khi doanh nghiệp bật và dự án (theo cấu hình đang sửa) không NDA / nhạy cảm / riêng tư.
+  // thử). Chỉ hiện khi người thuê bật và dự án (theo cấu hình đang sửa) không NDA / nhạy cảm / riêng tư.
   const choXemTruoc = p.previewEnabled && !d.ndaRequired && !d.sensitiveContent && d.visibility !== "private";
   const previews: FeedPreview[] = useMemo(() => {
     const id = trial.data?.previewSampleId;
@@ -83,7 +83,7 @@ function NoiDung({ p, d }: { p: Project; d: PreviewDraft }) {
         sampleId: q.sampleId,
         modality: q.modality,
         fileUrl: q.fileUrl,
-        // Thẻ chợ thật không vẽ chữ người xem (bản xem trước dùng chung đã in chữ doanh nghiệp + domain).
+        // Thẻ chợ thật không vẽ chữ người xem (bản xem trước dùng chung đã in chữ người thuê + domain).
         watermarkText: null,
         content: q.content,
         snippet: q.content?.text ?? null,

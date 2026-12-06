@@ -7,14 +7,14 @@ import { ActionDialog } from "@/components/common/action-dialog";
 import { del } from "@/lib/api";
 import type { ProjectStatus } from "@/lib/types";
 
-/** Doanh nghiệp xoá được dự án nháp và dự án đã kết thúc (hoàn thành / đã huỷ); dự án đang chạy phải huỷ / kết thúc trước. */
+/** Người thuê xoá được dự án nháp và dự án đã kết thúc (hoàn thành / đã huỷ); dự án đang chạy phải huỷ / kết thúc trước. */
 export const canDeleteProject = (status: ProjectStatus) => status === "draft" || status === "completed" || status === "cancelled";
 
 /**
- * "Xoá dự án" phía doanh nghiệp — cùng một nút, cùng DELETE /projects/{id}:
+ * "Xoá dự án" phía người thuê — cùng một nút, cùng DELETE /projects/{id}:
  *   - dự án nháp (hoặc đã huỷ mà chưa từng publish): backend xoá hẳn kèm mẫu, file, câu kiểm tra, thành viên;
- *   - dự án đã kết thúc: backend chỉ ẩn khỏi doanh nghiệp (kiến trúc 3.36) — ký quỹ, bài làm, nhãn, hoá đơn của các bên
- *     vẫn giữ. Với doanh nghiệp, dự án biến mất như khi xoá.
+ *   - dự án đã kết thúc: backend chỉ ẩn khỏi người thuê (kiến trúc 3.36) — ký quỹ, bài làm, nhãn, hoá đơn của các bên
+ *     vẫn giữ. Với người thuê, dự án biến mất như khi xoá.
  */
 export function DeleteProjectButton({
   id,

@@ -58,7 +58,7 @@ export default function TemplatesAdminPage() {
     <>
       <PageHeader
         title="Mẫu bài toán"
-        description="Doanh nghiệp tạo dự án từ mẫu (chép tập nhãn + hướng dẫn); sửa mẫu không đổi dự án đã tạo."
+        description="Người thuê tạo dự án từ mẫu (chép tập nhãn + hướng dẫn); sửa mẫu không đổi dự án đã tạo."
         actions={
           <Button onClick={() => setForm(empty())}>
             <Plus /> Mẫu mới

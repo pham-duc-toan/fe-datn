@@ -83,7 +83,7 @@ function DepositForm() {
     <div className="grid gap-6 lg:grid-cols-2">
       <Card>
         <CardHeader>
-          <CardTitle>Nạp tiền vào ví doanh nghiệp</CardTitle>
+          <CardTitle>Nạp tiền vào ví người thuê</CardTitle>
           <CardDescription>Tiền nạp dùng để ký quỹ dự án. Hạn mức mặc định 10.000 – 500.000.000đ mỗi lần.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -186,7 +186,7 @@ function WithdrawPanel({ available }: { available: number }) {
     setBusy(true);
     try {
       const w = await post<Withdrawal>("/ledger/withdrawals", { amountVnd: Math.round(Number(amount)), bankAccount: bank.trim() }, { idempotencyKey: key });
-      toast.success(`Đã tạo lệnh rút ${formatVnd(w.amountVnd)} — thực nhận ${formatVnd(w.netVnd)}`);
+      toast.success(`Đã tạo lệnh rút ${formatVnd(w.amountVnd)} — chờ admin duyệt và chuyển khoản`);
       setKey(newIdempotencyKey());
       setAmount("");
       await qc.invalidateQueries({ queryKey: ["withdrawals"] });
@@ -203,7 +203,7 @@ function WithdrawPanel({ available }: { available: number }) {
       <Card>
         <CardHeader>
           <CardTitle>Rút tiền</CardTitle>
-          <CardDescription>Khả dụng: {formatVnd(available)}. Mức tối thiểu và thuế khấu trừ do hệ thống tính.</CardDescription>
+          <CardDescription>Khả dụng: {formatVnd(available)}. Bạn nhận đủ số tiền rút; mức rút tối thiểu do hệ thống đặt.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           <Field label="Số tiền (đồng)">
@@ -229,8 +229,6 @@ function WithdrawPanel({ available }: { available: number }) {
                   <TableRow>
                     <TableHead>Thời gian</TableHead>
                     <TableHead className="text-right">Số tiền</TableHead>
-                    <TableHead className="text-right">Thuế</TableHead>
-                    <TableHead className="text-right">Thực nhận</TableHead>
                     <TableHead>Trạng thái</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -239,8 +237,6 @@ function WithdrawPanel({ available }: { available: number }) {
                     <TableRow key={w.id}>
                       <TableCell>{formatDateTime(w.createdAt)}</TableCell>
                       <TableCell className="text-right tabular-nums">{formatVnd(w.amountVnd)}</TableCell>
-                      <TableCell className="text-right tabular-nums">{formatVnd(w.taxVnd)}</TableCell>
-                      <TableCell className="text-right tabular-nums">{formatVnd(w.netVnd)}</TableCell>
                       <TableCell>
                         <StatusBadge entry={withdrawalState(w.state)} />
                         {w.failureReason && <p className="mt-1 text-xs text-destructive">{w.failureReason}</p>}
@@ -368,7 +364,7 @@ export default function WalletPage() {
   const { activeRole, roles } = useAuth();
   const bal = useQuery({ queryKey: ["balance"], queryFn: () => api<Balance>("/ledger/me/balance") });
   const isBiz = activeRole === "business";
-  // Thu nhập (thù lao nhãn, vượt link, hoa hồng) chỉ có ở labeler; tiền doanh nghiệp nạp không rút ra được.
+  // Thu nhập (thù lao nhãn, vượt link, hoa hồng) chỉ có ở labeler; tiền người thuê nạp không rút ra được.
   const earns = roles.includes("labeler") || roles.includes("sharer");
   const [tab, setTab] = useUrlState("tab", isBiz ? "nap-tien" : "rut-tien");
   const b = bal.data;
@@ -379,8 +375,8 @@ export default function WalletPage() {
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {(isBiz || roles.includes("business")) && (
           <>
-            <StatCard label="Doanh nghiệp — khả dụng" value={formatVnd(b?.businessAvailableVnd)} />
-            <StatCard label="Doanh nghiệp — đang ký quỹ" value={formatVnd(b?.escrowVnd)} />
+            <StatCard label="Người thuê — khả dụng" value={formatVnd(b?.businessAvailableVnd)} />
+            <StatCard label="Người thuê — đang ký quỹ" value={formatVnd(b?.escrowVnd)} />
           </>
         )}
         {earns && (

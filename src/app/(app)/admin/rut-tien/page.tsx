@@ -56,8 +56,6 @@ export default function AdminWithdrawalsPage() {
                     <TableRow>
                       <TableHead className="pl-4">Người rút</TableHead>
                       <TableHead className="text-right">Số tiền</TableHead>
-                      <TableHead className="text-right">Thuế</TableHead>
-                      <TableHead className="text-right">Thực nhận</TableHead>
                       <TableHead>Tài khoản nhận</TableHead>
                       <TableHead>Tạo lúc</TableHead>
                       <TableHead>Trạng thái</TableHead>
@@ -71,8 +69,6 @@ export default function AdminWithdrawalsPage() {
                           <UserName id={w.labelerId} />
                         </TableCell>
                         <TableCell className="text-right tabular-nums">{formatVnd(w.amountVnd)}</TableCell>
-                        <TableCell className="text-right tabular-nums">{formatVnd(w.taxVnd)}</TableCell>
-                        <TableCell className="text-right tabular-nums">{formatVnd(w.netVnd)}</TableCell>
                         <TableCell className="max-w-48 truncate text-sm">{w.bankAccount}</TableCell>
                         <TableCell>{formatDateTime(w.createdAt)}</TableCell>
                         <TableCell>

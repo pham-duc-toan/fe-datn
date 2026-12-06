@@ -134,7 +134,7 @@ export default function LoginPage() {
           </form>
         )}
         <p className="mt-6 rounded-md bg-muted p-3 text-xs text-muted-foreground">
-          Tài khoản demo (mật khẩu <code>Matkhau@123</code>): admin@crowd.local · doanhnghiep1@crowd.local · labeler1@crowd.local · reviewer1@crowd.local
+          Tài khoản demo (mật khẩu <code>Matkhau@123</code>): admin@crowd.local · nguoithue1@crowd.local · labeler1@crowd.local · reviewer1@crowd.local
         </p>
       </CardContent>
     </Card>

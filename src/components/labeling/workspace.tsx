@@ -20,7 +20,7 @@ export type WorkspaceProps = {
   schema: LabelSchema;
   modality: Modality;
   fileUrl: string | null;
-  /** Video bản watermark: chữ "nguồn: <người xem> - <doanh nghiệp> - <domain>" vẽ đè góc dưới phải trình phát. */
+  /** Video bản watermark: chữ "nguồn: <người xem> - <người thuê> - <domain>" vẽ đè góc dưới phải trình phát. */
   watermarkText?: string | null;
   content: SampleContent | null;
   metadata: SampleMeta;

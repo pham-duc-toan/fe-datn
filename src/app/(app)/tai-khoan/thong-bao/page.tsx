@@ -33,7 +33,7 @@ export default function NotificationSettingsPage() {
         <Card>
           <CardHeader>
             <CardTitle>Gửi email theo loại</CardTitle>
-            <CardDescription>Loại bắt buộc (bảo mật, rút tiền, KYB…) không tắt được.</CardDescription>
+            <CardDescription>Loại bắt buộc (bảo mật, rút tiền, xác minh danh tính…) không tắt được.</CardDescription>
           </CardHeader>
           <CardContent>
             {prefs.isPending ? (

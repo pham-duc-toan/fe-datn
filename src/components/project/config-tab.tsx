@@ -39,7 +39,7 @@ function L({ children, k }: { children: ReactNode; k: ParamKey }) {
 /** Công cụ dùng được trên cổng link — mặc định của setting gate.allowed_tools (mục 17.5). */
 const GATE_TOOLS = ["classification", "pairwise", "number", "bbox", "keypoint", "span"];
 
-/** Văn bản điền sẵn khi bật cảnh báo nội dung / NDA — doanh nghiệp sửa lại cho đúng dự án. */
+/** Văn bản điền sẵn khi bật cảnh báo nội dung / NDA — người thuê sửa lại cho đúng dự án. */
 const DEFAULT_CONTENT_WARNING =
   "Dự án có thể chứa hình ảnh / nội dung nhạy cảm (bạo lực, máu me, nội dung người lớn hoặc gây khó chịu). Chỉ tham gia nếu bạn đủ tuổi và chấp nhận xem các nội dung này; bạn có thể rời dự án bất kỳ lúc nào.";
 
@@ -369,7 +369,7 @@ export function ConfigTab({ project: p }: { project: Project }) {
       >
         {ch.allowLinkGateway && (
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Đơn giá mỗi nhãn khách vãng lai" hint="Do hệ thống quy định, doanh nghiệp không đổi được. Chốt vào dự án lúc publish.">
+            <Field label="Đơn giá mỗi nhãn khách vãng lai" hint="Do hệ thống quy định, người thuê không đổi được. Chốt vào dự án lúc publish.">
               <div className="flex h-9 items-center rounded-md border bg-muted px-3 text-sm font-medium tabular-nums">{formatVnd(gateUnit)} / nhãn</div>
             </Field>
             <Field label={<L k="gateBudget">Ngân sách cổng link (đ)</L>} hint="Cộng vào ký quỹ">

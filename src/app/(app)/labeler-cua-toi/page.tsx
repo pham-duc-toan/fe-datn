@@ -63,7 +63,7 @@ export default function LabelerListsPage() {
       <Card>
         <CardHeader>
           <CardTitle>{kind === "preferred" ? "Labeler ưu tiên" : "Labeler bị chặn"}</CardTitle>
-          <CardDescription>Đánh giá trung bình từ mọi doanh nghiệp.</CardDescription>
+          <CardDescription>Đánh giá trung bình từ mọi người thuê.</CardDescription>
         </CardHeader>
         <CardContent>
           <QueryState query={q} empty={(d) => d.length === 0}>

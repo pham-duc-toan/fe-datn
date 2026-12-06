@@ -42,7 +42,7 @@ export default function TagsAdminPage() {
     <>
       <PageHeader
         title="Thẻ lĩnh vực & ngôn ngữ"
-        description="Labeler chọn thẻ cho hồ sơ kỹ năng, doanh nghiệp chọn thẻ cho dự án; gợi ý dự án tính theo số thẻ trùng nhau."
+        description="Labeler chọn thẻ cho hồ sơ kỹ năng, người thuê chọn thẻ cho dự án; gợi ý dự án tính theo số thẻ trùng nhau."
         actions={
           <ActionDialog
             key={kind}

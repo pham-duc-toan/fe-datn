@@ -15,7 +15,7 @@ import { autoToolName } from "@/lib/tool-names";
 import { TOOL_GUIDE, ToolGuideDialog } from "@/components/project/tool-guide";
 import { HelpTip } from "@/components/project/param-help";
 
-/** Câu hỏi gợi ý theo loại công cụ — chỉ là placeholder, doanh nghiệp tự viết theo bài toán. */
+/** Câu hỏi gợi ý theo loại công cụ — chỉ là placeholder, người thuê tự viết theo bài toán. */
 const QUESTION_PLACEHOLDER: Record<ToolKind, string> = {
   classification: "vd: Con vật trong ảnh là gì?",
   bbox: "vd: Khoanh tất cả xe trong ảnh.",
@@ -36,7 +36,7 @@ const QUESTION_PLACEHOLDER: Record<ToolKind, string> = {
 
 const numOrNull = (s: string) => (s.trim() === "" ? null : Number(s));
 const parseClasses = (s: string) => s.split(/[\n,]/).map((x) => x.trim()).filter(Boolean);
-/** Lớp gợi ý khi thêm công cụ có lớp — doanh nghiệp sửa lại theo bài toán. */
+/** Lớp gợi ý khi thêm công cụ có lớp — người thuê sửa lại theo bài toán. */
 const DEFAULT_CLASSES = ["Lớp 1", "Lớp 2"];
 
 function AttributeEditor({ attrs, onChange }: { attrs: AttributeDef[]; onChange: (a: AttributeDef[]) => void }) {
@@ -95,7 +95,7 @@ function ToolEditor({ tool, projectName, modality, all, thresholds, onChange, on
             value={tool.kind}
             onValueChange={(v) =>
               onChange({
-                // Khoá tự sinh theo tên dự án + loại công cụ (không bắt doanh nghiệp đặt tên).
+                // Khoá tự sinh theo tên dự án + loại công cụ (không bắt người thuê đặt tên).
                 name: autoToolName(projectName, v as ToolKind, all.filter((t) => t !== tool)),
                 kind: v as ToolKind,
                 required: tool.required,

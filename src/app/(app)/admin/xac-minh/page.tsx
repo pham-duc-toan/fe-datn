@@ -21,7 +21,7 @@ import { UserName } from "@/components/common/user-name";
 import { api, post } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatDate, formatDateTime } from "@/lib/format";
-import { kybStatus, KYB_STATUS } from "@/lib/labels";
+import { verifyStatus, VERIFY_STATUS } from "@/lib/labels";
 import type { IdentityVerification, Paged } from "@/lib/types";
 import { useUrlPage, useUrlState } from "@/lib/use-url-state";
 
@@ -51,7 +51,7 @@ function Detail({ id, onDone }: { id: string; onDone: () => void }) {
           ["Ngày sinh", `${formatDate(v.dateOfBirth)}${r.age !== null ? ` (${r.age} tuổi)` : ""}`],
           ["Số giấy tờ", v.idNumberLast4 ? `****${v.idNumberLast4}` : "—"],
           ["Tài khoản", `${r.displayName} · ${r.email}`],
-          ["Trạng thái", <StatusBadge key="s" entry={kybStatus(v.status)} />],
+          ["Trạng thái", <StatusBadge key="s" entry={verifyStatus(v.status)} />],
           ["Nộp lúc", formatDateTime(v.submittedAt)],
         ]}
       />
@@ -115,7 +115,7 @@ export default function AdminIdentityPage() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {Object.entries(KYB_STATUS).map(([k, v]) => (
+              {Object.entries(VERIFY_STATUS).map(([k, v]) => (
                 <SelectItem key={k} value={k}>
                   {v[0]}
                 </SelectItem>
@@ -151,7 +151,7 @@ export default function AdminIdentityPage() {
                         <TableCell>{r.age ?? "—"}</TableCell>
                         <TableCell>{formatDateTime(r.verification.submittedAt)}</TableCell>
                         <TableCell>
-                          <StatusBadge entry={kybStatus(r.verification.status)} />
+                          <StatusBadge entry={verifyStatus(r.verification.status)} />
                         </TableCell>
                         <TableCell className="text-right">
                           <Button size="xs" variant="outline" onClick={() => setOpen(r.verification.userId)}>

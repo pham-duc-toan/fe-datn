@@ -9,11 +9,11 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { trangChu } from "@/lib/nav";
 
 const FEATURES = [
-  { icon: Briefcase, title: "Doanh nghiệp", text: "Tạo dự án, đặt tập nhãn với 15 loại công cụ, nạp dữ liệu, ký quỹ và nhận kết quả đã gộp đồng thuận." },
+  { icon: Briefcase, title: "Người thuê", text: "Tạo dự án, đặt tập nhãn với 15 loại công cụ, nạp dữ liệu, ký quỹ và nhận kết quả đã gộp đồng thuận." },
   { icon: Users, title: "Người gán nhãn", text: "Chọn dự án trong chợ, làm cả bài như bài kiểm tra, đạt ngưỡng của dự án thì nhận trọn tiền thưởng, rút về tài khoản." },
   { icon: Link2, title: "Cổng link", text: "Rút gọn link, khách giải 1–3 câu gán nhãn nhanh trước khi tới đích — người chia sẻ hưởng doanh thu." },
   { icon: ShieldCheck, title: "Chất lượng", text: "Câu vàng, gộp đa số cho mọi loại nhãn, chấm câu trả lời mở theo nghĩa, redundancy thích ứng và chống gian lận." },
-  { icon: Wallet, title: "Ký quỹ minh bạch", text: "Sổ cái kép, đối soát tự động, VNPay / MoMo, hoá đơn VAT, chỉ trả thưởng cho bài đạt, hoàn phần suất thừa." },
+  { icon: Wallet, title: "Ký quỹ minh bạch", text: "Sổ cái kép, đối soát tự động, VNPay / MoMo, hoá đơn hằng tháng, chỉ trả thưởng cho bài đạt, hoàn phần suất thừa." },
 ];
 
 export default function Home() {
@@ -44,7 +44,7 @@ export default function Home() {
       <section className="mx-auto max-w-6xl px-4 pt-16 pb-12 text-center">
         <h1 className="mx-auto max-w-3xl text-4xl font-bold tracking-tight md:text-5xl">Gán nhãn dữ liệu cộng đồng cho AI</h1>
         <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-          Một nền tảng nối doanh nghiệp cần dữ liệu có nhãn với cộng đồng người gán nhãn — ảnh, văn bản, âm thanh, video, so sánh và xếp hạng.
+          Một nền tảng nối người thuê cần dữ liệu có nhãn với cộng đồng người gán nhãn — ảnh, văn bản, âm thanh, video, so sánh và xếp hạng.
         </p>
         <div className="mt-8 flex justify-center gap-3">
           <Button size="lg" asChild>

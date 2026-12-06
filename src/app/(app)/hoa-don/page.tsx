@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileCode, FileText, Loader2, Receipt } from "lucide-react";
+import { FileText, Loader2, Receipt } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,13 +11,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { PageHeader } from "@/components/common/page-header";
 import { Field } from "@/components/common/misc";
 import { QueryState } from "@/components/common/states";
-import { api, downloadFile, openHtml, post } from "@/lib/api";
+import { api, openHtml, post } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatDateTime, formatVnd } from "@/lib/format";
 
-type Item = { projectId: string | null; description: string; quantity: number; netVnd: number; vatVnd: number; totalVnd: number };
-type Preview = { period: string; vatPercent: number; items: Item[]; totalNetVnd: number; totalVatVnd: number; totalVnd: number; passThroughVnd: number; issued: boolean };
-type Invoice = { invoiceId: string; period: string; serial: string; number: string; issuedAt: string; totalNetVnd: number; totalVatVnd: number; totalVnd: number; vatPercent: number };
+type Item = { projectId: string | null; description: string; quantity: number; amountVnd: number };
+type Preview = { period: string; items: Item[]; totalVnd: number; passThroughVnd: number; issued: boolean };
+type Invoice = { invoiceId: string; period: string; serial: string; number: string; issuedAt: string; totalVnd: number };
 
 function thisMonth(offset = 0) {
   const d = new Date();
@@ -35,7 +35,7 @@ export default function InvoicesPage() {
 
   return (
     <>
-      <PageHeader title="Hoá đơn VAT phí nền tảng" description="Phí nền tảng đã thu là giá gồm thuế; hoá đơn tách tiền hàng + VAT. Đầu tháng hệ thống tự xuất hoá đơn tháng trước." />
+      <PageHeader title="Hoá đơn phí nền tảng" description="Hoá đơn ghi phí nền tảng đã thu của từng dự án trong tháng. Đầu tháng hệ thống tự xuất hoá đơn tháng trước." />
       <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
         <Card>
           <CardHeader className="flex flex-row items-end justify-between gap-3">
@@ -56,8 +56,7 @@ export default function InvoicesPage() {
                       <TableRow>
                         <TableHead>Nội dung</TableHead>
                         <TableHead className="text-right">SL</TableHead>
-                        <TableHead className="text-right">Tiền hàng</TableHead>
-                        <TableHead className="text-right">VAT</TableHead>
+                        <TableHead className="text-right">Phí</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -65,15 +64,14 @@ export default function InvoicesPage() {
                         <TableRow key={k}>
                           <TableCell className="text-sm">{i.description}</TableCell>
                           <TableCell className="text-right">{i.quantity}</TableCell>
-                          <TableCell className="text-right tabular-nums">{formatVnd(i.netVnd)}</TableCell>
-                          <TableCell className="text-right tabular-nums">{formatVnd(i.vatVnd)}</TableCell>
+                          <TableCell className="text-right tabular-nums">{formatVnd(i.amountVnd)}</TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
                   </Table>
                   <div className="space-y-1 text-sm">
-                    <p>Tiền hàng: <b>{formatVnd(p.totalNetVnd)}</b> · VAT {p.vatPercent}%: <b>{formatVnd(p.totalVatVnd)}</b> · Tổng: <b>{formatVnd(p.totalVnd)}</b></p>
-                    <p className="text-muted-foreground">Chi hộ (thù lao labeler, không chịu VAT): {formatVnd(p.passThroughVnd)}</p>
+                    <p>Tổng phí nền tảng: <b>{formatVnd(p.totalVnd)}</b></p>
+                    <p className="text-muted-foreground">Chi hộ (thù lao trả cho người làm, kê riêng): {formatVnd(p.passThroughVnd)}</p>
                   </div>
                   {isPast && !p.issued && (
                     <Button
@@ -133,9 +131,6 @@ export default function InvoicesPage() {
                           <div className="flex justify-end gap-1">
                             <Button size="xs" variant="outline" onClick={() => void openHtml(`/ledger/invoices/${i.invoiceId}/html`).catch((e) => toast.error(errorMessage(e)))}>
                               <FileText /> In
-                            </Button>
-                            <Button size="xs" variant="outline" onClick={() => void downloadFile(`/ledger/invoices/${i.invoiceId}/xml`, undefined, `hoa-don-${i.number}.xml`).catch((e) => toast.error(errorMessage(e)))}>
-                              <FileCode /> XML
                             </Button>
                           </div>
                         </TableCell>

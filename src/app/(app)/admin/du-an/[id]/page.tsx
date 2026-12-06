@@ -73,7 +73,7 @@ export default function AdminProjectDetailPage() {
                 {p.name} <StatusBadge entry={projectStatus(p.status)} />
                 {p.hiddenByOwnerAt && (
                   <ToneBadge tone="muted" className="font-normal">
-                    Doanh nghiệp đã xoá khỏi tài khoản lúc {formatDateTime(p.hiddenByOwnerAt)} — dữ liệu vẫn giữ
+                    Người thuê đã xoá khỏi tài khoản lúc {formatDateTime(p.hiddenByOwnerAt)} — dữ liệu vẫn giữ
                   </ToneBadge>
                 )}
               </span>
@@ -107,7 +107,7 @@ export default function AdminProjectDetailPage() {
                       </Button>
                     }
                     title="Từ chối dự án"
-                    description="Dự án bị huỷ, ký quỹ hoàn về doanh nghiệp."
+                    description="Dự án bị huỷ, ký quỹ hoàn về người thuê."
                     destructive
                     fields={[{ name: "reason", label: "Lý do", type: "textarea", required: true }]}
                     onConfirm={async (v) => {

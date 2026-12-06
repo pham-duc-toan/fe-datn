@@ -1,5 +1,5 @@
 import {
-  BadgeCheck, BarChart3, Bell, Briefcase, Building2, ClipboardCheck, Coins, FileText, Gavel, Heart, Home, KeyRound, Landmark,
+  BadgeCheck, BarChart3, Bell, Briefcase, ClipboardCheck, Coins, FileText, Gavel, Heart, Home, KeyRound, Landmark,
   LayoutTemplate, Link2, ListChecks, Megaphone, PlusCircle, ScrollText, Search, Settings, ShieldAlert, ShieldCheck, Store, Tags, Ticket,
   Trophy, UserCog, Users, Wallet, Fingerprint, Receipt, Scale, Share2, Banknote, type LucideIcon,
 } from "lucide-react";
@@ -38,14 +38,14 @@ export const NAV: Record<Role, NavGroup[]> = {
       title: "Tài chính",
       items: [
         { href: "/vi", label: "Ví & nạp tiền", icon: Wallet },
-        { href: "/hoa-don", label: "Hoá đơn VAT", icon: Receipt },
+        { href: "/hoa-don", label: "Hoá đơn", icon: Receipt },
       ],
     },
     {
       title: "Tài khoản",
       items: [
         { href: "/tai-khoan/ho-so", label: "Thông tin cá nhân", icon: BadgeCheck },
-        { href: "/doanh-nghiep/kyb", label: "Hồ sơ doanh nghiệp", icon: Building2 },
+        { href: "/tai-khoan/xac-minh", label: "Xác minh danh tính", icon: Fingerprint },
       ],
     },
   ],
@@ -85,7 +85,6 @@ export const NAV: Record<Role, NavGroup[]> = {
       title: "Duyệt hồ sơ",
       items: [
         { href: "/admin/du-an", label: "Dự án chờ duyệt", icon: Briefcase },
-        { href: "/admin/kyb", label: "Hồ sơ KYB", icon: Building2 },
         { href: "/admin/xac-minh", label: "Xác minh danh tính", icon: Fingerprint },
         { href: "/admin/khieu-nai", label: "Khiếu nại bài làm", icon: Gavel },
       ],
@@ -131,7 +130,7 @@ export const NAV: Record<Role, NavGroup[]> = {
 
 /**
  * Trang chính sau khi đăng nhập / bấm logo / đổi vai trò. Không còn trang "Tổng quan" riêng: labeler lướt feed
- * (Chợ dự án), doanh nghiệp vào Dự án của tôi; số liệu tổng quan nằm ở đầu trang Thông tin cá nhân.
+ * (Chợ dự án), người thuê vào Dự án của tôi; số liệu tổng quan nằm ở đầu trang Thông tin cá nhân.
  */
 export function trangChu(role: Role | null): string {
   if (role === "admin") return "/admin";
@@ -158,7 +157,6 @@ export function mapNotificationLink(link: string | null, role: Role | null): str
   if (m) return `/du-an/${m[1]}?tab=thanh-vien`;
   m = /^\/projects\/([0-9a-f-]{36})/.exec(link);
   if (m) return role === "business" || role === "admin" ? `/du-an/${m[1]}` : `/cho/${m[1]}`;
-  if (link.startsWith("/kyb")) return "/doanh-nghiep/kyb";
   if (link.startsWith("/ledger/withdrawals")) return "/vi?tab=rut-tien";
   if (link.startsWith("/ledger")) return "/vi";
   if (link.startsWith("/annotations")) return "/viec-cua-toi";

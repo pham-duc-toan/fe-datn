@@ -10,7 +10,7 @@ const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: "Crowd Label — Gán nhãn dữ liệu cộng đồng", template: "%s · Crowd Label" },
-  description: "Nền tảng gán nhãn dữ liệu cộng đồng: doanh nghiệp tạo dự án, người gán nhãn nhận việc, cổng link thu nhãn nhanh.",
+  description: "Nền tảng gán nhãn dữ liệu cộng đồng: người thuê tạo dự án, người gán nhãn nhận việc, cổng link thu nhãn nhanh.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

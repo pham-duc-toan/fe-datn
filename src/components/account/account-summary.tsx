@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Briefcase, Building2, Coins, PlusCircle, Star, Timer, Trophy, Wallet, Link2 } from "lucide-react";
+import { ArrowRight, Briefcase, Coins, Fingerprint, PlusCircle, Star, Timer, Trophy, Wallet, Link2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -11,13 +11,13 @@ import { StatusBadge } from "@/components/common/status-badge";
 import { Loading } from "@/components/common/states";
 import { api } from "@/lib/api";
 import { daysAgo, formatDateTime, formatVnd } from "@/lib/format";
-import { kybStatus, MODALITY_LABEL, projectStatus } from "@/lib/labels";
-import type { AttemptSummary, Balance, KybProfile, LevelInfo, Paged, ProjectListItem, Role } from "@/lib/types";
+import { verifyStatus, MODALITY_LABEL, projectStatus } from "@/lib/labels";
+import type { AttemptSummary, Balance, IdentityVerification, LevelInfo, Paged, ProjectListItem, Role } from "@/lib/types";
 import { ProjectName } from "@/components/labeling/label-view";
 
 /**
  * Tóm tắt tài khoản (trước là trang "Tổng quan", nay nằm đầu trang Thông tin cá nhân): số dư, cấp độ, dự án / bài
- * đang làm, doanh thu link. Trang chính của labeler là Chợ dự án (lướt feed), của doanh nghiệp là Dự án của tôi.
+ * đang làm, doanh thu link. Trang chính của labeler là Chợ dự án (lướt feed), của người thuê là Dự án của tôi.
  */
 export function AccountSummary({ role }: { role: Role | null }) {
   if (role !== "business" && role !== "labeler" && role !== "sharer") return null;
@@ -37,7 +37,7 @@ export function AccountSummary({ role }: { role: Role | null }) {
 
 function BusinessHome() {
   const bal = useQuery({ queryKey: ["balance"], queryFn: () => api<Balance>("/ledger/me/balance") });
-  const kyb = useQuery({ queryKey: ["kyb"], queryFn: () => api<KybProfile>("/kyb/me") });
+  const idv = useQuery({ queryKey: ["identity"], queryFn: () => api<IdentityVerification>("/me/identity-verification") });
   const projects = useQuery({ queryKey: ["projects", "mine", 1], queryFn: () => api<Paged<ProjectListItem>>("/projects", { query: { mine: true, page: 1, pageSize: 6 } }) });
   return (
     <div className="space-y-6">
@@ -45,17 +45,17 @@ function BusinessHome() {
         <StatCard label="Số dư khả dụng" value={formatVnd(bal.data?.businessAvailableVnd)} icon={<Wallet className="size-4" />} />
         <StatCard label="Đang ký quỹ" value={formatVnd(bal.data?.escrowVnd)} icon={<Coins className="size-4" />} />
         <StatCard label="Dự án" value={projects.data?.total ?? "—"} icon={<Briefcase className="size-4" />} />
-        <StatCard label="Xác minh doanh nghiệp" value={kyb.data ? <StatusBadge entry={kybStatus(kyb.data.status)} /> : "—"} icon={<Building2 className="size-4" />} />
+        <StatCard label="Xác minh danh tính" value={idv.data ? <StatusBadge entry={verifyStatus(idv.data.status)} /> : "—"} icon={<Fingerprint className="size-4" />} />
       </div>
-      {kyb.data && kyb.data.status !== "verified" && (
+      {idv.data && idv.data.status !== "verified" && (
         <Card className="border-amber-200 bg-amber-50/60 dark:bg-amber-950/30">
           <CardContent className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="font-medium">Doanh nghiệp chưa được xác minh</p>
-              <p className="text-sm text-muted-foreground">Bạn vẫn tạo dự án, nạp dữ liệu, nạp tiền được — chỉ publish cần KYB đã duyệt.</p>
+              <p className="font-medium">Bạn chưa xác minh danh tính</p>
+              <p className="text-sm text-muted-foreground">Bạn vẫn tạo dự án, nạp dữ liệu, nạp tiền được — chỉ publish cần ảnh CCCD đã được duyệt.</p>
             </div>
             <Button asChild>
-              <Link href="/doanh-nghiep/kyb">Khai hồ sơ</Link>
+              <Link href="/tai-khoan/xac-minh">Gửi ảnh CCCD</Link>
             </Button>
           </CardContent>
         </Card>

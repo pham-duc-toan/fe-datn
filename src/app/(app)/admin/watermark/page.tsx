@@ -28,7 +28,7 @@ export default function WatermarkPage() {
           <CardHeader>
             <CardTitle>Tải file âm thanh nghi bị lộ</CardTitle>
             <CardDescription>
-              Ảnh và video không cần tải lên: góc dưới bên phải mỗi ảnh / video đã có chữ “nguồn: &lt;mã tài khoản&gt; - &lt;doanh nghiệp&gt; - &lt;trang&gt;” — đọc mã tài khoản
+              Ảnh và video không cần tải lên: góc dưới bên phải mỗi ảnh / video đã có chữ “nguồn: &lt;mã tài khoản&gt; - &lt;người thuê&gt; - &lt;trang&gt;” — đọc mã tài khoản
               ngay trên hình. Âm thanh mang dấu ẩn không nghe thấy ở đoạn đầu và đoạn cuối; chịu được nén lại, không chịu được cắt bỏ cả hai đoạn đó.
             </CardDescription>
           </CardHeader>

@@ -20,7 +20,7 @@ import { suggestUsername, usernameError } from "@/lib/tool-names";
 
 const ROLE_OPTIONS: { value: Role; label: string; hint: string }[] = [
   { value: "labeler", label: "Người gán nhãn", hint: "Làm bài gán nhãn theo dự án, chia sẻ link rút gọn để kiếm thu nhập" },
-  { value: "business", label: "Doanh nghiệp", hint: "Tạo dự án, thuê gán nhãn" },
+  { value: "business", label: "Người thuê", hint: "Tạo dự án, thuê gán nhãn" },
 ];
 
 export default function RegisterPage() {
@@ -127,7 +127,7 @@ export default function RegisterPage() {
             label="Username"
             required
             error={fieldErrors.username?.join(" ") || (usernameTouched && usernameErr) || undefined}
-            hint="Tên đăng nhập không trùng (3–30 ký tự: a-z, 0-9, dấu chấm, gạch dưới). Doanh nghiệp mời bạn vào dự án bằng tên này."
+            hint="Tên đăng nhập không trùng (3–30 ký tự: a-z, 0-9, dấu chấm, gạch dưới). Người thuê mời bạn vào dự án bằng tên này."
           >
             <Input
               required

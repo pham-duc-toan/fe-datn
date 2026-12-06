@@ -9,7 +9,7 @@ function pick(map: Record<string, Entry>, key: string | null | undefined): Entry
 }
 
 export const ROLE_LABEL: Record<string, string> = {
-  business: "Doanh nghiệp",
+  business: "Người thuê",
   labeler: "Người gán nhãn",
   sharer: "Người chia sẻ link",
   admin: "Quản trị viên",
@@ -164,13 +164,13 @@ export const PAYOUT_STATUS: Record<string, Entry> = {
 };
 export const payoutStatus = (s: string | null | undefined) => pick(PAYOUT_STATUS, s);
 
-export const KYB_STATUS: Record<string, Entry> = {
+export const VERIFY_STATUS: Record<string, Entry> = {
   draft: ["Chưa nộp", "muted"],
   submitted: ["Chờ duyệt", "warning"],
   verified: ["Đã xác minh", "success"],
   rejected: ["Bị từ chối", "danger"],
 };
-export const kybStatus = (s: string | null | undefined) => pick(KYB_STATUS, s);
+export const verifyStatus = (s: string | null | undefined) => pick(VERIFY_STATUS, s);
 
 /** Tiến trình nạp của một mẫu (sau khi file đã lên kho). "processing" gồm cả tải file từ nguồn ngoài. */
 export const INGEST_STATE: Record<string, Entry> = {

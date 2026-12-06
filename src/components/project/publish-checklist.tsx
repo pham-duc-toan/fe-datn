@@ -10,8 +10,8 @@ import { StatusBadge } from "@/components/common/status-badge";
 import { api, ApiError, post } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatNumber, formatVnd } from "@/lib/format";
-import { kybStatus, READINESS_LABEL, READINESS_WARNING } from "@/lib/labels";
-import type { KybProfile, Project, Readiness } from "@/lib/types";
+import { verifyStatus, READINESS_LABEL, READINESS_WARNING } from "@/lib/labels";
+import type { IdentityVerification, Project, Readiness } from "@/lib/types";
 import { isProcessingData, readinessRefetch, useSetProject } from "./use-project";
 
 /**
@@ -27,10 +27,11 @@ export function PublishChecklist({ project: p }: { project: Project }) {
     // Còn file đang xử lý (nạp mẫu, chuẩn bị video): tự cập nhật checklist tới khi xong.
     refetchInterval: readinessRefetch,
   });
-  const kyb = useQuery({ queryKey: ["kyb"], queryFn: () => api<KybProfile>("/kyb/me") });
+  // Publish cần xác minh danh tính (ảnh CCCD đã được admin duyệt) — kiến trúc 3.50.
+  const idv = useQuery({ queryKey: ["identity"], queryFn: () => api<IdentityVerification>("/me/identity-verification") });
   const [busy, setBusy] = useState(false);
   const r = readiness.data;
-  const kybOk = !kyb.data || kyb.data.status === "verified";
+  const idOk = !idv.data || idv.data.status === "verified";
   const processing = isProcessingData(r);
 
   // File vừa xử lý xong (audio / video / ảnh) → báo ngay để người dùng biết có thể publish.
@@ -53,7 +54,7 @@ export function PublishChecklist({ project: p }: { project: Project }) {
       void qc.invalidateQueries({ queryKey: ["progress", p.id] });
     } catch (e) {
       toast.error(errorMessage(e));
-      if (e instanceof ApiError && (e.code === "chua_xac_minh_doanh_nghiep" || e.code === "chua_xac_thuc_email")) {
+      if (e instanceof ApiError && (e.code === "chua_xac_minh_danh_tinh" || e.code === "chua_xac_thuc_email")) {
         toast.info("Nếu bạn vừa được duyệt / vừa xác thực, hãy tải lại trang để làm mới phiên rồi publish lại.");
       }
     } finally {
@@ -79,12 +80,12 @@ export function PublishChecklist({ project: p }: { project: Project }) {
     <div data-tour="cfg-checklist" className="flex h-full flex-col gap-2 rounded-lg border bg-card p-3 text-sm shadow-xs">
       <div className="flex items-center justify-between gap-2">
         <span className="font-semibold">Checklist publish</span>
-        {r && (missing === 0 && kybOk ? (
+        {r && (missing === 0 && idOk ? (
           <span className="flex items-center gap-1 text-xs text-emerald-700">
             <CheckCircle2 className="size-3.5" /> Đủ điều kiện
           </span>
         ) : (
-          <span className="text-xs text-destructive">Còn thiếu {missing + (kybOk ? 0 : 1)} mục</span>
+          <span className="text-xs text-destructive">Còn thiếu {missing + (idOk ? 0 : 1)} mục</span>
         ))}
         {processing && (
           <span className="flex items-center gap-1 text-xs text-sky-700">
@@ -93,11 +94,11 @@ export function PublishChecklist({ project: p }: { project: Project }) {
         )}
       </div>
       <div className="max-h-40 space-y-1 overflow-y-auto pr-1">
-        {!kybOk && kyb.data && (
+        {!idOk && idv.data && (
           <p className="flex items-center gap-1.5">
-            <XOctagon className="size-3.5 shrink-0 text-amber-600" /> Xác minh doanh nghiệp: <StatusBadge entry={kybStatus(kyb.data.status)} />
-            <Link href="/doanh-nghiep/kyb" className="text-primary underline">
-              Khai hồ sơ
+            <XOctagon className="size-3.5 shrink-0 text-amber-600" /> Xác minh danh tính: <StatusBadge entry={verifyStatus(idv.data.status)} />
+            <Link href="/tai-khoan/xac-minh" className="text-primary underline">
+              Gửi ảnh CCCD
             </Link>
           </p>
         )}
@@ -125,7 +126,7 @@ export function PublishChecklist({ project: p }: { project: Project }) {
         <span className="text-xs text-muted-foreground">
           Ký quỹ khi publish: <b className="text-foreground">{r ? formatVnd(r.estimatedCostVnd) : "…"}</b>
         </span>
-        <Button size="sm" onClick={() => void publish()} disabled={busy || !r?.ready || !kybOk}>
+        <Button size="sm" onClick={() => void publish()} disabled={busy || !r?.ready || !idOk}>
           {busy ? <Loader2 className="animate-spin" /> : <Rocket />} Publish dự án
         </Button>
       </div>

@@ -32,7 +32,7 @@ import { useUrlPage } from "@/lib/use-url-state";
 const Workspace = dynamic(() => import("@/components/labeling/workspace").then((m) => m.Workspace), { ssr: false, loading: () => <Loader2 className="m-6 animate-spin text-muted-foreground" /> });
 
 /**
- * Kết quả một công cụ. Công cụ doanh nghiệp đã sửa: method = "owner", ownerEdited = true, final = giá trị doanh nghiệp,
+ * Kết quả một công cụ. Công cụ người thuê đã sửa: method = "owner", ownerEdited = true, final = giá trị người thuê,
  * consensusFinal / consensusMethod / consensusDisputed = kết quả số đông để đối chiếu.
  */
 type ToolResult = {
@@ -192,13 +192,13 @@ function finalText(schema: LabelSchema | null, toolName: string, r: ToolResult, 
   return tool ? describeTool(tool, r.final, content) : "—";
 }
 
-/** Kết quả số đông của một công cụ (trước khi doanh nghiệp sửa), bằng chữ. */
+/** Kết quả số đông của một công cụ (trước khi người thuê sửa), bằng chữ. */
 function consensusText(schema: LabelSchema | null, toolName: string, r: ToolResult, content: SampleContent | null): string {
   if (!r.ownerEdited) return finalText(schema, toolName, r, content);
   return finalText(schema, toolName, { ...r, final: r.consensusFinal ?? null, method: r.consensusMethod ?? "none" }, content);
 }
 
-/** Kết quả cuối (đã gồm chỗ doanh nghiệp sửa) để vẽ lại trên workspace (công cụ không có kết quả thì bỏ). */
+/** Kết quả cuối (đã gồm chỗ người thuê sửa) để vẽ lại trên workspace (công cụ không có kết quả thì bỏ). */
 function finalData(s: SampleResult): LabelData {
   if (s.consensusFinal) return s.consensusFinal;
   const d: LabelData = {};
@@ -206,7 +206,7 @@ function finalData(s: SampleResult): LabelData {
   return d;
 }
 
-/** Kết quả số đông, bỏ qua mọi chỗ doanh nghiệp sửa. */
+/** Kết quả số đông, bỏ qua mọi chỗ người thuê sửa. */
 function consensusData(s: SampleResult): LabelData {
   const d: LabelData = {};
   for (const [k, r] of Object.entries(s.tools)) {

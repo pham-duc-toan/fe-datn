@@ -17,7 +17,7 @@ import type { DoiSoatSoCai } from "./doi-soat/page";
 type Overview = {
   auditSince: string | null;
   newUsers: number;
-  businessesVerified: number;
+  identitiesVerified: number;
   projectsPublished: number;
   attemptsSubmitted: number;
   projectsGraded: number;
@@ -71,7 +71,6 @@ function HealthCard({ h }: { h: SystemHealth | undefined }) {
 /** Loi tat toi tung trang duyet (hang doi duyet chung da bo — moi loai don duyet o trang rieng). */
 const DUYET: { href: string; label: string }[] = [
   { href: "/admin/du-an", label: "Dự án chờ duyệt" },
-  { href: "/admin/kyb", label: "Hồ sơ doanh nghiệp (KYB)" },
   { href: "/admin/xac-minh", label: "Xác minh danh tính" },
   { href: "/admin/rut-tien", label: "Duyệt rút tiền" },
   { href: "/admin/chi-tien", label: "Chi tiền rút" },
@@ -117,7 +116,7 @@ export default function AdminHome() {
       )}
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Người dùng mới" value={formatNumber(o?.newUsers)} />
-        <StatCard label="Dự án publish" value={formatNumber(o?.projectsPublished)} hint={`${formatNumber(o?.businessesVerified)} doanh nghiệp được xác minh`} />
+        <StatCard label="Dự án publish" value={formatNumber(o?.projectsPublished)} hint={`${formatNumber(o?.identitiesVerified)} người được xác minh danh tính`} />
         <StatCard label="Bài làm đã nộp" value={formatNumber(o?.attemptsSubmitted)} hint={`${formatNumber(o?.projectsGraded)} dự án chấm xong · ${formatNumber(o?.projectsCompleted)} hoàn thành`} />
         <StatCard
           label="Đối soát tiền"

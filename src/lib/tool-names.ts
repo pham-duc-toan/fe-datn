@@ -16,7 +16,7 @@ const kindSlug = (k: ToolKind) => k.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()
 
 /**
  * Khoá công cụ tự sinh = tên dự án không dấu + loại công cụ (vd "phan_loai_xe_bbox"); trùng thì thêm _2, _3…
- * Doanh nghiệp không phải đặt tên — khoá chỉ dùng làm tên trường trong file xuất kết quả.
+ * Người thuê không phải đặt tên — khoá chỉ dùng làm tên trường trong file xuất kết quả.
  */
 export function autoToolName(projectName: string, kind: ToolKind, others: Pick<Tool, "name">[]): string {
   const duoi = kindSlug(kind);

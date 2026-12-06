@@ -256,7 +256,7 @@ export function OverviewTab({ project: p, onTab }: { project: Project; onTab: (t
               <ActionDialog
                 trigger={<Button variant="destructive"><XOctagon /> Huỷ dự án</Button>}
                 title="Huỷ dự án?"
-                description="Chỉ huỷ được khi đã tạm dừng và chưa có bài nộp nào. Toàn bộ ký quỹ về ví doanh nghiệp."
+                description="Chỉ huỷ được khi đã tạm dừng và chưa có bài nộp nào. Toàn bộ ký quỹ về ví người thuê."
                 destructive
                 fields={[{ name: "reason", label: "Lý do", type: "textarea", required: true }]}
                 confirmLabel="Huỷ dự án"

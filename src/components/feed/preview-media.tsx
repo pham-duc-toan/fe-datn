@@ -13,7 +13,7 @@ import type { FeedPreview } from "@/lib/types";
 export function PreviewMedia({ p, active }: { p: FeedPreview; active: boolean }) {
   if (laTheChu(p)) return <TheChu p={p} />;
   if (p.modality === "image" && p.fileUrl) {
-    // Bản DÙNG CHUNG: chữ "nguồn: doanh nghiệp - domain" đã in sẵn trong ảnh (3.40) — không vẽ thêm gì.
+    // Bản DÙNG CHUNG: chữ "nguồn: người thuê - domain" đã in sẵn trong ảnh (3.40) — không vẽ thêm gì.
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={p.fileUrl} alt="Mẫu xem trước" className="h-full w-full object-contain" loading="lazy" draggable={false} />;
   }

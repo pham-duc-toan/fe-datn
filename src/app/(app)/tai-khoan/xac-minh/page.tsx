@@ -17,7 +17,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { api, post, put, uploadToSignedUrl } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatDate, formatDateTime } from "@/lib/format";
-import { kybStatus } from "@/lib/labels";
+import { verifyStatus } from "@/lib/labels";
 import type { IdentityVerification } from "@/lib/types";
 
 export default function IdentityPage() {
@@ -72,7 +72,7 @@ function IdentityForm({ v }: { v: IdentityVerification }) {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              Thông tin giấy tờ <StatusBadge entry={kybStatus(v.status)} />
+              Thông tin giấy tờ <StatusBadge entry={verifyStatus(v.status)} />
             </CardTitle>
             <CardDescription>Số giấy tờ được mã hoá; chỉ hiện 4 số cuối. Mỗi giấy tờ chỉ xác minh được cho một tài khoản.</CardDescription>
           </CardHeader>
@@ -154,7 +154,7 @@ function IdentityForm({ v }: { v: IdentityVerification }) {
             <KeyValue
               className="sm:grid-cols-1"
               items={[
-                ["Trạng thái", <StatusBadge key="s" entry={kybStatus(v.status)} />],
+                ["Trạng thái", <StatusBadge key="s" entry={verifyStatus(v.status)} />],
                 ["Họ tên", v.fullName || "—"],
                 ["Ngày sinh", formatDate(v.dateOfBirth)],
                 ["Số giấy tờ", v.idNumberLast4 ? `****${v.idNumberLast4}` : "—"],

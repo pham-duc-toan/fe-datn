@@ -14,7 +14,7 @@ type Props = {
   kind: "audio" | "video";
   /** File nguyên (bản gốc / âm thanh) hoặc danh sách phát HLS ".../index.m3u8" (video bản watermark, chỉ đoạn của mẫu). */
   src: string;
-  /** Video bản watermark: chữ "nguồn: <người xem> - <doanh nghiệp> - <domain>" vẽ đè góc dưới phải. */
+  /** Video bản watermark: chữ "nguồn: <người xem> - <người thuê> - <domain>" vẽ đè góc dưới phải. */
   watermarkText?: string | null;
   meta: SampleMeta;
   segTools: Tool[];
@@ -273,7 +273,7 @@ export default function MediaView(p: Props) {
             </div>
           )}
           {watermarkText && (
-            // Phần giữa video mang chữ chung (doanh nghiệp + domain) in sẵn ở góc dưới phải; lớp này ngay phía trên,
+            // Phần giữa video mang chữ chung (người thuê + domain) in sẵn ở góc dưới phải; lớp này ngay phía trên,
             // mang cả mã người xem — quay màn hình vẫn thấy. Không chặn chuột (vẽ khung vẫn bình thường).
             <div
               aria-hidden

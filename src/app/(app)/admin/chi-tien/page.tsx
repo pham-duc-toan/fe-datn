@@ -22,7 +22,7 @@ import { useUrlPage, useUrlState } from "@/lib/use-url-state";
 type Payout = {
   id: string;
   labelerId: string;
-  netVnd: number;
+  amountVnd: number;
   bankAccount: string;
   status: "requested" | "succeeded" | "failed";
   bankTxnRef: string | null;
@@ -93,7 +93,7 @@ export default function AdminPayoutsPage() {
                         </TableCell>
                         <TableCell className="text-right tabular-nums">
                           <span className="inline-flex items-center gap-1">
-                            {formatVnd(x.netVnd)} {choChuyen && <CopyButton value={String(x.netVnd)} />}
+                            {formatVnd(x.amountVnd)} {choChuyen && <CopyButton value={String(x.amountVnd)} />}
                           </span>
                         </TableCell>
                         <TableCell>
@@ -115,7 +115,7 @@ export default function AdminPayoutsPage() {
                             <div className="flex justify-end gap-1">
                               <ActionDialog
                                 trigger={<Button size="xs"><Check /> Đã chuyển</Button>}
-                                title={`Xác nhận đã chuyển ${formatVnd(x.netVnd)}`}
+                                title={`Xác nhận đã chuyển ${formatVnd(x.amountVnd)}`}
                                 description="Chỉ bấm sau khi ngân hàng báo chuyển thành công. Mỗi mã giao dịch chỉ dùng cho một lệnh."
                                 fields={[{ name: "bankTxnRef", label: "Mã giao dịch ngân hàng", placeholder: "FT26120512345", required: true }]}
                                 onConfirm={async (v) => { await post(`/payments/admin/payouts/${x.id}/paid`, { bankTxnRef: v.bankTxnRef }); done(); }}
@@ -124,7 +124,7 @@ export default function AdminPayoutsPage() {
                               <ActionDialog
                                 trigger={<Button size="xs" variant="outline"><X /> Không chuyển được</Button>}
                                 title="Không chuyển được tiền"
-                                description="Tiền (kể cả thuế đã giữ) sẽ về lại ví người nhận; họ thấy lý do bạn ghi."
+                                description="Toàn bộ số tiền sẽ về lại ví người nhận; họ thấy lý do bạn ghi."
                                 destructive
                                 fields={[{ name: "reason", label: "Lý do", type: "textarea", required: true, placeholder: "Số tài khoản không tồn tại" }]}
                                 onConfirm={async (v) => { await post(`/payments/admin/payouts/${x.id}/fail`, { reason: v.reason }); done(); }}

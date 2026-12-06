@@ -15,7 +15,7 @@ const UNIT: Partial<Record<Tool["kind"], string>> = {
 };
 
 /**
- * Mô tả bằng chữ một giá trị nhãn của MỘT công cụ — cho doanh nghiệp / labeler đọc thay vì JSON.
+ * Mô tả bằng chữ một giá trị nhãn của MỘT công cụ — cho người thuê / labeler đọc thay vì JSON.
  * `content` (tuỳ chọn) để hiện tên mục khi xếp hạng, chữ được đánh dấu khi gán đoạn.
  */
 export function describeTool(tool: Tool, value: unknown, content?: SampleContent | null): string {

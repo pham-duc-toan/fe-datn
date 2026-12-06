@@ -95,7 +95,7 @@ function ProfileForm({ p }: { p: Profile }) {
               <Field
                 label="Username"
                 error={usernameErr ?? undefined}
-                hint="Tên đăng nhập không trùng — doanh nghiệp mời bạn vào dự án bằng tên này. Đăng nhập được bằng email hoặc username."
+                hint="Tên đăng nhập không trùng — người thuê mời bạn vào dự án bằng tên này. Đăng nhập được bằng email hoặc username."
               >
                 <Input value={username} maxLength={31} onChange={(e) => setUsername(e.target.value.toLowerCase())} />
               </Field>

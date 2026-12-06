@@ -18,11 +18,11 @@ import { StatusBadge } from "@/components/common/status-badge";
 import { api, post } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
-import { genericStatus, kybStatus, ROLE_LABEL } from "@/lib/labels";
+import { genericStatus, verifyStatus, ROLE_LABEL } from "@/lib/labels";
 import type { Paged } from "@/lib/types";
 import { useUrlPage, useUrlState } from "@/lib/use-url-state";
 
-type U = { userId: string; email: string; username?: string; displayName: string; roles: string[]; status: string; blockedAt: string | null; blockedReason: string | null; kybStatus: string | null; createdAt: string };
+type U = { userId: string; email: string; username?: string; displayName: string; roles: string[]; status: string; blockedAt: string | null; blockedReason: string | null; identityStatus: string | null; createdAt: string };
 
 export default function AdminUsersPage() {
   const qc = useQueryClient();
@@ -85,7 +85,7 @@ export default function AdminUsersPage() {
                     <TableRow>
                       <TableHead className="pl-4">Tài khoản</TableHead>
                       <TableHead>Vai trò</TableHead>
-                      <TableHead>KYB</TableHead>
+                      <TableHead>Danh tính</TableHead>
                       <TableHead>Tạo lúc</TableHead>
                       <TableHead>Trạng thái</TableHead>
                       <TableHead />
@@ -101,7 +101,7 @@ export default function AdminUsersPage() {
                           </div>
                         </TableCell>
                         <TableCell className="text-sm">{u.roles.map((r) => ROLE_LABEL[r] ?? r).join(", ")}</TableCell>
-                        <TableCell>{u.kybStatus ? <StatusBadge entry={kybStatus(u.kybStatus)} /> : "—"}</TableCell>
+                        <TableCell>{u.identityStatus ? <StatusBadge entry={verifyStatus(u.identityStatus)} /> : "—"}</TableCell>
                         <TableCell>{formatDateTime(u.createdAt)}</TableCell>
                         <TableCell>
                           <StatusBadge entry={genericStatus(u.status)} />

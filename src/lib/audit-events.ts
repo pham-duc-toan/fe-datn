@@ -3,7 +3,7 @@
  * và tên trường trong nội dung ("projectId"...) là định danh kỹ thuật — admin không cần biết.
  */
 
-export const AUDIT_GROUPS = ["Tài khoản", "Doanh nghiệp", "Dự án", "Thành viên dự án", "Bài làm", "Tiền", "Cổng link và link rút gọn", "Giới thiệu", "Hệ thống"] as const;
+export const AUDIT_GROUPS = ["Tài khoản", "Người thuê", "Dự án", "Thành viên dự án", "Bài làm", "Tiền", "Cổng link và link rút gọn", "Giới thiệu", "Hệ thống"] as const;
 export type AuditGroup = (typeof AUDIT_GROUPS)[number];
 
 export const AUDIT_EVENT: Record<string, { name: string; group: AuditGroup }> = {
@@ -18,17 +18,13 @@ export const AUDIT_EVENT: Record<string, { name: string; group: AuditGroup }> = 
   "user.identity_verification_submitted": { name: "Nộp hồ sơ xác minh danh tính", group: "Tài khoản" },
   "user.identity_verified": { name: "Xác minh danh tính thành công", group: "Tài khoản" },
   "user.identity_rejected": { name: "Từ chối xác minh danh tính", group: "Tài khoản" },
-  "sensitive_document.viewed": { name: "Admin xem giấy tờ cá nhân / giấy phép", group: "Tài khoản" },
+  "sensitive_document.viewed": { name: "Admin xem ảnh giấy tờ cá nhân", group: "Tài khoản" },
   "level.changed": { name: "Người làm đổi cấp", group: "Tài khoản" },
   "badge.awarded": { name: "Người làm nhận huy hiệu", group: "Tài khoản" },
   "reputation.changed": { name: "Điểm uy tín thay đổi", group: "Tài khoản" },
   "fraud.case_confirmed": { name: "Admin xác nhận gian lận", group: "Tài khoản" },
 
-  "business.kyb_submitted": { name: "Doanh nghiệp nộp hồ sơ xác minh", group: "Doanh nghiệp" },
-  "business.verified": { name: "Doanh nghiệp được xác minh", group: "Doanh nghiệp" },
-  "business.kyb_rejected": { name: "Từ chối xác minh doanh nghiệp", group: "Doanh nghiệp" },
-
-  "project.publish_requested": { name: "Doanh nghiệp gửi publish dự án", group: "Dự án" },
+  "project.publish_requested": { name: "Người thuê gửi publish dự án", group: "Dự án" },
   "project.published": { name: "Dự án bắt đầu chạy", group: "Dự án" },
   "project.paused": { name: "Dự án tạm dừng", group: "Dự án" },
   "project.resumed": { name: "Dự án chạy lại", group: "Dự án" },
@@ -100,7 +96,7 @@ export const AUDIT_FIELD: Record<string, { label: string; kind: FieldKind }> = {
   projectId: { label: "Dự án", kind: "project" },
   userId: { label: "Người dùng", kind: "user" },
   labelerId: { label: "Người làm", kind: "user" },
-  businessId: { label: "Doanh nghiệp", kind: "user" },
+  businessId: { label: "Người thuê", kind: "user" },
   ownerId: { label: "Chủ sở hữu", kind: "user" },
   sharerId: { label: "Người chia sẻ link", kind: "user" },
   referrerId: { label: "Người giới thiệu", kind: "user" },
@@ -111,7 +107,6 @@ export const AUDIT_FIELD: Record<string, { label: string; kind: FieldKind }> = {
   name: { label: "Tên", kind: "text" },
   displayName: { label: "Tên hiển thị", kind: "text" },
   fullName: { label: "Họ tên", kind: "text" },
-  companyName: { label: "Tên công ty", kind: "text" },
   email: { label: "Email", kind: "text" },
   title: { label: "Tiêu đề", kind: "text" },
   description: { label: "Mô tả", kind: "text" },
@@ -195,7 +190,7 @@ export const AUDIT_FIELD: Record<string, { label: string; kind: FieldKind }> = {
 
 export const AUDIT_VALUE_LABEL: Record<string, Record<string, string>> = {
   provider: { vnpay: "VNPay", momo: "MoMo", zalopay: "ZaloPay", manual_transfer: "Chuyển khoản" },
-  audience: { all: "Mọi người", labeler: "Người gán nhãn", business: "Doanh nghiệp" },
+  audience: { all: "Mọi người", labeler: "Người gán nhãn", business: "Người thuê" },
   via: { join_request: "Đơn xin tham gia", invitation: "Lời mời", invite_code: "Mã mời", owner: "Chủ dự án", open: "Tự tham gia" },
   reasons: { trung_ip_nguoi_gioi_thieu: "Trùng IP người giới thiệu", nhieu_tai_khoan_cung_ip: "Nhiều tài khoản cùng IP", dot_bien: "Tăng đột biến" },
 };
