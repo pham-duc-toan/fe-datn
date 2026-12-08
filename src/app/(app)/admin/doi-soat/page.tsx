@@ -33,7 +33,7 @@ import {
 } from "@/lib/format";
 import { PROVIDER_LABEL, type Tone } from "@/lib/labels";
 
-/** Một dòng kết quả đối soát sổ cái (một ngày / một lần đối chiếu toàn bộ / một lần quét tiền treo). */
+/** Một dòng kết quả đối soát sổ cái (một ngày / một lần đối chiếu toàn bộ / một lần quét tiền nằm chờ quá lâu). */
 export type DoiSoatNgay = {
   day: string;
   status: "khop" | "lech" | "loi";
@@ -137,7 +137,7 @@ export default function DoiSoatPage() {
     <>
       <PageHeader
         title="Đối soát tiền"
-        description="Hệ thống tự đối soát mỗi ngày sau nửa đêm: sổ sách nội bộ có cân không, tiền có nằm treo quá lâu không, và giao dịch với cổng thanh toán có khớp không. Mỗi chỗ lệch cần người xử lý được đưa vào Việc cần xử lý tay."
+        description="Hệ thống tự đối soát mỗi ngày sau nửa đêm: sổ sách nội bộ có cân không, có lệnh rút hay ký quỹ nào nằm chờ quá lâu không, và giao dịch với cổng thanh toán có khớp không. Mỗi chỗ lệch cần người xử lý được đưa vào Việc cần xử lý tay."
         actions={
           <Button variant="outline" asChild>
             <Link href="/admin/viec-tay">Việc cần xử lý tay</Link>
@@ -202,7 +202,7 @@ export default function DoiSoatPage() {
                       ),
                     ],
                     [
-                      "Tiền nằm treo quá hạn",
+                      "Tiền nằm chờ quá lâu",
                       s.stuck ? (
                         <span key="treo">
                           <StatusBadge

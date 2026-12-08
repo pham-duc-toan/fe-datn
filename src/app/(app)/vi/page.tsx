@@ -322,7 +322,7 @@ function Earnings() {
       <CardHeader className="flex flex-row flex-wrap items-end justify-between gap-3">
         <div>
           <CardTitle>Thu nhập theo ngày</CardTitle>
-          <CardDescription>Gồm cả khoản đang treo; không tính khoản bị giữ lại do vi phạm.</CardDescription>
+          <CardDescription>Mọi khoản thu vào thẳng số dư rút được ngay khi phát sinh.</CardDescription>
         </div>
         <div className="flex items-end gap-2">
           <Field label="Từ">
@@ -379,12 +379,7 @@ export default function WalletPage() {
             <StatCard label="Người thuê — đang ký quỹ" value={formatVnd(b?.escrowVnd)} />
           </>
         )}
-        {earns && (
-          <>
-            <StatCard label="Thu nhập — đang treo" value={formatVnd(b?.pendingVnd)} hint="Chờ hết hạn khiếu nại / gian lận" />
-            <StatCard label="Thu nhập — rút được" value={formatVnd(b?.availableVnd)} />
-          </>
-        )}
+        {earns && <StatCard label="Thu nhập — rút được" value={formatVnd(b?.availableVnd)} />}
       </div>
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>

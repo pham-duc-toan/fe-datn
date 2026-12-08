@@ -37,7 +37,11 @@ type SubmitResult = {
   nextLinkUrl?: string | null;
 };
 /** Màn thông báo sau khi trượt / bị chặn. */
-type Failure = { kind: "failed"; failCount: number; failLimit: number; nextLinkUrl: string | null } | { kind: "blocked"; until: string | null } | { kind: "linkLocked" };
+type Failure =
+  | { kind: "failed"; failCount: number; failLimit: number; nextLinkUrl: string | null }
+  | { kind: "blocked"; until: string | null }
+  | { kind: "linkLocked" }
+  | { kind: "outOfQuota"; message: string };
 
 function formatDuration(seconds: number): string {
   if (seconds >= 3600) return `${Math.round(seconds / 3600)} giờ`;
@@ -84,6 +88,12 @@ export default function GatePage() {
     }
     if (e.code === "link_da_truot") {
       setFailure({ kind: "linkLocked" });
+      return true;
+    }
+    // Không dự án nào phục vụ được: không có link đích (kiến trúc 3.53).
+    if (e.code === "het_luot") {
+      setSession(null);
+      setFailure({ kind: "outOfQuota", message: e.message || "Hiện đã hết lượt, vui lòng liên hệ admin." });
       return true;
     }
     return false;
@@ -323,6 +333,17 @@ function FailureCard({ failure, page }: { failure: Failure; page: GatePage }) {
             Bạn đã trả lời chưa đạt {page.maxFailsBeforeBlock} lần.{" "}
             {failure.until ? `Thử lại sau ${new Date(failure.until).toLocaleString("vi-VN")}.` : `Thử lại sau ${formatDuration(page.blockSeconds)}.`}
           </CardDescription>
+        </CardHeader>
+      </Card>
+    );
+
+  if (failure.kind === "outOfQuota")
+    return (
+      <Card className="border-amber-300">
+        <CardHeader className="text-center">
+          <TriangleAlert className="mx-auto size-10 text-amber-600" />
+          <CardTitle>Hiện đã hết lượt</CardTitle>
+          <CardDescription>{failure.message}</CardDescription>
         </CardHeader>
       </Card>
     );

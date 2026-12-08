@@ -529,7 +529,7 @@ export type TaskReport = {
 
 /* ---------- Tiền ---------- */
 
-export type Balance = { businessAvailableVnd: number; escrowVnd: number; pendingVnd: number; availableVnd: number };
+export type Balance = { businessAvailableVnd: number; escrowVnd: number; availableVnd: number };
 export type Transaction = { seq: number; type: string; reference: string; description: string; accountCode: string; counterpartyAccount: string; amountVnd: number; at: string };
 export type WithdrawalState = "pendingApproval" | "requested" | "completed" | "failed" | "rejected";
 export type Withdrawal = {

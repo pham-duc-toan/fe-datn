@@ -115,6 +115,7 @@ const MESSAGES: Record<string, string> = {
   link_khong_ton_tai: "Link không tồn tại hoặc đã bị gỡ.",
   sai_mat_khau: "Sai mật khẩu.",
   turnstile_that_bai: "Xác minh chống bot thất bại, thử lại.",
+  het_luot: "Hiện đã hết lượt, vui lòng liên hệ admin.",
   chua_het_dem_nguoc: "Chưa hết thời gian đếm ngược.",
   da_nop: "Đã nộp rồi.",
   thieu_cau_tra_loi: "Hãy trả lời tất cả câu hỏi.",

@@ -192,7 +192,6 @@ export function OverviewTab({ project: p, onTab }: { project: Project; onTab: (t
                     ["Đã trả thưởng", `${formatVnd(cost.data.spentRewardsVnd as number)} (${cost.data.paidAttempts}/${cost.data.slots} suất, gồm phí)`],
                     ["Thưởng / suất", formatVnd(cost.data.rewardPerAttemptVnd as number)],
                     ["Đã chi cổng link", formatVnd(cost.data.spentGateVnd as number)],
-                    ["Thưởng đang treo", formatVnd(cost.data.heldVnd as number)],
                     ["Đã hoàn về ví", formatVnd(cost.data.returnedVnd as number)],
                   ]}
                 />

@@ -82,12 +82,12 @@ export default function AdminLinksPage() {
                                   trigger={<Button size="xs" variant="destructive">Vô hiệu hoá</Button>}
                                   title="Vô hiệu hoá link"
                                   destructive
+                                  description="Link ngừng hoạt động ngay. Tiền đã trả cho người chia sẻ không thu hồi được."
                                   fields={[
                                     { name: "reason", label: "Lý do", type: "textarea", required: true },
-                                    { name: "withholdRevenue", label: "Giữ lại doanh thu đang treo của link", type: "checkbox", defaultValue: true },
                                   ]}
                                   onConfirm={async (v) => {
-                                    await post(`/links/admin/${r.link.id}/disable`, { reason: v.reason, withholdRevenue: v.withholdRevenue === true });
+                                    await post(`/links/admin/${r.link.id}/disable`, { reason: v.reason });
                                     inv("link-review");
                                   }}
                                 />
@@ -125,7 +125,7 @@ export default function AdminLinksPage() {
             <CardHeader className="flex flex-row items-start justify-between">
               <div>
                 <CardTitle>Tên miền bị chặn</CardTitle>
-                <CardDescription>Chặn cả tên miền con và vô hiệu hoá ngay mọi link đang chạy tới đó (giữ doanh thu).</CardDescription>
+                <CardDescription>Chặn cả tên miền con và vô hiệu hoá ngay mọi link đang chạy tới đó.</CardDescription>
               </div>
               <ActionDialog
                 trigger={<Button size="sm"><Plus /> Chặn tên miền</Button>}

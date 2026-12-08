@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Briefcase, Coins, Fingerprint, PlusCircle, Star, Timer, Trophy, Wallet, Link2 } from "lucide-react";
+import { ArrowRight, Briefcase, Coins, Fingerprint, PlusCircle, Star, Trophy, Wallet, Link2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -112,11 +112,10 @@ function LabelerHome() {
   const pct = lv?.nextLevel ? Math.min(100, Math.round((lv.approvedCount / lv.nextLevel.minApproved) * 100)) : 100;
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard label="Cấp độ" value={lv ? `Cấp ${lv.level}` : "—"} hint={lv ? `${lv.approvedCount} câu trong các bài đạt` : undefined} icon={<Trophy className="size-4" />} />
         <StatCard label="Uy tín" value={lv?.reputation ?? "Chưa có"} icon={<Star className="size-4" />} />
         <StatCard label="Rút được ngay" value={formatVnd(bal.data?.availableVnd)} icon={<Wallet className="size-4" />} />
-        <StatCard label="Đang treo" value={formatVnd(bal.data?.pendingVnd)} hint="Doanh thu link chờ hết thời gian treo" icon={<Timer className="size-4" />} />
       </div>
       {lv?.nextLevel && (
         <Card>

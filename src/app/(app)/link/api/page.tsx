@@ -117,7 +117,7 @@ export default function ApiKeyPage() {
             <p>Lỗi (kèm mã HTTP tương ứng):</p>
             <Code>{`{"status":"error","code":"url_khong_hop_le","message":"Link dich phai la dia chi http(s) day du."}`}</Code>
             <p className="text-muted-foreground">
-              Link mới ở trạng thái chờ quét an toàn vài giây rồi mới hoạt động. Link đích độc hại hoặc vi phạm sẽ bị chặn và doanh thu đang treo bị giữ lại.
+              Link mới ở trạng thái chờ quét an toàn vài giây rồi mới hoạt động. Link đích độc hại hoặc vi phạm sẽ bị chặn ngay.
             </p>
           </CardContent>
         </Card>
