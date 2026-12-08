@@ -8,7 +8,7 @@ import { WS_URL } from "@/lib/config";
 import type { Notification } from "@/lib/types";
 
 /**
- * WebSocket thông báo (mục 17.9): xin vé dùng một lần → mở ws → mỗi khung "notification" thì làm mới
+ * WebSocket thông báo (mục 17.9): xin vé (ký, sống 30 giây — mỗi lần mở xin vé mới) → mở ws → mỗi khung "notification" thì làm mới
  * chuông + hiện toast. Rớt / vé hỏng (4401) thì xin vé mới và mở lại; polling unread-count thưa làm dự phòng.
  */
 export function useRealtimeNotifications(enabled: boolean, onOpenLink: (n: Notification) => void) {
