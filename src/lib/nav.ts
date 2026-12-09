@@ -120,7 +120,7 @@ export const NAV: Record<Role, NavGroup[]> = {
       title: "Ít dùng",
       collapsed: true,
       items: [
-        { href: "/admin/nhat-ky", label: "Nhật ký hoạt động", icon: ScrollText },
+        { href: "/admin/lich-su-request", label: "Lịch sử request", icon: ScrollText },
         { href: "/admin/watermark", label: "Truy watermark", icon: Search },
         { href: "/admin/viec-tay", label: "Việc cần xử lý tay", icon: ClipboardCheck },
       ],

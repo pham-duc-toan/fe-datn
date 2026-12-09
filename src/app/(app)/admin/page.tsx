@@ -2,34 +2,60 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { AlertOctagon, AlertTriangle, CheckCircle2, ChevronRight } from "lucide-react";
+import { AlertOctagon, AlertTriangle, CheckCircle2, ChevronRight, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { PageHeader } from "@/components/common/page-header";
 import { Field, StatCard } from "@/components/common/misc";
-import { api } from "@/lib/api";
-import { daysAgo, formatDate, formatDateTime, formatNumber, formatVnd, isoDay } from "@/lib/format";
+import { api, ApiError, post } from "@/lib/api";
+import { formatDate, formatDateTime, formatNumber, formatVnd } from "@/lib/format";
 import type { DoiSoatSoCai } from "./doi-soat/page";
 
-type Overview = {
-  auditSince: string | null;
+/**
+ * Tổng quan (kiến trúc 3.57): chỉ đọc bảng thống kê ngày đã tổng hợp sẵn — mỗi ngày ĐÃ QUA một dòng, tổng hợp lúc
+ * 00:00 (hoặc khi admin bấm "Tổng hợp ngay"). Không tính hôm nay. Mỗi ngày chỉ có khi đủ số liệu của mọi nơi.
+ */
+type Counters = {
   newUsers: number;
   identitiesVerified: number;
+  accountsBlocked: number;
   projectsPublished: number;
-  attemptsSubmitted: number;
   projectsGraded: number;
   projectsCompleted: number;
-  depositsVnd: number;
-  labelerPayoutsVnd: number;
-  withdrawalsVnd: number;
+  attemptsSubmitted: number;
   appealsOpened: number;
-  accountsBlocked: number;
+  depositsVnd: number;
+  withdrawalsVnd: number;
+  labelerPayoutsVnd: number;
   fraudCasesConfirmed: number;
-  daily: { date: string; newUsers: number; attemptsSubmitted: number; projectsGraded: number; depositsVnd: number }[];
 };
+
+type Overview = Counters & {
+  from: string;
+  to: string;
+  /** Dữ liệu đã tổng hợp tới HẾT ngày này; null = chưa có ngày nào. */
+  aggregatedThrough: string | null;
+  /** Hôm qua — ngày mới nhất có thể tổng hợp. */
+  latestDay: string;
+  /** Số ngày đã qua chưa tổng hợp (0 = đủ). */
+  missingDays: number | null;
+  daysWithData: number;
+  daily: (Counters & { date: string; aggregatedAt: string; aggregatedBy: string })[];
+};
+
+type AggregateResult = { aggregatedThrough: string | null; latestDay: string; daysAdded: number; complete: boolean; message: string };
+
+/** Ngày "YYYY-MM-DD" cộng n ngày (không lệch múi giờ). */
+function congNgay(d: string, n: number): string {
+  const t = new Date(`${d}T00:00:00Z`);
+  t.setUTCDate(t.getUTCDate() + n);
+  return t.toISOString().slice(0, 10);
+}
 
 type SystemHealth = { status: "ok" | "co_loi" | "khong_ro"; failedCount: number; affectedAreas: number; checkedAt: string | null; techTeamNotified: boolean };
 
@@ -81,26 +107,62 @@ const DUYET: { href: string; label: string }[] = [
 ];
 
 export default function AdminHome() {
-  const [from, setFrom] = useState(daysAgo(29));
-  const [to, setTo] = useState(isoDay(new Date()));
-  const ov = useQuery({ queryKey: ["admin-overview", from, to], queryFn: () => api<Overview>("/admin/stats/overview", { query: { from, to } }) });
+  const qc = useQueryClient();
+  // null = để máy chủ chọn: 30 ngày kết thúc ở ngày đã tổng hợp mới nhất.
+  const [khoang, setKhoang] = useState<{ from: string; to: string } | null>(null);
+  const ov = useQuery({
+    queryKey: ["admin-overview", khoang?.from ?? "", khoang?.to ?? ""],
+    queryFn: () => api<Overview>("/admin/stats/overview", { query: khoang ?? undefined }),
+  });
   const rec = useQuery({ queryKey: ["reconciliation"], queryFn: () => api<DoiSoatSoCai>("/ledger/admin/reconciliation") });
   const health = useQuery({ queryKey: ["system-health"], queryFn: () => api<SystemHealth>("/admin/system-health"), refetchInterval: 60000 });
   const o = ov.data;
+  const tongHop = useMutation({
+    mutationFn: () => post<AggregateResult>("/admin/stats/aggregate"),
+    onSuccess: (kq) => {
+      if (kq.complete) toast.success(kq.message);
+      else toast.warning(kq.message);
+      void qc.invalidateQueries({ queryKey: ["admin-overview"] });
+    },
+    onError: (e) => {
+      if (e instanceof ApiError && e.status === 409) toast.info(e.detail ?? "Đang có một lượt tổng hợp khác chạy, thử lại sau ít phút.");
+      else toast.error(e instanceof ApiError && e.detail ? e.detail : "Chưa tổng hợp được, thử lại sau ít phút.");
+    },
+  });
+  const tu = khoang?.from ?? o?.from ?? "";
+  const den = khoang?.to ?? o?.to ?? "";
+  // Không chọn được ngày chưa tổng hợp (hôm nay luôn chưa có).
+  const ngayToiDa = o?.aggregatedThrough ?? undefined;
+  const conThieu = o?.missingDays ?? 0;
 
   return (
     <>
       <PageHeader
         title="Quản trị hệ thống"
-        description={o?.auditSince ? `Số liệu từ ${formatDateTime(o.auditSince)}.` : undefined}
+        description={
+          o
+            ? o.aggregatedThrough
+              ? `Dữ liệu tổng hợp tới hết ngày ${formatDate(o.aggregatedThrough)} (không tính hôm nay).`
+              : "Chưa có ngày nào được tổng hợp."
+            : undefined
+        }
         actions={
           <div className="flex items-end gap-2">
             <Field label="Từ">
-              <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+              <Input type="date" value={tu} max={den || ngayToiDa} onChange={(e) => e.target.value && setKhoang({ from: e.target.value, to: den })} />
             </Field>
             <Field label="Đến">
-              <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+              <Input type="date" value={den} min={tu} max={ngayToiDa} onChange={(e) => e.target.value && setKhoang({ from: tu, to: e.target.value })} />
             </Field>
+            <Button
+              variant="outline"
+              disabled={!o || tongHop.isPending || (o.aggregatedThrough !== null && conThieu === 0)}
+              onClick={() => tongHop.mutate()}
+              title={o && o.aggregatedThrough !== null && conThieu === 0 ? "Đã tổng hợp đủ tới hôm qua" : undefined}
+            >
+              <RefreshCw className={tongHop.isPending ? "animate-spin" : undefined} />
+              Tổng hợp ngay
+            </Button>
           </div>
         }
       />
@@ -111,6 +173,18 @@ export default function AdminHome() {
           <AlertDescription>
             {(rec.data.days[0]?.status === "lech" ? rec.data.days[0].summary : rec.data.lastFullCheck?.summary) ?? "Có tài khoản không khớp lịch sử."}{" "}
             <Link href="/admin/doi-soat" className="underline">Xem trang đối soát</Link>
+          </AlertDescription>
+        </Alert>
+      )}
+      {o && o.aggregatedThrough && conThieu > 0 && (
+        <Alert className="mb-6">
+          <AlertTriangle />
+          <AlertDescription>
+            Còn {formatNumber(conThieu)} ngày chưa tổng hợp (
+            {conThieu === 1
+              ? `ngày ${formatDate(o.latestDay)}`
+              : `từ ${formatDate(congNgay(o.aggregatedThrough, 1))} đến ${formatDate(o.latestDay)}`}
+            ). Hệ thống tự tổng hợp lúc 00:00 và thử lại khi số liệu chưa đủ; bấm “Tổng hợp ngay” để làm ngay.
           </AlertDescription>
         </Alert>
       )}
@@ -132,7 +206,7 @@ export default function AdminHome() {
         <StatCard label="Tiền nạp" value={formatVnd(o?.depositsVnd)} />
         <StatCard label="Trả người làm" value={formatVnd(o?.labelerPayoutsVnd)} hint="Thưởng bài đạt + doanh thu link + hoa hồng" />
         <StatCard label="Khiếu nại bài làm" value={formatNumber(o?.appealsOpened)} />
-        <StatCard label="Rút tiền" value={formatVnd(o?.withdrawalsVnd)} hint={`${o?.accountsBlocked ?? 0} khoá · ${o?.fraudCasesConfirmed ?? 0} gian lận`} />
+        <StatCard label="Rút tiền" value={formatVnd(o?.withdrawalsVnd)} hint={`${formatNumber(o?.accountsBlocked)} khoá · ${formatNumber(o?.fraudCasesConfirmed)} gian lận`} />
       </div>
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <Card>
@@ -150,6 +224,7 @@ export default function AdminHome() {
                 <Line type="monotone" dataKey="attemptsSubmitted" name="Bài nộp" stroke="var(--chart-1)" dot={false} />
                 <Line type="monotone" dataKey="projectsGraded" name="Dự án chấm xong" stroke="var(--chart-2)" dot={false} />
                 <Line type="monotone" dataKey="newUsers" name="Người dùng mới" stroke="var(--chart-4)" dot={false} />
+                <Line type="monotone" dataKey="projectsPublished" name="Dự án publish" stroke="var(--chart-3)" dot={false} />
               </LineChart>
             </ResponsiveContainer>
           </CardContent>
