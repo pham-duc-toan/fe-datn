@@ -1,4 +1,16 @@
-import type { Modality, ToolKind } from "./types";
+import type { Modality, Tool, ToolKind } from "./types";
+
+/**
+ * Tên hiển thị của một công cụ. `tool.name` là khoá tự sinh (chỉ dùng làm tên cột file xuất) — KHÔNG bao giờ hiện
+ * ra. Có câu hỏi thì dùng câu hỏi, không thì “Phân loại 1”, “Khung 2”… theo thứ tự trong tập nhãn.
+ */
+export function toolTitle(tools: Tool[] | null | undefined, name: string): string {
+  const list = tools ?? [];
+  const i = list.findIndex((t) => t.name === name);
+  if (i < 0) return "Công cụ";
+  const q = list[i].question?.trim();
+  return q ? q : `${TOOL_LABEL[list[i].kind]} ${i + 1}`;
+}
 
 export type Tone = "default" | "success" | "warning" | "danger" | "info" | "muted";
 type Entry = [string, Tone];
@@ -220,7 +232,7 @@ export const READINESS_LABEL: Record<string, string> = {
   chua_cau_hinh_gia: "Chưa cấu hình tiền thưởng / số suất / ngưỡng đạt",
   chua_co_du_lieu: "Chưa có dữ liệu",
   du_lieu_dang_xu_ly: "Dữ liệu đang xử lý",
-  video_dang_chuan_bi: "Video đang được chuẩn bị (mã hoá lại để gắn watermark) — chờ xong mới publish được",
+  video_dang_chuan_bi: "Video đang được chuẩn bị (mã hoá lại để gắn watermark) — chờ xong mới đăng được",
   deadline_da_qua: "Hạn chót đã qua",
   han_chot_qua_xa: "Hạn chót xa hơn mức tối đa cho phép — đặt lại hạn chót ở tab Cấu hình",
   thieu_cau_hoi_vang_cho_test: "Thiếu câu vàng cho bài test đầu vào",

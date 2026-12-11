@@ -24,6 +24,7 @@ import { ingestState, type Tone } from "@/lib/labels";
 import type { IngestResult, IngestStatus, Paged, Project, Sample, ZipImport } from "@/lib/types";
 import { useUrlPage } from "@/lib/use-url-state";
 import { ManualRows } from "./manual-rows";
+import { can } from "./use-project";
 
 const ACCEPT: Record<string, string> = {
   image: ".jpg,.jpeg,.png,.webp",
@@ -218,7 +219,8 @@ export function PendingTile({ s }: { s: Sample }) {
 export function DataTab({ project: p }: { project: Project }) {
   const qc = useQueryClient();
   const [viewer, setViewer] = useState<number | null>(null);
-  const draft = p.status === "draft";
+  // Nạp / sửa dữ liệu chỉ khi dịch vụ cho (cờ upload).
+  const draft = can(p, "upload").allowed;
 
   const status = useQuery({
     queryKey: ["sample-status", p.id],
@@ -618,7 +620,7 @@ export function DataTab({ project: p }: { project: Project }) {
           </CardContent>
         </Card>
       ) : (
-        <p className="text-sm text-muted-foreground">Dự án đã publish — không nạp thêm dữ liệu được.</p>
+        <p className="text-sm text-muted-foreground">Dự án đã đăng — không nạp thêm dữ liệu được.</p>
       )}
 
       {showProgress && (

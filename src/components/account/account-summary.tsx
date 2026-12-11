@@ -52,7 +52,7 @@ function BusinessHome() {
           <CardContent className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="font-medium">Bạn chưa xác minh danh tính</p>
-              <p className="text-sm text-muted-foreground">Bạn vẫn tạo dự án, nạp dữ liệu, nạp tiền được — chỉ publish cần ảnh CCCD đã được duyệt.</p>
+              <p className="text-sm text-muted-foreground">Bạn vẫn tạo dự án, nạp dữ liệu, nạp tiền được — chỉ đăng cần ảnh CCCD đã được duyệt.</p>
             </div>
             <Button asChild>
               <Link href="/tai-khoan/xac-minh">Gửi ảnh CCCD</Link>

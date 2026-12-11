@@ -39,7 +39,7 @@ export function PublishChecklist({ project: p }: { project: Project }) {
   useEffect(() => {
     if (!r) return;
     if (wasProcessing.current && !processing) {
-      if (r.ready) toast.success("Dữ liệu đã xử lý xong — dự án đủ điều kiện publish.");
+      if (r.ready) toast.success("Dữ liệu đã xử lý xong — dự án đủ điều kiện đăng.");
       else toast.info("Dữ liệu đã xử lý xong. Còn mục cần hoàn thiện trong checklist.");
     }
     wasProcessing.current = processing;
@@ -49,13 +49,13 @@ export function PublishChecklist({ project: p }: { project: Project }) {
     setBusy(true);
     try {
       setProject(await post<Project>(`/projects/${p.id}/publish`));
-      toast.success("Đã gửi publish — đang ký quỹ");
+      toast.success("Đã gửi đăng — đang ký quỹ");
       pollAfterPublish();
       void qc.invalidateQueries({ queryKey: ["progress", p.id] });
     } catch (e) {
       toast.error(errorMessage(e));
       if (e instanceof ApiError && (e.code === "chua_xac_minh_danh_tinh" || e.code === "chua_xac_thuc_email")) {
-        toast.info("Nếu bạn vừa được duyệt / vừa xác thực, hãy tải lại trang để làm mới phiên rồi publish lại.");
+        toast.info("Nếu bạn vừa được duyệt / vừa xác thực, hãy tải lại trang để làm mới phiên rồi đăng lại.");
       }
     } finally {
       setBusy(false);
@@ -79,7 +79,7 @@ export function PublishChecklist({ project: p }: { project: Project }) {
   return (
     <div data-tour="cfg-checklist" className="flex h-full flex-col gap-2 rounded-lg border bg-card p-3 text-sm shadow-xs">
       <div className="flex items-center justify-between gap-2">
-        <span className="font-semibold">Checklist publish</span>
+        <span className="font-semibold">Cần làm trước khi đăng</span>
         {r && (missing === 0 && idOk ? (
           <span className="flex items-center gap-1 text-xs text-emerald-700">
             <CheckCircle2 className="size-3.5" /> Đủ điều kiện
@@ -124,10 +124,10 @@ export function PublishChecklist({ project: p }: { project: Project }) {
       </div>
       <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t pt-2">
         <span className="text-xs text-muted-foreground">
-          Ký quỹ khi publish: <b className="text-foreground">{r ? formatVnd(r.estimatedCostVnd) : "…"}</b>
+          Ký quỹ khi đăng: <b className="text-foreground">{r ? formatVnd(r.estimatedCostVnd) : "…"}</b>
         </span>
         <Button size="sm" onClick={() => void publish()} disabled={busy || !r?.ready || !idOk}>
-          {busy ? <Loader2 className="animate-spin" /> : <Rocket />} Publish dự án
+          {busy ? <Loader2 className="animate-spin" /> : <Rocket />} Đăng dự án
         </Button>
       </div>
     </div>

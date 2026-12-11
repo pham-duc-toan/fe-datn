@@ -258,7 +258,7 @@ export default function LichSuRequestPage() {
   return (
     <>
       <PageHeader
-        title="Lịch sử request"
+        title="Nhật ký truy cập"
         description="Mọi lần người dùng gọi vào hệ thống và mọi lần hệ thống gọi dịch vụ bên ngoài (cổng thanh toán, kiểm tra link, gửi email…), giữ nguyên nội dung để làm bằng chứng khi tra lại. Lịch sử chỉ được thêm, không ai sửa hay xoá được; mỗi bản ghi giữ 30 ngày."
       />
       <form

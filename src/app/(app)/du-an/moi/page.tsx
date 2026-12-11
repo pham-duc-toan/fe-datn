@@ -60,7 +60,7 @@ export default function NewProjectPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <Field label="Tên dự án" required hint="Tối đa 200 ký tự">
-              <Input value={name} maxLength={200} onChange={(e) => setName(e.target.value)} placeholder="Phân loại phương tiện giao thông" />
+              <Input value={name} maxLength={150} onChange={(e) => setName(e.target.value)} placeholder="Phân loại phương tiện giao thông" />
             </Field>
             <Field label="Mô tả">
               <Textarea rows={3} value={desc} maxLength={5000} onChange={(e) => setDesc(e.target.value)} />

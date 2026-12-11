@@ -161,7 +161,34 @@ export type Project = {
   statusReason: string | null;
   createdAt: string | null;
   updatedAt: string | null;
+  /** Chủ dự án được làm gì lúc này — dịch vụ tính bằng chính luật chặn lệnh; chỉ có ở GET /projects/{id} của chủ dự án. */
+  can?: ProjectCan | null;
 };
+
+/** Một thao tác: được làm không; không thì kèm câu giải thích cho người dùng. */
+export type Capability = { allowed: boolean; code: string | null; reason: string | null };
+
+export type ProjectCanKey =
+  | "editInfo"
+  | "editSchema"
+  | "editPricing"
+  | "editChannels"
+  | "editEligibility"
+  | "editProtection"
+  | "upload"
+  | "editGold"
+  | "publish"
+  | "editTags"
+  | "editPreview"
+  | "editRetention"
+  | "pause"
+  | "resume"
+  | "finishEarly"
+  | "cancel"
+  | "delete"
+  | "addMembers";
+
+export type ProjectCan = Record<ProjectCanKey, Capability>;
 
 export type ProjectListItem = {
   id: string;
@@ -530,7 +557,20 @@ export type TaskReport = {
 /* ---------- Tiền ---------- */
 
 export type Balance = { businessAvailableVnd: number; escrowVnd: number; availableVnd: number };
-export type Transaction = { seq: number; type: string; reference: string; description: string; accountCode: string; counterpartyAccount: string; amountVnd: number; at: string };
+export type Transaction = {
+  seq: number;
+  type: string;
+  reference: string;
+  /** Nội dung kèm tên dự án (vd Ký quỹ dự án “X”). */
+  description: string;
+  projectId: string | null;
+  projectName: string | null;
+  /** Mã tài khoản sổ cái — chỉ dùng làm key, không hiện ra. */
+  accountCode: string;
+  counterpartyAccount: string;
+  amountVnd: number;
+  at: string;
+};
 export type WithdrawalState = "pendingApproval" | "requested" | "completed" | "failed" | "rejected";
 export type Withdrawal = {
   id: string;
@@ -687,6 +727,18 @@ export type FeedPage = {
   requestId: string;
   sessionId: string;
 };
+
+/** Một nhóm trong bảng lọc tìm kiếm: giá trị + số dự án khớp. */
+export type FacetCount = { key: string; count: number };
+
+/** GET /projects/search (kiến trúc 3.62): thẻ cùng dạng feed + tổng + đếm theo nhóm (chỉ trang đầu). */
+export type SearchPage = FeedPage & {
+  total: number;
+  facets: { modality: FacetCount[]; domains: FacetCount[]; languages: FacetCount[]; tools: FacetCount[] } | null;
+};
+
+/** GET /projects/search/suggest — tên dự án gợi ý khi đang gõ. */
+export type SearchSuggestion = { id: string; name: string };
 
 export type RecoEventKind = "impression" | "open" | "not_interested";
 

@@ -18,8 +18,9 @@ export function useOpenNotification(role: Role | null) {
   const read = useAction((id: string) => post(`/notifications/me/${id}/read`), { invalidate: [["notifications"]], silentError: true });
   return (n: Notification) => {
     if (!n.readAt) read.mutate(n.id);
-    const href = mapNotificationLink(n.link, role) ?? "/thong-bao";
-    router.push(href);
+    // Không có link / link lạ: chỉ đánh dấu đã đọc, đứng yên (không nhảy về /thong-bao, không mất ?page=).
+    const href = mapNotificationLink(n.link, role);
+    if (href) router.push(href);
   };
 }
 

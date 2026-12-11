@@ -9,8 +9,8 @@ import type { TourStep } from "@/components/tutorial/spotlight-tour";
 export const CREATOR_TOUR: TourStep[] = [
   {
     target: "cfg-checklist",
-    title: "Còn thiếu gì để publish",
-    body: "Danh sách này luôn ghim ở đầu trang khi dự án còn nháp, ở mọi tab. Còn mục đỏ nào thì chưa publish được; hết mục đỏ thì nút Publish sáng lên.",
+    title: "Còn thiếu gì để đăng",
+    body: "Danh sách này luôn ghim ở đầu trang khi dự án còn nháp, ở mọi tab. Còn mục đỏ nào thì chưa đăng được; hết mục đỏ thì nút Đăng sáng lên.",
   },
   {
     target: "cfg-xem-truoc",
@@ -30,7 +30,7 @@ export const CREATOR_TOUR: TourStep[] = [
   {
     target: "cfg-gia",
     title: "Tiền thưởng, số suất, ngưỡng đạt",
-    body: "Thưởng × số suất (cộng phí nền tảng) được giữ ký quỹ lúc publish. Bài đạt khi giống đa số từ ngưỡng t trở lên và không sai câu kiểm tra; suất trao cho các bài đạt giống đa số nhất. Không giới hạn người làm — thu bài tới hạn chót.",
+    body: "Thưởng × số suất (cộng phí nền tảng) được giữ ký quỹ lúc đăng. Bài đạt khi giống đa số từ ngưỡng t trở lên và không sai câu kiểm tra; suất trao cho các bài đạt giống đa số nhất. Không giới hạn người làm — thu bài tới hạn chót.",
   },
   {
     target: "cfg-kenh",
@@ -50,6 +50,6 @@ export const CREATOR_TOUR: TourStep[] = [
   {
     target: "du-an-tabs",
     title: "Bước tiếp theo",
-    body: "Nạp mẫu ở tab Dữ liệu (thêm ngữ cảnh riêng cho từng mẫu nếu cần), thêm câu kiểm tra ở tab Câu vàng, rồi publish khi danh sách bên trên đã xanh hết. Mỗi ô có biểu tượng ⓘ giải thích chi tiết.",
+    body: "Nạp mẫu ở tab Dữ liệu (thêm ngữ cảnh riêng cho từng mẫu nếu cần), thêm câu kiểm tra ở tab Câu vàng, rồi đăng khi danh sách bên trên đã xanh hết. Mỗi ô có biểu tượng ⓘ giải thích chi tiết.",
   },
 ];

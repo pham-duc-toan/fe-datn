@@ -7,6 +7,7 @@ import { FolderPlus, Link2, ListPlus, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { DateTimeInput } from "@/components/common/datetime-input";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -90,7 +91,7 @@ export default function LinksPage() {
                 </Field>
                 <div className="grid grid-cols-2 gap-3">
                   <Field label="Hết hạn">
-                    <Input type="datetime-local" value={form.expiresAt} onChange={(e) => setForm({ ...form, expiresAt: e.target.value })} />
+                    <DateTimeInput value={form.expiresAt} onChange={(v) => setForm({ ...form, expiresAt: v })} />
                   </Field>
                   <Field label="Chiến dịch">
                     <Select value={form.campaignId || "none"} onValueChange={(v) => setForm({ ...form, campaignId: v === "none" ? "" : v })}>

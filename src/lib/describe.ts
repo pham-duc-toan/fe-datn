@@ -1,4 +1,4 @@
-import { LIST_TOOLS, TOOL_LABEL } from "./labels";
+import { LIST_TOOLS, TOOL_LABEL, toolTitle } from "./labels";
 import type { LabelData, LabelSchema, SampleContent, Tool } from "./types";
 
 /** Đơn vị đếm cho công cụ dạng danh sách đối tượng. */
@@ -52,7 +52,14 @@ export function describeTool(tool: Tool, value: unknown, content?: SampleContent
 }
 
 /** Mỗi công cụ một dòng: tên công cụ + mô tả. Công cụ không có trong dữ liệu thì bỏ qua. */
-export function describeLabel(schema: LabelSchema | null | undefined, data: LabelData | null | undefined, content?: SampleContent | null): { tool: string; text: string }[] {
+export function describeLabel(
+  schema: LabelSchema | null | undefined,
+  data: LabelData | null | undefined,
+  content?: SampleContent | null,
+): { tool: string; title: string; text: string }[] {
   if (!schema || !data) return [];
-  return schema.tools.filter((t) => data[t.name] !== undefined).map((t) => ({ tool: t.name, text: describeTool(t, data[t.name], content) }));
+  // `tool` là khoá (dùng làm key React), `title` mới là chữ hiện ra — khoá công cụ không bao giờ hiện cho người dùng.
+  return schema.tools
+    .filter((t) => data[t.name] !== undefined)
+    .map((t) => ({ tool: t.name, title: toolTitle(schema.tools, t.name), text: describeTool(t, data[t.name], content) }));
 }

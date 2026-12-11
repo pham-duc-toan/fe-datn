@@ -190,7 +190,7 @@ export default function AdminHome() {
       )}
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Người dùng mới" value={formatNumber(o?.newUsers)} />
-        <StatCard label="Dự án publish" value={formatNumber(o?.projectsPublished)} hint={`${formatNumber(o?.identitiesVerified)} người được xác minh danh tính`} />
+        <StatCard label="Dự án được đăng" value={formatNumber(o?.projectsPublished)} hint={`${formatNumber(o?.identitiesVerified)} người được xác minh danh tính`} />
         <StatCard label="Bài làm đã nộp" value={formatNumber(o?.attemptsSubmitted)} hint={`${formatNumber(o?.projectsGraded)} dự án chấm xong · ${formatNumber(o?.projectsCompleted)} hoàn thành`} />
         <StatCard
           label="Đối soát tiền"
@@ -224,7 +224,7 @@ export default function AdminHome() {
                 <Line type="monotone" dataKey="attemptsSubmitted" name="Bài nộp" stroke="var(--chart-1)" dot={false} />
                 <Line type="monotone" dataKey="projectsGraded" name="Dự án chấm xong" stroke="var(--chart-2)" dot={false} />
                 <Line type="monotone" dataKey="newUsers" name="Người dùng mới" stroke="var(--chart-4)" dot={false} />
-                <Line type="monotone" dataKey="projectsPublished" name="Dự án publish" stroke="var(--chart-3)" dot={false} />
+                <Line type="monotone" dataKey="projectsPublished" name="Dự án được đăng" stroke="var(--chart-3)" dot={false} />
               </LineChart>
             </ResponsiveContainer>
           </CardContent>

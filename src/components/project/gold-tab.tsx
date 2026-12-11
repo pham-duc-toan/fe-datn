@@ -22,11 +22,14 @@ import { errorMessage } from "@/lib/errors";
 import { shortId } from "@/lib/format";
 import type { GoldItem, LabelData, Paged, Project, Sample } from "@/lib/types";
 import { SampleThumb } from "./data-tab";
+import { can } from "./use-project";
 import { useUrlPage } from "@/lib/use-url-state";
 
 export function GoldTab({ project: p }: { project: Project }) {
   const qc = useQueryClient();
-  const editable = p.status === "draft" || p.status === "paused";
+  // Cờ do dịch vụ tính: câu vàng chỉ sửa khi còn nháp và đã có tập nhãn.
+  const goldCap = can(p, "editGold");
+  const editable = goldCap.allowed;
   const gold = useQuery({ queryKey: ["gold", p.id], queryFn: () => api<GoldItem[]>(`/projects/${p.id}/gold-items`) });
   const [page, setPage] = useUrlPage();
   const samples = useQuery({ queryKey: ["samples", p.id, "gold", page], queryFn: () => api<Paged<Sample>>(`/projects/${p.id}/samples`, { query: { page, pageSize: 12 } }) });
@@ -70,7 +73,7 @@ export function GoldTab({ project: p }: { project: Project }) {
           <CardTitle>Câu hỏi vàng ({gold.data?.length ?? 0})</CardTitle>
           <CardDescription>
             Mẫu có sẵn đáp án. “Kiểm tra chất lượng”: chen vào MỌI bài làm (labeler không phân biệt được) — sai một câu là bài không đạt. “Bài test đầu vào”: dùng
-            cho bài test trước khi tham gia. Câu vàng không tính vào số câu của bài. Chỉ sửa được khi dự án còn nháp.
+            cho bài test trước khi tham gia. Câu vàng không tính vào số câu của bài.{!editable && goldCap.reason ? ` ${goldCap.reason}` : ""}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -107,7 +110,7 @@ export function GoldTab({ project: p }: { project: Project }) {
                       <TableCell className="max-w-md">
                         {describeLabel(schema, g.expectedPayload.data, info.get(g.sampleId)?.content).map((l) => (
                           <div key={l.tool} className="text-sm">
-                            {(schema?.tools.length ?? 0) > 1 && <span className="text-muted-foreground">{l.tool}: </span>}
+                            {(schema?.tools.length ?? 0) > 1 && <span className="text-muted-foreground">{l.title}: </span>}
                             <span className="font-medium">{l.text}</span>
                           </div>
                         ))}

@@ -131,7 +131,7 @@ function NoiDung({ p, d }: { p: Project; d: PreviewDraft }) {
         {thieuCauHoi.length > 0 && (
           <Alert variant="destructive">
             <AlertDescription>
-              Còn {thieuCauHoi.length} công cụ chưa có câu hỏi — labeler sẽ không biết dùng công cụ đó để trả lời gì. Dự án chưa publish được cho tới khi đặt đủ.
+              Còn {thieuCauHoi.length} công cụ chưa có câu hỏi — labeler sẽ không biết dùng công cụ đó để trả lời gì. Dự án chưa đăng được cho tới khi đặt đủ.
             </AlertDescription>
           </Alert>
         )}
@@ -168,7 +168,7 @@ function NoiDung({ p, d }: { p: Project; d: PreviewDraft }) {
           Labeler chỉ thấy số suất, tiền thưởng, hạn chót và thời gian ước tính — không thấy có bao nhiêu người đang làm.
           {previews.length === 0 && " Thẻ chưa có mẫu xem trước — bật “Cho labeler xem trước 1 mẫu” ở thẻ Bảo vệ nội dung & NDA (không áp dụng cho dự án NDA / nhạy cảm / riêng tư), hoặc nạp mẫu cho dự án."}
         </p>
-        <p className="text-xs text-muted-foreground">Ký quỹ giữ lúc publish (labeler không thấy): {formatVnd(d.escrowVnd)}.</p>
+        <p className="text-xs text-muted-foreground">Ký quỹ giữ lúc đăng (labeler không thấy): {formatVnd(d.escrowVnd)}.</p>
       </TabsContent>
     </Tabs>
   );

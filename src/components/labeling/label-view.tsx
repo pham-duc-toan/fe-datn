@@ -25,7 +25,7 @@ export function LabelView({ a }: { a: Annotation }) {
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
         {lines.map((l) => (
           <div key={l.tool} className="contents">
-            <dt className="text-muted-foreground">{l.tool}</dt>
+            <dt className="text-muted-foreground">{l.title}</dt>
             <dd className="font-medium">{l.text}</dd>
           </div>
         ))}

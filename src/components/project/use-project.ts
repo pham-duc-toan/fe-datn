@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import type { Project, Readiness } from "@/lib/types";
+import type { Capability, Project, ProjectCanKey, Readiness } from "@/lib/types";
 
 /** Readiness đang chờ file xử lý xong (nạp mẫu hoặc chuẩn bị video) — các chỗ hiển thị readiness hỏi lại định kỳ tới khi xong. */
 export function isProcessingData(r: Readiness | undefined): boolean {
@@ -18,10 +18,24 @@ export function useProject(id: string) {
   return useQuery({ queryKey: ["project", id], queryFn: () => api<Project>(`/projects/${id}`), enabled: Boolean(id) });
 }
 
+/**
+ * Ghi dự án vừa trả về sau một thao tác. Phản hồi thao tác không kèm khối `can` → giữ `can` cũ cho khỏi nháy giao diện,
+ * rồi đọc lại chi tiết để có cờ mới (trạng thái có thể vừa đổi).
+ */
 export function useSetProject(id: string) {
   const qc = useQueryClient();
   return (p: Project) => {
-    qc.setQueryData(["project", id], p);
+    const cu = qc.getQueryData<Project>(["project", id]);
+    qc.setQueryData(["project", id], { ...p, can: p.can ?? cu?.can ?? null });
+    void qc.invalidateQueries({ queryKey: ["project", id] });
     void qc.invalidateQueries({ queryKey: ["readiness", id] });
   };
+}
+
+/**
+ * Cờ thao tác của chủ dự án. Không có khối `can` (người xem không phải chủ) → coi như không được.
+ * Giao diện KHÔNG tự suy luật từ trạng thái: chỉ đọc cờ dịch vụ trả.
+ */
+export function can(p: Project, key: ProjectCanKey): Capability {
+  return p.can?.[key] ?? { allowed: false, code: null, reason: null };
 }

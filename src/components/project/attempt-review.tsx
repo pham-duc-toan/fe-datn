@@ -163,7 +163,7 @@ export function AttemptReviewer({ attempt, graded, title }: { attempt: Attempt; 
                 <span className="text-muted-foreground">Đã chọn: </span>
                 {describeLabel(attempt.labelSchema, q.answer, q.content).map((d) => (
                   <span key={d.tool} className="mr-2">
-                    <b>{d.tool}</b> {d.text}
+                    <b>{d.title}</b> {d.text}
                   </span>
                 ))}
               </div>
@@ -173,7 +173,7 @@ export function AttemptReviewer({ attempt, graded, title }: { attempt: Attempt; 
                 <span className="text-muted-foreground">Đa số: </span>
                 {describeLabel(attempt.labelSchema, majority.get(q.sampleId)!, q.content).map((d) => (
                   <span key={d.tool} className="mr-2">
-                    <b>{d.tool}</b> {d.text}
+                    <b>{d.title}</b> {d.text}
                   </span>
                 ))}
               </div>

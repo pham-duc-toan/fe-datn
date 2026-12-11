@@ -3,6 +3,9 @@ import { ApiError } from "./api";
 /** Dịch mã lỗi `code` của backend sang câu hiển thị (tích hợp FE mục 9, 17.11). */
 const MESSAGES: Record<string, string> = {
   khong_tim_thay: "Không tìm thấy (hoặc bạn không có quyền với mục này).",
+  tim_kiem_tam_ngung: "Tìm kiếm đang tạm ngừng. Bạn vẫn xem được Chợ dự án — thử tìm lại sau ít phút.",
+  sap_xep_khong_hop_le: "Cách sắp xếp không hợp lệ.",
+  bo_loc_khong_hop_le: "Bộ lọc không hợp lệ.",
   khong_co_quyen: "Bạn không có quyền thực hiện thao tác này.",
   xung_dot_dong_thoi: "Dữ liệu vừa được người khác thay đổi. Hãy tải lại rồi thử lại.",
   thieu_idempotency_key: "Thiếu khoá chống trùng của giao dịch.",
@@ -126,7 +129,7 @@ const MESSAGES: Record<string, string> = {
   dinh_dang_chua_ho_tro: "Định dạng xuất chưa hỗ trợ cho dự án này.",
   coco_chi_cho_khung_anh: "COCO chỉ dành cho dự án ảnh có khung / đa giác / mặt nạ.",
   khung_chi_cho_anh: "Định dạng này chỉ dành cho dự án ảnh có khung.",
-  chua_xac_minh_danh_tinh: "Bạn chưa xác minh danh tính. Gửi ảnh CCCD ở mục Xác minh danh tính và chờ admin duyệt trước khi publish.",
+  chua_xac_minh_danh_tinh: "Bạn chưa xác minh danh tính. Gửi ảnh CCCD ở mục Xác minh danh tính và chờ admin duyệt trước khi đăng.",
   dia_chi_khong_hop_le: "Địa chỉ không hợp lệ.",
   file_khong_hop_le: "File không đúng loại cho phép.",
   file_qua_lon: "File quá lớn.",
@@ -198,7 +201,7 @@ const MESSAGES: Record<string, string> = {
   loi_moi_cua_nguoi_khac: "Lời mời thuộc tài khoản khác.",
   chua_dong_y_canh_bao: "Bạn cần đồng ý cảnh báo nội dung của dự án.",
   chua_dong_y_nda: "Bạn cần ký thoả thuận bảo mật (NDA) của dự án.",
-  chua_san_sang_publish: "Dự án chưa đủ điều kiện publish — xem checklist.",
+  chua_san_sang_publish: "Dự án chưa đủ điều kiện đăng — xem mục “Cần làm trước khi đăng”.",
   da_bi_chan: "Đã bị chặn.",
   da_co_cau_hoi_vang: "Mẫu đã có câu vàng.",
   chua_cau_hinh_google_drive: "Chưa hỗ trợ nhập từ Google Drive.",
@@ -210,11 +213,12 @@ const VIET = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêề�
 /** Lỗi của khung ASP.NET (ràng buộc model) chưa có `code` riêng: dịch các câu tiếng Anh hay gặp. */
 function validationMessages(errors: Record<string, string[] | string>): string {
   const out: string[] = [];
-  for (const [field, raw] of Object.entries(errors)) {
+  for (const raw of Object.values(errors)) {
     for (const m of Array.isArray(raw) ? raw : [raw]) {
       if (VIET.test(m)) out.push(m);
-      else if (/required/i.test(m)) out.push(`Thiếu “${field}”.`);
-      else out.push(`“${field}” không hợp lệ.`);
+      // Tên trường là tên kỹ thuật (camelCase / đường dẫn JSON) — không hiện ra, chỉ nói chung.
+      else if (/required/i.test(m)) out.push("Còn thông tin bắt buộc chưa điền.");
+      else out.push("Có thông tin không đúng định dạng.");
     }
   }
   return out.length ? `Dữ liệu gửi lên chưa hợp lệ: ${Array.from(new Set(out)).join(" ")}` : "Dữ liệu gửi lên chưa hợp lệ.";
@@ -233,6 +237,13 @@ const STATUS_MESSAGE: Record<number, string> = {
   504: "Hệ thống phản hồi quá lâu, thử lại sau.",
 };
 
+/** Mã tra cứu ngắn: 8 ký tự đầu của trace id ("00-<32 hex>-<16 hex>-00") — đủ để đội kỹ thuật tìm trong log. */
+export function shortTraceId(traceId: string): string {
+  const parts = traceId.split("-");
+  const trace = parts.length >= 2 && parts[1].length >= 8 ? parts[1] : traceId.replace(/[^0-9a-f]/gi, "");
+  return trace.slice(0, 8);
+}
+
 export function messageForCode(code: string): string | undefined {
   return MESSAGES[code];
 }
@@ -250,7 +261,7 @@ export function errorMessage(e: unknown): string {
     else if (base) msg = base;
     else if (e.status === 400 && e.data.errors && typeof e.data.errors === "object") msg = validationMessages(e.data.errors as Record<string, string[]>);
     else msg = STATUS_MESSAGE[e.status] ?? (e.status >= 500 ? "Hệ thống gặp lỗi, thử lại sau." : "Không thực hiện được thao tác.");
-    if (e.status >= 500 && e.traceId) msg += ` (mã tra cứu ${e.traceId})`;
+    if (e.status >= 500 && e.traceId) msg += ` (mã lỗi ${shortTraceId(e.traceId)})`;
     if (e.status === 429 && e.retryAfter) msg += ` Thử lại sau ${e.retryAfter} giây.`;
     return msg;
   }

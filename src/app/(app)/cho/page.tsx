@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loading } from "@/components/common/states";
 import { LuotDuAn, TRANG, useFeed, useThe, type The } from "@/components/feed/luot-du-an";
+import { OTimKiem } from "@/components/feed/o-tim-kiem";
 import { api } from "@/lib/api";
 import type { FeedCard as Card, Paged, ProjectListItem } from "@/lib/types";
 import { useUrlState } from "@/lib/use-url-state";
@@ -21,8 +22,9 @@ export default function MarketplacePage() {
   const [tab, setTab] = useUrlState("tab", "goi-y");
   return (
     <>
-      <div className="mb-3 flex items-center justify-between gap-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-semibold tracking-tight">Chợ dự án</h1>
+        <OTimKiem className="order-last sm:order-none sm:flex-1" />
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList>
             <TabsTrigger value="goi-y">Dành cho bạn</TabsTrigger>

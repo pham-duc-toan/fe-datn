@@ -117,10 +117,10 @@ export const NAV: Record<Role, NavGroup[]> = {
       ],
     },
     {
-      title: "Ít dùng",
+      title: "Khác",
       collapsed: true,
       items: [
-        { href: "/admin/lich-su-request", label: "Lịch sử request", icon: ScrollText },
+        { href: "/admin/lich-su-request", label: "Nhật ký truy cập", icon: ScrollText },
         { href: "/admin/watermark", label: "Truy watermark", icon: Search },
         { href: "/admin/viec-tay", label: "Việc cần xử lý tay", icon: ClipboardCheck },
       ],
@@ -148,11 +148,21 @@ export const ACCOUNT_NAV: NavItem[] = [
   { href: "/tai-khoan/thong-bao", label: "Cài đặt thông báo", icon: Settings },
 ];
 
-/** Ánh xạ `link` của thông báo (đường dẫn tài nguyên backend) sang trang frontend (mục 14). */
+/** Trang web có thật — link thông báo đã là đường dẫn web thì mở thẳng. */
+const WEB_PAGES = ["/cho", "/du-an", "/bai-lam", "/vi", "/viec-cua-toi", "/cap-do", "/tai-khoan", "/da-thich", "/link", "/hoa-don"];
+
+/**
+ * Bảng dịch `link` của thông báo sang trang web (Q9-A). Dịch vụ thông báo ghi lẫn đường dẫn API (`/projects/…`)
+ * và đường dẫn web (`/cho/…`). Không có link hoặc link lạ → null: chỉ đánh dấu đã đọc, đứng yên tại trang.
+ */
 export function mapNotificationLink(link: string | null, role: Role | null): string | null {
   if (!link) return null;
+  const path = link.split(/[?#]/)[0];
+  if (WEB_PAGES.some((x) => path === x || path.startsWith(x + "/"))) return link;
   let m = /^\/attempts\/([0-9a-f-]{36})/.exec(link);
   if (m) return `/bai-lam/${m[1]}`;
+  if (link.startsWith("/projects/join-requests")) return "/viec-cua-toi";
+  if (link.startsWith("/projects/invitations")) return "/viec-cua-toi";
   m = /^\/projects\/([0-9a-f-]{36})\/join-requests/.exec(link);
   if (m) return `/du-an/${m[1]}?tab=thanh-vien`;
   m = /^\/projects\/([0-9a-f-]{36})/.exec(link);
@@ -161,8 +171,8 @@ export function mapNotificationLink(link: string | null, role: Role | null): str
   if (link.startsWith("/ledger")) return "/vi";
   if (link.startsWith("/annotations")) return "/viec-cua-toi";
   if (link.startsWith("/me/identity")) return "/tai-khoan/xac-minh";
+  if (link.startsWith("/me/security")) return "/tai-khoan/bao-mat";
   if (link.startsWith("/me/level")) return "/cap-do";
-  if (link.startsWith("/projects/invitations")) return "/viec-cua-toi";
-  if (link.startsWith("/me")) return "/tai-khoan/ho-so";
+  if (link === "/me" || link.startsWith("/me/profile")) return "/tai-khoan/ho-so";
   return null;
 }

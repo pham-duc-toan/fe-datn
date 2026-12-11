@@ -7,6 +7,7 @@ import { Loader2, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { DateTimeInput } from "@/components/common/datetime-input";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { PageHeader } from "@/components/common/page-header";
@@ -77,7 +78,7 @@ export default function LinkDetailPage() {
               </Field>
             )}
             <Field label="Hết hạn">
-              <Input type="datetime-local" value={expValue} onChange={(e) => setExp(e.target.value)} />
+              <DateTimeInput value={expValue} onChange={setExp} />
             </Field>
             <div className="flex gap-2">
               <Button

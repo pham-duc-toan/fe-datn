@@ -23,6 +23,7 @@ import { ImageThumb, ImageViewer } from "@/components/common/image-viewer";
 import { useSamples } from "@/hooks/use-samples";
 import { api, del, downloadFile, post, put } from "@/lib/api";
 import { describeTool } from "@/lib/describe";
+import { toolTitle } from "@/lib/labels";
 import { errorMessage } from "@/lib/errors";
 import { formatBytes, formatDateTime, shortId } from "@/lib/format";
 import type { ExportJob, LabelData, LabelSchema, Progress, Project, Sample, SampleContent, SampleMeta } from "@/lib/types";
@@ -310,7 +311,7 @@ function EditResult({ p, s, common, onDone }: { p: Project; s: SampleResult; com
           const mine = kept.has(t.name);
           return (
             <div key={t.name} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-3 py-2 text-sm last:border-b-0">
-              <span className="w-40 shrink-0 font-medium">{t.name}</span>
+              <span className="w-40 shrink-0 truncate font-medium" title={toolTitle(schema.tools, t.name)}>{toolTitle(schema.tools, t.name)}</span>
               <span className="min-w-0 flex-1 text-xs text-muted-foreground">Số đông: {r ? consensusText(schema, t.name, r, s.sampleContent) : "Chưa có"}</span>
               {mine ? <ToneBadge tone="info">Giá trị của bạn</ToneBadge> : <ToneBadge tone="muted">Theo số đông</ToneBadge>}
               {mine && (
@@ -467,7 +468,7 @@ export function ResultsTab({ project: p }: { project: Project }) {
                 {Object.entries(r.labelDistribution).map(([tool, dist]) => (
                   <Card key={tool}>
                     <CardHeader>
-                      <CardTitle className="text-base">Phân bố lớp — {tool}</CardTitle>
+                      <CardTitle className="text-base">Phân bố lớp — {toolTitle(p.labelSchema?.tools, tool)}</CardTitle>
                     </CardHeader>
                     <CardContent className="h-56">
                       <ResponsiveContainer width="100%" height="100%">
@@ -565,7 +566,7 @@ export function ResultsTab({ project: p }: { project: Project }) {
                             <TableCell className="max-w-80 text-sm whitespace-normal">
                               {Object.entries(s.tools).map(([t, tr]) => (
                                 <div key={t} className="leading-snug">
-                                  {Object.keys(s.tools).length > 1 && <span className="text-muted-foreground">{t}: </span>}
+                                  {Object.keys(s.tools).length > 1 && <span className="text-muted-foreground">{toolTitle(p.labelSchema?.tools, t)}: </span>}
                                   <span className={tr.disputed ? "text-destructive" : "font-medium"}>{finalText(p.labelSchema, t, tr, s.sampleContent)}</span>
                                   {tr.ownerEdited && <span className="ml-1 text-xs text-sky-700">(bạn sửa)</span>}
                                 </div>

@@ -6,26 +6,29 @@ import { AlertTriangle, GraduationCap, Loader2, Save } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { DateTimeInput } from "@/components/common/datetime-input";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Slider } from "@/components/ui/slider";
-import { Field } from "@/components/common/misc";
+import { Field, KeyValue } from "@/components/common/misc";
 import { SpotlightTour } from "@/components/tutorial/spotlight-tour";
 import { markCreatorTourDone, readTutorial } from "@/components/tutorial/tutorial-store";
 import { TagPicker } from "@/components/common/tag-picker";
 import { api, patch, put } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
-import { formatVnd } from "@/lib/format";
-import { PREVIEW_BLOCK_REASON, TOOL_LABEL, VISIBILITY_LABEL } from "@/lib/labels";
-import type { LabelSchema, PreviewSetting, Project, Readiness, ToolKind, Visibility } from "@/lib/types";
+import { formatDateTime, formatVnd } from "@/lib/format";
+import { PREVIEW_BLOCK_REASON, projectStatus, TOOL_LABEL, VISIBILITY_LABEL } from "@/lib/labels";
+import type { Capability, LabelSchema, PreviewSetting, Project, Readiness, ToolKind, Visibility } from "@/lib/types";
+import { useTags } from "@/hooks/use-tags";
+import { ToolQuestions } from "./tool-questions";
 import { CREATOR_TOUR } from "./creator-tour";
 import { LabelerPreview } from "./labeler-preview";
 import { HelpTip, type ParamKey } from "./param-help";
 import { SchemaEditor } from "./schema-editor";
-import { useSetProject } from "./use-project";
+import { can, useSetProject } from "./use-project";
 
 /** Nhãn của một ô kèm biểu tượng ⓘ (tác dụng + chỗ labeler thấy). */
 function L({ children, k }: { children: ReactNode; k: ParamKey }) {
@@ -67,8 +70,22 @@ function hanToiDa(soNgay: number): string {
   return toLocal(new Date(Date.now() + soNgay * 86400000).toISOString());
 }
 
-function SaveCard({ title, description, children, onSave, disabled, note, tour }: { title: ReactNode; description?: ReactNode; children: ReactNode; onSave: () => Promise<unknown>; disabled?: boolean; note?: ReactNode; tour?: string }) {
+/**
+ * Thẻ cấu hình. `cap` = cờ dịch vụ trả cho nhóm này: không được sửa thì hiện `readOnly` (chữ thường) — không ô nhập,
+ * không công tắc, không nút Lưu. Không suy luật từ trạng thái ở đây.
+ */
+function SaveCard({ title, description, children, onSave, cap, readOnly, note, tour }: { title: ReactNode; description?: ReactNode; children: ReactNode; onSave: () => Promise<unknown>; cap: Capability; readOnly: ReactNode; note?: ReactNode; tour?: string }) {
   const [busy, setBusy] = useState(false);
+  if (!cap.allowed) {
+    return (
+      <Card data-tour={tour}>
+        <CardHeader>
+          <CardTitle>{title}</CardTitle>
+        </CardHeader>
+        <CardContent>{readOnly}</CardContent>
+      </Card>
+    );
+  }
   return (
     <Card data-tour={tour}>
       <CardHeader>
@@ -79,7 +96,7 @@ function SaveCard({ title, description, children, onSave, disabled, note, tour }
         {children}
         {note}
         <Button
-          disabled={busy || disabled}
+          disabled={busy}
           onClick={async () => {
             setBusy(true);
             try {
@@ -106,14 +123,20 @@ function SaveCard({ title, description, children, onSave, disabled, note, tour }
 function XemTruocTrenCho({ p }: { p: Project }) {
   const setProject = useSetProject(p.id);
   const [busy, setBusy] = useState(false);
-  const closed = p.status === "completed" || p.status === "cancelled";
   const chan = p.previewBlockedReason;
+  if (!can(p, "editPreview").allowed) {
+    return (
+      <p className="text-sm">
+        Xem trước 1 mẫu trên chợ dự án: <b>{p.previewEnabled && !chan ? "Bật" : "Tắt"}</b>
+      </p>
+    );
+  }
   return (
-    <div className="space-y-1.5 border-t pt-4">
+    <div className="space-y-1.5">
       <label className="flex items-center gap-2 text-sm">
         <Switch
           checked={p.previewEnabled && !chan}
-          disabled={busy || closed || Boolean(chan)}
+          disabled={busy || Boolean(chan)}
           onCheckedChange={async (v) => {
             setBusy(true);
             try {
@@ -143,7 +166,10 @@ type ProjectPatchGroup = "info" | "labelSchema" | "pricing" | "channels" | "elig
 export function ConfigTab({ project: p }: { project: Project }) {
   const setProject = useSetProject(p.id);
   const qc = useQueryClient();
-  const draft = p.status === "draft";
+  const { name: tagName } = useTags();
+  // Cờ do dịch vụ tính (khối `can`) — tour chỉ mở khi còn sửa được cấu hình.
+  const draft = can(p, "editInfo").allowed;
+  const locked = !can(p, "editPricing").allowed;
   // PATCH /projects/{id} theo NHÓM: mỗi thẻ gửi đúng một nhóm (đủ trường của nhóm đó).
   const save = async (group: ProjectPatchGroup, body: unknown) => {
     const r = await patch<Project>(`/projects/${p.id}`, { [group]: body });
@@ -233,21 +259,35 @@ export function ConfigTab({ project: p }: { project: Project }) {
           }}
         />
       )}
-      {!draft && (
-        <Alert>
-          <AlertTriangle />
-          <AlertDescription>Dự án đã publish: tập nhãn, tiền thưởng, số suất, ngưỡng đạt, dữ liệu, câu vàng, điều kiện không sửa được nữa.</AlertDescription>
-        </Alert>
+      {locked && (
+        <p className="rounded-md bg-muted/60 px-3 py-2 text-sm text-muted-foreground">
+          Dự án đang ở trạng thái “{projectStatus(p.status)[0]}” — cấu hình đã khoá, chỉ xem được.
+          {can(p, "editTags").allowed && " Chủ đề và lưu trữ file vẫn đổi được."}
+        </p>
       )}
-      <SaveCard title="Thông tin dự án" tour="cfg-thong-tin" onSave={() => save("info", { name, description: desc, visibility: vis })}>
+      <SaveCard
+        title="Thông tin dự án"
+        tour="cfg-thong-tin"
+        cap={can(p, "editInfo")}
+        readOnly={
+          <KeyValue
+            items={[
+              ["Tên", p.name],
+              ["Chế độ tham gia", VISIBILITY_LABEL[p.visibility]],
+              ["Mô tả", <span key="d" className="font-normal whitespace-pre-wrap">{p.description || "—"}</span>],
+            ]}
+          />
+        }
+        onSave={() => save("info", { name, description: desc, visibility: vis })}
+      >
         <Field label={<L k="name">Tên</L>}>
-          <Input value={name} maxLength={200} onChange={(e) => setName(e.target.value)} />
+          <Input value={name} maxLength={150} onChange={(e) => setName(e.target.value)} />
         </Field>
         <Field label={<L k="description">Mô tả</L>}>
           <Textarea rows={3} value={desc} onChange={(e) => setDesc(e.target.value)} />
         </Field>
-        <Field label={<L k="visibility">Chế độ tham gia</L>} hint={draft ? undefined : "Chỉ đổi được khi còn nháp"}>
-          <RadioGroup value={vis} onValueChange={(v) => setVis(v as Visibility)} className="flex flex-wrap gap-3" disabled={!draft}>
+        <Field label={<L k="visibility">Chế độ tham gia</L>}>
+          <RadioGroup value={vis} onValueChange={(v) => setVis(v as Visibility)} className="flex flex-wrap gap-3">
             {(Object.keys(VISIBILITY_LABEL) as Visibility[]).map((v) => (
               <label key={v} className="flex items-center gap-2 text-sm">
                 <RadioGroupItem value={v} /> {VISIBILITY_LABEL[v]}
@@ -261,7 +301,8 @@ export function ConfigTab({ project: p }: { project: Project }) {
         title="Công cụ gán nhãn"
         description="Mỗi công cụ là một cách trả lời và BẮT BUỘC có câu hỏi riêng cho labeler biết dùng nó để trả lời gì. Trang làm bài có tour hướng dẫn cho labeler — không cần viết hướng dẫn riêng."
         onSave={() => save("labelSchema", { ...schema, modality: p.modality })}
-        disabled={!draft}
+        cap={can(p, "editSchema")}
+        readOnly={<ToolQuestions schema={p.labelSchema} />}
       >
         <SchemaEditor modality={p.modality} value={schema} onChange={setSchema} projectName={name} thresholds={lim?.matchThresholds} />
       </SaveCard>
@@ -270,7 +311,19 @@ export function ConfigTab({ project: p }: { project: Project }) {
         title="Tiền thưởng, số suất, ngưỡng đạt"
         tour="cfg-gia"
         description="Tiền tính cho CẢ DỰ ÁN: mỗi labeler làm hết các câu rồi nộp một bài. Bài đạt = giống đa số từ ngưỡng t trở lên và không sai câu kiểm tra. Không giới hạn số người làm: thu bài tới hạn chót (hoặc khi bạn kết thúc sớm), mỗi suất thưởng trao cho một bài đạt giống đa số nhất."
-        disabled={!draft}
+        cap={can(p, "editPricing")}
+        readOnly={
+          <KeyValue
+            items={[
+              ["Tiền thưởng mỗi suất", formatVnd(p.rewardVnd)],
+              ["Số suất thưởng", p.slots],
+              ["Ngưỡng đạt", `${p.passThresholdPercent}%`],
+              ["Lấp suất còn trống", p.fillSlotsMinPercent != null ? `Có, từ ${p.fillSlotsMinPercent}% giống đa số` : "Không"],
+              ["Hạn chót", formatDateTime(p.deadline)],
+              ...(p.escrowVnd != null ? ([["Ký quỹ", formatVnd(p.escrowVnd)]] as [ReactNode, ReactNode][]) : []),
+            ]}
+          />
+        }
         onSave={() =>
           save("pricing", {
             rewardVnd: reward,
@@ -310,11 +363,10 @@ export function ConfigTab({ project: p }: { project: Project }) {
             label={<L k="deadline">Hạn chót</L>}
             hint={lim && lim.maxDurationDays > 0 ? `Bắt buộc, tối đa ${lim.maxDurationDays} ngày kể từ hôm nay — thu bài đóng khi tới hạn` : "Bắt buộc — thu bài đóng khi tới hạn"}
           >
-            <Input
-              type="datetime-local"
+            <DateTimeInput
               value={price.deadline}
               max={lim && lim.maxDurationDays > 0 ? hanToiDa(lim.maxDurationDays) : undefined}
-              onChange={(e) => setPrice({ ...price, deadline: e.target.value })}
+              onChange={(v) => setPrice({ ...price, deadline: v })}
             />
           </Field>
         </div>
@@ -325,20 +377,19 @@ export function ConfigTab({ project: p }: { project: Project }) {
             step={1}
             value={[Math.min(Math.max(t, tMin), tMax)]}
             onValueChange={(v) => setPrice({ ...price, passThresholdPercent: v[0] })}
-            disabled={!draft}
             className="max-w-md py-2"
           />
         </Field>
         <div className="space-y-3 rounded-md border p-3">
           <label className="flex items-center gap-2 text-sm font-medium">
-            <Switch checked={price.fill} onCheckedChange={(v) => setPrice({ ...price, fill: v })} disabled={!draft} /> Lấp suất còn trống <HelpTip k="fillSlots" />
+            <Switch checked={price.fill} onCheckedChange={(v) => setPrice({ ...price, fill: v })} /> Lấp suất còn trống <HelpTip k="fillSlots" />
           </label>
           <p className="text-xs text-muted-foreground">
             Khi số bài đạt ít hơn số suất, các suất còn lại được trao cho những bài giống đa số nhiều nhất (cùng tỉ lệ thì bài nộp sớm hơn được trước). Bài vẫn phải đúng hết câu kiểm tra.
           </p>
           {price.fill && (
             <Field label={`Giống đa số tối thiểu để được lấp suất: ${fillMin}%`} hint={`Từ 0% đến ngưỡng đạt (${t}%). Bài dưới mức này không được thưởng dù còn suất.`}>
-              <Slider min={0} max={t} step={1} value={[fillMin]} onValueChange={(v) => setPrice({ ...price, fillMin: v[0] })} disabled={!draft} className="max-w-md py-2" />
+              <Slider min={0} max={t} step={1} value={[fillMin]} onValueChange={(v) => setPrice({ ...price, fillMin: v[0] })} className="max-w-md py-2" />
             </Field>
           )}
         </div>
@@ -347,7 +398,15 @@ export function ConfigTab({ project: p }: { project: Project }) {
       <SaveCard
         title="Kênh thu thập"
         tour="cfg-kenh"
-        disabled={!draft}
+        cap={can(p, "editChannels")}
+        readOnly={
+          <KeyValue
+            items={[
+              ["Kênh chuyên nghiệp", p.allowProfessional ? "Bật" : "Tắt"],
+              ["Cổng vượt link", p.allowLinkGateway ? `Bật — ngân sách ${formatVnd(p.gateBudgetVnd)}, ${formatVnd(p.gateUnitPriceVnd)} / nhãn` : "Tắt"],
+            ]}
+          />
+        }
         onSave={() =>
           save("channels", {
             ...ch,
@@ -359,7 +418,7 @@ export function ConfigTab({ project: p }: { project: Project }) {
             <Alert variant="destructive">
               <AlertTriangle />
               <AlertDescription>
-                Cổng link chỉ nhận công cụ làm nhanh ({GATE_TOOLS.map((k) => TOOL_LABEL[k as ToolKind]).join(", ")}). Công cụ không hợp: {nonGate.map((t) => (t.kind === "classification" ? `${TOOL_LABEL[t.kind]} chọn nhiều lớp` : TOOL_LABEL[t.kind])).join(", ")} — publish sẽ bị chặn. Cổng còn cần câu vàng kiểm tra chất lượng.
+                Cổng link chỉ nhận công cụ làm nhanh ({GATE_TOOLS.map((k) => TOOL_LABEL[k as ToolKind]).join(", ")}). Công cụ không hợp: {nonGate.map((t) => (t.kind === "classification" ? `${TOOL_LABEL[t.kind]} chọn nhiều lớp` : TOOL_LABEL[t.kind])).join(", ")} — đăng sẽ bị chặn. Cổng còn cần câu vàng kiểm tra chất lượng.
               </AlertDescription>
             </Alert>
           ) : ch.allowLinkGateway ? (
@@ -369,7 +428,7 @@ export function ConfigTab({ project: p }: { project: Project }) {
       >
         {ch.allowLinkGateway && (
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Đơn giá mỗi nhãn khách vãng lai" hint="Do hệ thống quy định, người thuê không đổi được. Chốt vào dự án lúc publish.">
+            <Field label="Đơn giá mỗi nhãn khách vãng lai" hint="Do hệ thống quy định, người thuê không đổi được. Chốt vào dự án lúc đăng.">
               <div className="flex h-9 items-center rounded-md border bg-muted px-3 text-sm font-medium tabular-nums">{formatVnd(gateUnit)} / nhãn</div>
             </Field>
             <Field label={<L k="gateBudget">Ngân sách cổng link (đ)</L>} hint="Cộng vào ký quỹ">
@@ -397,7 +456,16 @@ export function ConfigTab({ project: p }: { project: Project }) {
       <SaveCard
         title="Điều kiện tham gia"
         tour="cfg-dieu-kien"
-        disabled={!draft}
+        cap={can(p, "editEligibility")}
+        readOnly={
+          <KeyValue
+            items={[
+              ["Cấp độ tối thiểu", p.minLevel ?? "Không yêu cầu"],
+              ["Uy tín tối thiểu", p.minReputation ?? "Không yêu cầu"],
+              ["Bài test đầu vào", p.requireEntranceTest ? `${p.entranceQuestionCount} câu, đạt từ ${p.entrancePassPercent}%` : "Không"],
+            ]}
+          />
+        }
         onSave={() =>
           save("eligibility", {
             minLevel: el.minLevel ? Number(el.minLevel) : null,
@@ -435,7 +503,16 @@ export function ConfigTab({ project: p }: { project: Project }) {
         title="Bảo vệ nội dung & NDA"
         tour="cfg-bao-ve"
         description="Dự án nhạy cảm chỉ nhận người đã xác minh danh tính và đủ tuổi, phải đồng ý cảnh báo trước; mẫu được che cho tới khi bấm hiện."
-        disabled={!draft}
+        cap={can(p, "editProtection")}
+        readOnly={
+          <KeyValue
+            items={[
+              ["Nội dung nhạy cảm", p.sensitiveContent ? "Có" : "Không"],
+              ["Thoả thuận bảo mật (NDA)", p.ndaRequired ? `Có (phiên bản ${p.ndaVersion})` : "Không"],
+              ["Chỉ nhận người đã xác minh danh tính", p.requireVerifiedIdentity ? "Có" : "Không"],
+            ]}
+          />
+        }
         onSave={async () => {
           await save("protection", { ...prot, contentWarning: prot.contentWarning || null, ndaText: prot.ndaRequired ? prot.ndaText || null : null });
           void qc.invalidateQueries({ queryKey: ["readiness", p.id] });
@@ -461,13 +538,30 @@ export function ConfigTab({ project: p }: { project: Project }) {
         <label className="flex items-center gap-2 text-sm">
           <Switch checked={prot.requireVerifiedIdentity} onCheckedChange={(v) => setProt({ ...prot, requireVerifiedIdentity: v })} /> Chỉ nhận người đã xác minh danh tính <HelpTip k="verifiedIdentity" />
         </label>
-        <XemTruocTrenCho p={p} />
       </SaveCard>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Xem trước trên chợ dự án</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <XemTruocTrenCho p={p} />
+        </CardContent>
+      </Card>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <SaveCard
           title={<L k="tags">Chủ đề (để gợi ý labeler)</L>}
           description="Bộ gợi ý dùng chủ đề để đưa dự án tới labeler hay làm việc cùng loại."
+          cap={can(p, "editTags")}
+          readOnly={
+            <KeyValue
+              items={[
+                ["Lĩnh vực", p.domains.map((c) => tagName("domain", c)).join(", ") || "—"],
+                ["Ngôn ngữ", p.languages.map((c) => tagName("language", c)).join(", ") || "—"],
+              ]}
+            />
+          }
           onSave={() => save("tags", { domains: tags.domains, languages: tags.languages })}
         >
           <Field label="Lĩnh vực">
@@ -477,11 +571,16 @@ export function ConfigTab({ project: p }: { project: Project }) {
             <TagPicker kind="language" value={tags.languages} onChange={(v) => setTags({ ...tags, languages: v })} />
           </Field>
         </SaveCard>
-        <SaveCard title={<L k="retention">Lưu trữ file</L>} description="Đồng ý để hệ thống xoá file gốc khi dự án đóng quá hạn giữ." onSave={() => save("retention", { deleteFilesAfterClose: retention })}>
+        <SaveCard
+          title={<L k="retention">Lưu trữ file</L>}
+          description="Đồng ý để hệ thống xoá file gốc khi dự án đóng quá hạn giữ."
+          cap={can(p, "editRetention")}
+          readOnly={<p className="text-sm">File gốc của dự án đã được xoá{p.filesPurgedAt ? ` lúc ${formatDateTime(p.filesPurgedAt)}` : ""}.</p>}
+          onSave={() => save("retention", { deleteFilesAfterClose: retention })}
+        >
           <label className="flex items-center gap-2 text-sm">
             <Switch checked={retention} onCheckedChange={setRetention} /> Xoá file gốc sau khi đóng
           </label>
-          {p.filesPurgedAt && <p className="text-xs text-muted-foreground">File đã được xoá.</p>}
         </SaveCard>
       </div>
     </div>

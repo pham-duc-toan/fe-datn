@@ -25,7 +25,7 @@ export const PARAM_HELP = {
     shows: "Dự án công khai và cần duyệt hiện ở chợ; dự án riêng tư chỉ thành viên mới thấy.",
   },
   question: {
-    effect: "Bắt buộc trước khi publish, mỗi công cụ một câu. Cho biết labeler dùng công cụ này để trả lời gì (vd “Khoanh tất cả xe trong ảnh”). Lưu ý cách làm (khoanh sát mép…) cũng viết luôn vào câu này.",
+    effect: "Bắt buộc trước khi đăng, mỗi công cụ một câu. Cho biết labeler dùng công cụ này để trả lời gì (vd “Khoanh tất cả xe trong ảnh”). Lưu ý cách làm (khoanh sát mép…) cũng viết luôn vào câu này.",
     shows: "Dòng nổi bật ngay trên công cụ ở MỌI câu trong bài, ở trang dự án trong chợ và trên cổng vượt link.",
   },
   tools: {
@@ -45,7 +45,7 @@ export const PARAM_HELP = {
     shows: "Mỗi câu chỉ phát đúng một đoạn.",
   },
   reward: {
-    effect: "Số tiền một bài ĐẠT nhận được. Tiền thưởng × số suất (cộng phí nền tảng) được giữ ký quỹ lúc publish.",
+    effect: "Số tiền một bài ĐẠT nhận được. Tiền thưởng × số suất (cộng phí nền tảng) được giữ ký quỹ lúc đăng.",
     shows: "Số tiền nổi bật trên thẻ dự án ở chợ và dòng “Thưởng … nếu đạt” ở đầu trang làm bài.",
   },
   slots: {

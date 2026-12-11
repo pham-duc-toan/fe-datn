@@ -14,7 +14,7 @@ import { UserName } from "@/components/common/user-name";
 import { api, post } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatDateTime, formatVnd } from "@/lib/format";
-import { MODALITY_LABEL, TOOL_LABEL, VISIBILITY_LABEL } from "@/lib/labels";
+import { MODALITY_LABEL, TOOL_LABEL, toolTitle, VISIBILITY_LABEL } from "@/lib/labels";
 import type { Project } from "@/lib/types";
 import { ToolQuestions } from "@/components/project/tool-questions";
 
@@ -89,7 +89,7 @@ export default function AdminProjectsPage() {
                       <ul className="list-disc pl-5">
                         {(p.labelSchema?.tools ?? []).map((t) => (
                           <li key={t.name}>
-                            {t.name} — {TOOL_LABEL[t.kind]} {t.classes && `(${t.classes.join(", ")})`}
+                            {toolTitle(p.labelSchema?.tools, t.name)} — {TOOL_LABEL[t.kind]} {t.classes && `(${t.classes.join(", ")})`}
                           </li>
                         ))}
                       </ul>

@@ -47,7 +47,7 @@ export default function VerifyEmailPage() {
         {state === "ok" && <CheckCircle2 className="mx-auto size-10 text-emerald-600" />}
         {state === "error" && <XCircle className="mx-auto size-10 text-destructive" />}
         <CardTitle className="text-xl">{state === "ok" ? "Email đã được xác thực" : state === "error" ? "Không xác thực được" : "Đang xác thực…"}</CardTitle>
-        <CardDescription>{state === "ok" ? "Bạn đã rút tiền / publish dự án được." : state === "error" ? `${error} Đăng nhập rồi bấm “Gửi lại email” trên thanh nhắc.` : ""}</CardDescription>
+        <CardDescription>{state === "ok" ? "Bạn đã rút tiền / đăng dự án được." : state === "error" ? `${error} Đăng nhập rồi bấm “Gửi lại email” trên thanh nhắc.` : ""}</CardDescription>
       </CardHeader>
       <CardContent>
         <Button asChild className="w-full">

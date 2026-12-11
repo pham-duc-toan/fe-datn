@@ -21,8 +21,8 @@ import { FreeTextNotice, hasFreeText } from "./free-text-notice";
 import type { AttemptSummary, Progress as ProgressT, Project, Readiness } from "@/lib/types";
 
 const ESCROW_STATE: Record<string, string> = { active: "đang giữ", closing: "đang chờ trả nốt thưởng", closed: "đã đóng" };
-import { readinessRefetch, useSetProject } from "./use-project";
-import { canDeleteProject, DeleteProjectButton } from "./delete-project";
+import { can, readinessRefetch, useSetProject } from "./use-project";
+import { DeleteProjectButton } from "./delete-project";
 
 const CLOSE_REASON: Record<string, string> = {
   da_co_bai_nop: "Đã có bài nộp — không huỷ được nữa. Dùng “Kết thúc sớm” để chấm các bài đã nộp và hoàn phần suất thừa.",
@@ -48,6 +48,18 @@ export function OverviewTab({ project: p, onTab }: { project: Project; onTab: (t
   const router = useRouter();
   const setProject = useSetProject(p.id);
   const published = !["draft", "pendingEscrow"].includes(p.status) || p.publishedAt;
+  // Nút điều khiển chỉ đọc cờ dịch vụ trả (khối `can`), không tự suy từ trạng thái.
+  const c = {
+    pause: can(p, "pause"),
+    resume: can(p, "resume"),
+    finishEarly: can(p, "finishEarly"),
+    cancel: can(p, "cancel"),
+    delete: can(p, "delete"),
+  };
+  // Huỷ được sau một bước (tạm dừng trước / đã có bài nộp → kết thúc sớm): hiện hướng dẫn thay cho nút.
+  const cancelHint = !c.cancel.allowed && (c.cancel.code === "can_tam_dung_truoc" || c.cancel.code === "da_co_bai_nop");
+  // Nháp: dùng "Xoá dự án" ở dưới, không hiện khối điều khiển.
+  const showControls = p.status !== "draft" && (c.pause.allowed || c.resume.allowed || c.finishEarly.allowed || c.cancel.allowed || cancelHint);
   const readiness = useQuery({
     queryKey: ["readiness", p.id],
     queryFn: () => api<Readiness>(`/projects/${p.id}/readiness`),
@@ -103,13 +115,20 @@ export function OverviewTab({ project: p, onTab }: { project: Project; onTab: (t
       {p.status === "draft" && p.statusReason && (
         <Alert variant="destructive">
           <AlertTriangle />
-          <AlertTitle>Publish chưa thành công</AlertTitle>
+          <AlertTitle>Đăng dự án chưa thành công</AlertTitle>
           <AlertDescription>
             {p.statusReason}{" "}
             <Link href="/vi?tab=nap-tien" className="underline">
               Nạp thêm tiền
             </Link>
           </AlertDescription>
+        </Alert>
+      )}
+      {p.status === "cancelled" && p.statusReason && (
+        <Alert>
+          <AlertTriangle />
+          <AlertTitle>Dự án đã huỷ</AlertTitle>
+          <AlertDescription>Lý do: {p.statusReason}</AlertDescription>
         </Alert>
       )}
       {p.status === "pendingApproval" && (
@@ -124,7 +143,7 @@ export function OverviewTab({ project: p, onTab }: { project: Project; onTab: (t
         <Card>
           <CardHeader>
             <CardTitle>Chi phí dự kiến</CardTitle>
-            <CardDescription>Checklist publish ghim ở đầu trang. Publish sẽ khoá tiền ký quỹ dưới đây từ ví.</CardDescription>
+            <CardDescription>Danh sách cần làm trước khi đăng ghim ở đầu trang. Đăng sẽ khoá tiền ký quỹ dưới đây từ ví.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             <KeyValue
@@ -134,7 +153,7 @@ export function OverviewTab({ project: p, onTab }: { project: Project; onTab: (t
                 ["Thưởng / suất", `${formatVnd(p.rewardVnd)} × ${p.slots} suất`],
                 ["Phí nền tảng", `${r.platformFeePercent}% (${formatVnd(r.platformFeePerPassVnd)} / bài đạt)`],
                 ["Cổng link", p.allowLinkGateway ? `${formatVnd(p.gateUnitPriceVnd)} / nhãn khách, ngân sách ${formatVnd(p.gateBudgetVnd)}` : "Không bật"],
-                ["Ký quỹ khi publish", <b key="e">{formatVnd(r.estimatedCostVnd)}</b>],
+                ["Ký quỹ khi đăng", <b key="e">{formatVnd(r.estimatedCostVnd)}</b>],
               ]}
             />
             <Button variant="outline" onClick={() => onTab("cau-hinh")}>
@@ -212,13 +231,14 @@ export function OverviewTab({ project: p, onTab }: { project: Project; onTab: (t
         </Alert>
       )}
 
-      {["running", "paused"].includes(p.status) && (
+      {showControls && (
         <Card>
           <CardHeader>
             <CardTitle>Điều khiển dự án</CardTitle>
             <CardDescription>
-              Dự án tự đóng thu bài khi đủ suất hoặc tới hạn chót. Kết thúc sớm: chấm ngay các bài đã nộp, huỷ bài đang làm dở, hoàn phần suất thừa sau hạn khiếu nại.
-              Huỷ: chỉ khi chưa có bài nộp nào (tạm dừng trước) — hoàn toàn bộ ký quỹ.
+              {p.status === "pendingApproval"
+                ? "Đổi ý trong lúc chờ duyệt thì huỷ được ngay — toàn bộ ký quỹ về ví của bạn."
+                : "Dự án tự đóng thu bài khi tới hạn chót. Kết thúc sớm: chấm ngay các bài đã nộp, huỷ bài đang làm dở, hoàn phần suất thừa sau hạn khiếu nại."}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -231,31 +251,37 @@ export function OverviewTab({ project: p, onTab }: { project: Project; onTab: (t
               </Alert>
             )}
             {p.finishRequestedAt && <p className="text-sm text-muted-foreground">Đã yêu cầu kết thúc lúc {formatDateTime(p.finishRequestedAt)} — hệ thống đang đóng thu bài.</p>}
+            {!c.resume.allowed && p.status === "paused" && c.resume.reason && <p className="text-sm text-muted-foreground">{c.resume.reason}</p>}
+            {cancelHint && <p className="text-sm text-muted-foreground">Huỷ dự án: {c.cancel.reason}</p>}
             <div className="flex flex-wrap gap-2">
-              {p.status === "running" ? (
+              {c.pause.allowed && (
                 <Button variant="outline" onClick={() => void act("pause", "Đã tạm dừng")} disabled={Boolean(busy)}>
                   <Pause /> Tạm dừng
                 </Button>
-              ) : (
+              )}
+              {c.resume.allowed && (
                 <Button variant="outline" onClick={() => void act("resume", "Đã chạy tiếp")} disabled={Boolean(busy)}>
                   <Play /> Chạy tiếp
                 </Button>
               )}
-              <ActionDialog
-                trigger={
-                  <Button disabled={Boolean(busy) || Boolean(p.finishRequestedAt)}>
-                    <Flag /> Kết thúc sớm
-                  </Button>
-                }
-                title="Kết thúc sớm dự án?"
-                description={`Đóng thu bài ngay: ${pr ? `${pr.submitted} bài đã nộp được chấm, ${pr.inProgress} bài đang làm dở bị huỷ` : "các bài đã nộp được chấm, bài đang làm dở bị huỷ"}. Không mở lại được.`}
-                confirmLabel="Kết thúc sớm"
-                onConfirm={() => act("finish", "Đã yêu cầu kết thúc — đang chấm")}
-              />
+              {c.finishEarly.allowed && (
+                <ActionDialog
+                  trigger={
+                    <Button disabled={Boolean(busy)}>
+                      <Flag /> Kết thúc sớm
+                    </Button>
+                  }
+                  title="Kết thúc sớm dự án?"
+                  description={`Đóng thu bài ngay: ${pr ? `${pr.submitted} bài đã nộp được chấm, ${pr.inProgress} bài đang làm dở bị huỷ` : "các bài đã nộp được chấm, bài đang làm dở bị huỷ"}. Không mở lại được.`}
+                  confirmLabel="Kết thúc sớm"
+                  onConfirm={() => act("finish", "Đã yêu cầu kết thúc — đang chấm")}
+                />
+              )}
+              {c.cancel.allowed && (
               <ActionDialog
                 trigger={<Button variant="destructive"><XOctagon /> Huỷ dự án</Button>}
                 title="Huỷ dự án?"
-                description="Chỉ huỷ được khi đã tạm dừng và chưa có bài nộp nào. Toàn bộ ký quỹ về ví người thuê."
+                description="Toàn bộ ký quỹ về ví của bạn. Không mở lại được."
                 destructive
                 fields={[{ name: "reason", label: "Lý do", type: "textarea", required: true }]}
                 confirmLabel="Huỷ dự án"
@@ -272,6 +298,7 @@ export function OverviewTab({ project: p, onTab }: { project: Project; onTab: (t
                   }
                 }}
               />
+              )}
             </div>
           </CardContent>
         </Card>
@@ -285,7 +312,7 @@ export function OverviewTab({ project: p, onTab }: { project: Project; onTab: (t
           <KeyValue
             items={[
               ["Trạng thái", <StatusBadge key="s" entry={projectStatus(p.status)} />],
-              ["Publish lúc", formatDateTime(p.publishedAt)],
+              ["Được duyệt lúc", formatDateTime(p.publishedAt)],
               ["Thưởng / suất", formatVnd(p.rewardVnd)],
               ["Số suất", String(p.slots)],
               ["Ngưỡng đạt", `${p.passThresholdPercent}% câu giống đa số + không sai câu kiểm tra`],
@@ -299,13 +326,13 @@ export function OverviewTab({ project: p, onTab }: { project: Project; onTab: (t
           />
         </CardContent>
       </Card>
-      {p.isOwner && canDeleteProject(p.status) && (
+      {p.isOwner && c.delete.allowed && (
         <Card className="border-destructive/30">
           <CardHeader>
             <CardTitle>Xoá dự án</CardTitle>
             <CardDescription>
               {p.status === "draft"
-                ? "Dự án chưa publish: xoá hẳn được, kèm toàn bộ dữ liệu đã nạp."
+                ? "Dự án chưa đăng: xoá hẳn được, kèm toàn bộ dữ liệu đã nạp."
                 : "Dự án đã kết thúc: xoá khỏi danh sách dự án của bạn. Hãy tải kết quả về trước nếu còn cần."}
             </CardDescription>
           </CardHeader>

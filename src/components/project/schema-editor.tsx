@@ -141,7 +141,7 @@ function ToolEditor({ tool, projectName, modality, all, thresholds, onChange, on
           </span>
         }
         required
-        error={tool.question?.trim() ? undefined : "Chưa có câu hỏi — dự án chưa publish được."}
+        error={tool.question?.trim() ? undefined : "Chưa có câu hỏi — dự án chưa đăng được."}
         hint="Labeler thấy câu này ngay trên công cụ."
       >
         <Textarea

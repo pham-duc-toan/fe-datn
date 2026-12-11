@@ -267,7 +267,6 @@ function Transactions() {
                   <TableRow>
                     <TableHead>Thời gian</TableHead>
                     <TableHead>Nội dung</TableHead>
-                    <TableHead>Tài khoản</TableHead>
                     <TableHead className="text-right">Số tiền</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -275,11 +274,7 @@ function Transactions() {
                   {d.items.map((t) => (
                     <TableRow key={`${t.seq}-${t.accountCode}`}>
                       <TableCell className="whitespace-nowrap">{formatDateTime(t.at)}</TableCell>
-                      <TableCell>
-                        <div>{t.description}</div>
-                        <div className="text-xs text-muted-foreground">{t.type}</div>
-                      </TableCell>
-                      <TableCell className="text-xs text-muted-foreground">{t.accountCode}</TableCell>
+                      <TableCell>{t.description}</TableCell>
                       <TableCell className={`text-right tabular-nums font-medium ${t.amountVnd < 0 ? "text-destructive" : "text-emerald-600"}`}>
                         {t.amountVnd > 0 ? "+" : ""}
                         {formatVnd(t.amountVnd)}

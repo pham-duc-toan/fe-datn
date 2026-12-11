@@ -181,7 +181,7 @@ export function Workspace({ schema, modality, fileUrl, watermarkText, content, m
   /* ------------------------- cột công cụ ------------------------- */
   // Điểm dừng "Câu hỏi" của tour trang làm bài: câu hỏi của công cụ đầu tiên có câu hỏi.
   const firstAsked = tools.find((t) => t.question?.trim())?.name;
-  const panels = tools.map((t) => {
+  const panels = tools.map((t, idx) => {
     let body: React.ReactNode = null;
     switch (t.kind) {
       case "classification":
@@ -246,7 +246,7 @@ export function Workspace({ schema, modality, fileUrl, watermarkText, content, m
       >
         <div className="mb-2 flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <div className="truncate text-sm font-semibold">{t.name}</div>
+            <div className="truncate text-sm font-semibold">Câu {idx + 1}</div>
             <div className="text-xs text-muted-foreground">{TOOL_LABEL[t.kind]}{t.allowMultiple ? " · chọn nhiều" : ""}</div>
           </div>
           {t.required !== false ? <Badge variant="secondary">Bắt buộc</Badge> : <Badge variant="outline">Tuỳ chọn</Badge>}

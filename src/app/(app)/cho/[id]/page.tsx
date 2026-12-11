@@ -22,8 +22,8 @@ import { useTags } from "@/hooks/use-tags";
 import { api, ApiError, del, post } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatDateTime, formatVnd } from "@/lib/format";
-import { attemptState, genericStatus, MODALITY_LABEL, phaseOf, projectStatus, TOOL_LABEL, toolKindsText, VISIBILITY_LABEL } from "@/lib/labels";
-import type { JoinRequest, LevelInfo, Paged, ProjectListItem, Slots, Terms } from "@/lib/types";
+import { attemptState, genericStatus, MODALITY_LABEL, phaseOf, projectStatus, TOOL_LABEL, toolKindsText, toolTitle, VISIBILITY_LABEL } from "@/lib/labels";
+import type { Capability, JoinRequest, Paged, ProjectListItem, Slots, Terms } from "@/lib/types";
 import { ToolQuestions } from "@/components/project/tool-questions";
 
 export default function LabelerProjectPage() {
@@ -32,10 +32,16 @@ export default function LabelerProjectPage() {
   const qc = useQueryClient();
   const q = useProject(id);
   const mine = useQuery({ queryKey: ["projects", "mine-ids"], queryFn: () => api<Paged<ProjectListItem>>("/projects", { query: { mine: true, pageSize: 100 } }) });
-  const level = useQuery({ queryKey: ["level"], queryFn: () => api<LevelInfo>("/me/level") });
   const terms = useQuery({ queryKey: ["terms", id], queryFn: () => api<Terms>(`/projects/${id}/terms`), enabled: Boolean(q.data?.consentRequired) });
   const myReq = useQuery({ queryKey: ["join-requests", "mine"], queryFn: () => api<JoinRequest[]>("/projects/join-requests/mine") });
   // Suất còn lại + bài của tôi (task-svc). Dự án chưa chạy thì chưa có — bỏ qua lỗi.
+  const isMemberEarly = (mine.data?.items ?? []).some((x) => x.id === id);
+  const check = useQuery({
+    queryKey: ["join-check", id],
+    queryFn: () => api<Capability>(`/projects/${id}/join-check`),
+    enabled: mine.isSuccess && !isMemberEarly,
+    retry: false,
+  });
   const slots = useQuery({ queryKey: ["slots", id], queryFn: () => api<Slots>(`/tasks/projects/${id}/slots`), retry: false });
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -45,11 +51,10 @@ export default function LabelerProjectPage() {
   if (q.isPending) return <Loading />;
   if (q.error) return <ErrorState error={q.error} />;
   const p = q.data!;
-  const isMember = (mine.data?.items ?? []).some((x) => x.id === id);
+  const isMember = isMemberEarly;
   const req = (myReq.data ?? []).find((r) => r.projectId === id && (r.status === "pending" || r.status === "rejected"));
-  const lv = level.data;
-  const lowLevel = p.minLevel !== null && lv && lv.level < p.minLevel;
-  const lowRep = p.minReputation !== null && lv && (lv.reputation ?? 0) < p.minReputation;
+  // Dịch vụ tự kiểm đủ điều kiện (cấp độ, uy tín, xác minh, bị chặn…) bằng đúng luật lúc bấm tham gia.
+  const blocked = check.data && !check.data.allowed ? check.data : null;
   const needConsent = p.consentRequired && terms.data && !terms.data.myConsentValid;
   // Quá hạn chót: hệ thống đóng thu bài sau ít giây — không mời bắt đầu / tham gia trong khoảng đó.
   const pastDeadline = p.deadline !== null && new Date(p.deadline).getTime() <= openedAt;
@@ -119,7 +124,7 @@ export default function LabelerProjectPage() {
               <ul className="space-y-1.5 text-sm">
                 {(p.labelSchema?.tools ?? []).map((t) => (
                   <li key={t.name}>
-                    <b>{t.name}</b> — {TOOL_LABEL[t.kind]}
+                    <b>{toolTitle(p.labelSchema?.tools, t.name)}</b> — {TOOL_LABEL[t.kind]}
                     {t.classes && <span className="text-muted-foreground"> ({t.classes.join(", ")})</span>}
                   </li>
                 ))}
@@ -159,12 +164,10 @@ export default function LabelerProjectPage() {
                 </p>
               )}
               {hasFreeText(p.toolKinds) && <FreeTextNotice audience={slots.data?.phase === "finished" ? "pending" : "labeler"} />}
-              {(lowLevel || lowRep) && (
+              {!isMember && blocked && (
                 <Alert variant="destructive">
                   <AlertTriangle />
-                  <AlertDescription>
-                    Bạn chưa đủ điều kiện: cấp {lv?.level}, uy tín {lv?.reputation ?? "chưa có"}.
-                  </AlertDescription>
+                  <AlertDescription>{blocked.reason ?? "Bạn chưa tham gia được dự án này."}</AlertDescription>
                 </Alert>
               )}
               {p.requireVerifiedIdentity && (
@@ -232,11 +235,17 @@ export default function LabelerProjectPage() {
               ) : needConsent ? (
                 <p className="text-sm text-muted-foreground">Đồng ý điều khoản ở bên trái trước khi tham gia.</p>
               ) : p.requireEntranceTest ? (
-                <Button className="w-full" asChild disabled={Boolean(lowLevel || lowRep)}>
-                  <Link href={`/cho/${id}/bai-test`}>
+                blocked ? (
+                  <Button className="w-full" disabled>
                     <FileCheck2 /> Làm bài test đầu vào
-                  </Link>
-                </Button>
+                  </Button>
+                ) : (
+                  <Button className="w-full" asChild>
+                    <Link href={`/cho/${id}/bai-test`}>
+                      <FileCheck2 /> Làm bài test đầu vào
+                    </Link>
+                  </Button>
+                )
               ) : p.visibility === "approval" ? (
                 req?.status === "pending" ? (
                   <div className="space-y-2 text-sm">
@@ -268,7 +277,7 @@ export default function LabelerProjectPage() {
                     <Textarea rows={3} maxLength={500} placeholder="Lời nhắn cho chủ dự án (tuỳ chọn)" value={message} onChange={(e) => setMessage(e.target.value)} />
                     <Button
                       className="w-full"
-                      disabled={busy || Boolean(lowLevel || lowRep)}
+                      disabled={busy || Boolean(blocked)}
                       onClick={async () => {
                         setBusy(true);
                         try {
@@ -287,7 +296,7 @@ export default function LabelerProjectPage() {
                   </div>
                 )
               ) : (
-                <Button className="w-full" onClick={() => void join()} disabled={busy || Boolean(lowLevel || lowRep) || p.status !== "running" || pastDeadline}>
+                <Button className="w-full" onClick={() => void join()} disabled={busy || Boolean(blocked) || p.status !== "running" || pastDeadline}>
                   {busy && <Loader2 className="animate-spin" />} Tham gia dự án
                 </Button>
               )}

@@ -95,7 +95,7 @@ export default function RegisterPage() {
           <MailCheck className="mx-auto size-10 text-primary" />
           <CardTitle className="text-xl">Đăng ký thành công</CardTitle>
           <CardDescription>
-            Chúng tôi đã gửi email xác thực tới <b>{email}</b>. Bạn vẫn dùng được ngay; cần xác thực email để rút tiền và publish dự án.
+            Chúng tôi đã gửi email xác thực tới <b>{email}</b>. Bạn vẫn dùng được ngay; cần xác thực email để rút tiền và đăng dự án.
             {invitation && " Sau khi xác thực, lời mời vào dự án sẽ tự gắn vào tài khoản."}
           </CardDescription>
         </CardHeader>

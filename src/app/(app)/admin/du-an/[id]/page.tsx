@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Check, CheckCircle2, Loader2, X } from "lucide-react";
+import { AlertTriangle, Check, CheckCircle2, ChevronRight, Loader2, X } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -24,7 +25,7 @@ import { api, post } from "@/lib/api";
 import { describeLabel } from "@/lib/describe";
 import { errorMessage } from "@/lib/errors";
 import { formatBytes, formatDateTime, formatNumber, formatVnd } from "@/lib/format";
-import { MEMBER_ROLE, MODALITY_LABEL, projectStatus, READINESS_LABEL, READINESS_WARNING, TOOL_LABEL, VISIBILITY_LABEL } from "@/lib/labels";
+import { MEMBER_ROLE, MODALITY_LABEL, projectStatus, READINESS_LABEL, READINESS_WARNING, TOOL_LABEL, toolTitle, VISIBILITY_LABEL } from "@/lib/labels";
 import type { GoldItem, IngestStatus, Member, Paged, Project, Readiness, Sample, Tool } from "@/lib/types";
 import { useUrlPage } from "@/lib/use-url-state";
 import { ToolQuestions } from "@/components/project/tool-questions";
@@ -206,7 +207,6 @@ function OverviewPanel({ p }: { p: Project }) {
           <KeyValue
             className="sm:grid-cols-1"
             items={[
-              ["Mã dự án", <span key="id" className="font-mono text-xs">{p.id}</span>],
               ["Loại dữ liệu", MODALITY_LABEL[p.modality]],
               ["Chế độ", VISIBILITY_LABEL[p.visibility]],
               ["Chủ dự án", <UserName key="o" id={p.ownerId} />],
@@ -214,6 +214,12 @@ function OverviewPanel({ p }: { p: Project }) {
               ["Ngôn ngữ", p.languages.length ? p.languages.join(", ") : "—"],
             ]}
           />
+          <Collapsible>
+            <CollapsibleTrigger className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
+              <ChevronRight className="size-3" /> Mã dự án (dành cho đội kỹ thuật)
+            </CollapsibleTrigger>
+            <CollapsibleContent className="mt-1 font-mono text-xs">{p.id}</CollapsibleContent>
+          </Collapsible>
         </CardContent>
       </Card>
       <Card>
@@ -226,7 +232,7 @@ function OverviewPanel({ p }: { p: Project }) {
             items={[
               ["Tạo lúc", formatDateTime(p.createdAt)],
               ["Cập nhật", formatDateTime(p.updatedAt)],
-              ["Publish lúc", formatDateTime(p.publishedAt)],
+              ["Được duyệt lúc", formatDateTime(p.publishedAt)],
               ["Hạn chót nộp bài", formatDateTime(p.deadline)],
               ["Yêu cầu kết thúc", formatDateTime(p.finishRequestedAt)],
               ["Bắt đầu chấm", formatDateTime(p.gradingStartedAt)],
@@ -335,7 +341,7 @@ function SchemaPanel({ p }: { p: Project }) {
               {tools.map((t) => (
                 <li key={t.name} className="rounded-md border p-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium">{t.name}</span>
+                    <span className="font-medium">{toolTitle(tools, t.name)}</span>
                     <ToneBadge tone="info">{TOOL_LABEL[t.kind]}</ToneBadge>
                   </div>
                   {toolDetail(t) && <p className="mt-1 text-muted-foreground">{toolDetail(t)}</p>}
@@ -434,7 +440,7 @@ function GoldPanel({ p }: { p: Project }) {
                           <ul className="space-y-0.5">
                             {describeLabel(schema, g.expectedPayload.data, s?.content).map((x) => (
                               <li key={x.tool}>
-                                <span className="text-muted-foreground">{x.tool}:</span> {x.text}
+                                <span className="text-muted-foreground">{x.title}:</span> {x.text}
                               </li>
                             ))}
                           </ul>

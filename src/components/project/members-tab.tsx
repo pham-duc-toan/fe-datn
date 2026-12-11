@@ -58,6 +58,7 @@ import type {
   Member,
   Project,
 } from "@/lib/types";
+import { can } from "./use-project";
 
 type BatchResult = {
   added: number;
@@ -144,7 +145,9 @@ export function MembersTab({ project: p }: { project: Project }) {
   const [result, setResult] = useState<BatchResult | null>(null);
   const [busy, setBusy] = useState(false);
   // Chỉ mời / tạo mã khi dự án đã được admin duyệt (backend chặn du_an_chua_duoc_duyet).
-  const approved = Boolean(p.publishedAt);
+  // Cờ do dịch vụ tính: đã được duyệt và chưa kết thúc.
+  const addCap = can(p, "addMembers");
+  const approved = addCap.allowed;
   const rateMap = new Map(
     (ratings.data ?? []).map((r) => [r.labelerId, r.stars]),
   );
@@ -309,8 +312,7 @@ export function MembersTab({ project: p }: { project: Project }) {
         <Alert>
           <AlertTriangle />
           <AlertDescription>
-            Dự án chưa được admin duyệt — chưa mời thành viên hay tạo mã mời
-            được. Sau khi duyệt, mục này sẽ mở.
+            {addCap.reason ?? "Chưa mời thành viên hay tạo mã mời được."}
           </AlertDescription>
         </Alert>
       ) : (
@@ -389,7 +391,7 @@ export function MembersTab({ project: p }: { project: Project }) {
                             ? "Đã gửi lời mời"
                             : r.status === "pending_consent"
                               ? "Chờ tự đồng ý"
-                              : (messageForCode(r.status) ?? r.status)}
+                              : (messageForCode(r.status) ?? "Không rõ")}
                       </ToneBadge>
                     </div>
                   ))}
