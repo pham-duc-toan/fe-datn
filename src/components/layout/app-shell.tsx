@@ -17,7 +17,7 @@ import { FullPageSpinner } from "@/components/common/states";
 import { NotificationBell, useOpenNotification } from "./notification-bell";
 import { useRealtimeNotifications } from "@/hooks/use-realtime";
 import { ACCOUNT_NAV, NAV, trangChu, type NavGroup, type NavItem } from "@/lib/nav";
-import { ROLE_LABEL } from "@/lib/labels";
+import { roleLabel } from "@/lib/labels";
 import { api, post } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import type { Profile, Role } from "@/lib/types";
@@ -55,12 +55,12 @@ function NavLinks({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => 
 function RoleSwitcher() {
   const { roles, activeRole, setActiveRole } = useAuth();
   const router = useRouter();
-  if (roles.length <= 1) return <div className="px-2.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">{activeRole ? ROLE_LABEL[activeRole] : ""}</div>;
+  if (roles.length <= 1) return <div className="px-2.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">{activeRole ? roleLabel(activeRole) : ""}</div>;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm" className="w-full justify-between">
-          {activeRole ? ROLE_LABEL[activeRole] : "Chọn vai trò"} <ChevronsUpDown />
+          {activeRole ? roleLabel(activeRole) : "Chọn vai trò"} <ChevronsUpDown />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-56">
@@ -73,7 +73,7 @@ function RoleSwitcher() {
               router.push(trangChu(r));
             }}
           >
-            {ROLE_LABEL[r]}
+            {roleLabel(r)}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

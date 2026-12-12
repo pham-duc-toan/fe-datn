@@ -148,6 +148,9 @@ export function MembersTab({ project: p }: { project: Project }) {
   // Cờ do dịch vụ tính: đã được duyệt và chưa kết thúc.
   const addCap = can(p, "addMembers");
   const approved = addCap.allowed;
+  // Chặn: cờ do dịch vụ tính (đang chấm thì tắt, kèm lý do). Đang chạy / tạm dừng thì chặn kéo theo huỷ bài đã nộp.
+  const blockCap = can(p, "blockMember");
+  const blockVoidsWork = p.status === "running" || p.status === "paused";
   const rateMap = new Map(
     (ratings.data ?? []).map((r) => [r.labelerId, r.stars]),
   );
@@ -199,7 +202,10 @@ export function MembersTab({ project: p }: { project: Project }) {
         <CardHeader>
           <CardTitle>Thành viên ({members.data?.length ?? 0})</CardTitle>
           <CardDescription>
-            Chặn labeler thì bài họ đang làm dở bị huỷ ngay.
+            {blockVoidsWork
+              ? "Chặn một người thì mọi bài của họ trong dự án này bị huỷ ngay — kể cả bài đã nộp, các bài đó không được tính."
+              : "Chặn một người thì họ không còn vào được dự án này."}
+            {!blockCap.allowed && blockCap.reason && <span className="mt-1 block text-amber-700">{blockCap.reason}</span>}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -248,22 +254,28 @@ export function MembersTab({ project: p }: { project: Project }) {
                         {m.role !== "owner" && (
                           <div className="flex justify-end gap-1">
                             {m.state === "active" ? (
-                              <Button
-                                size="xs"
-                                variant="outline"
-                                onClick={() =>
-                                  void act(
-                                    () =>
-                                      post(
-                                        `/projects/${id}/members/${m.userId}/block`,
-                                      ),
-                                    "Đã chặn",
-                                    ["members"],
-                                  )
+                              <ActionDialog
+                                trigger={
+                                  <Button size="xs" variant="outline" disabled={!blockCap.allowed} title={blockCap.allowed ? undefined : (blockCap.reason ?? undefined)}>
+                                    <Ban /> Chặn
+                                  </Button>
                                 }
-                              >
-                                <Ban /> Chặn
-                              </Button>
+                                title="Chặn người này khỏi dự án?"
+                                description={
+                                  blockVoidsWork
+                                    ? "Bài đã nộp của người này sẽ bị huỷ và không được tính. Bài đang làm dở cũng bị huỷ ngay. Bỏ chặn sau này không khôi phục các bài đã huỷ."
+                                    : "Người này sẽ không còn thấy hay vào lại được dự án. Kết quả và tiền đã trả giữ nguyên."
+                                }
+                                confirmLabel="Chặn"
+                                destructive
+                                successMessage="Đã chặn"
+                                onConfirm={async () => {
+                                  await post(`/projects/${id}/members/${m.userId}/block`);
+                                  void inv("members");
+                                  void inv("progress");
+                                  void inv("project-attempts");
+                                }}
+                              />
                             ) : (
                               <Button
                                 size="xs"
@@ -326,7 +338,7 @@ export function MembersTab({ project: p }: { project: Project }) {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <Field label="Username" hint="Gõ vài chữ đầu để chọn labeler gợi ý; Enter hoặc dấu phẩy để thêm nhiều người.">
+              <Field label="Username" hint="Gõ vài chữ đầu để chọn người làm gợi ý; Enter hoặc dấu phẩy để thêm nhiều người.">
                 <UsernamePicker multiple value={usernames} onChange={setUsernames} />
               </Field>
               <Field label="Email" hint="Mỗi dòng hoặc cách nhau dấu phẩy">

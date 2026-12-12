@@ -1,14 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { useParams } from "next/navigation";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Clock, Gavel, Loader2, PlayCircle, XCircle } from "lucide-react";
-import { toast } from "sonner";
+import { useQuery } from "@tanstack/react-query";
+import { CheckCircle2, Clock, PlayCircle, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Textarea } from "@/components/ui/textarea";
 import { PageHeader } from "@/components/common/page-header";
 import { KeyValue } from "@/components/common/misc";
 import { StatusBadge, ToneBadge } from "@/components/common/status-badge";
@@ -16,10 +13,9 @@ import { ErrorState, Loading } from "@/components/common/states";
 import { AttemptReviewer } from "@/components/project/attempt-review";
 import { useProject } from "@/components/project/use-project";
 import { FreeTextNotice, hasFreeText, schemaToolKinds } from "@/components/project/free-text-notice";
-import { api, post } from "@/lib/api";
-import { errorMessage } from "@/lib/errors";
+import { api } from "@/lib/api";
 import { formatDateTime, formatVnd } from "@/lib/format";
-import { appealState, attemptState } from "@/lib/labels";
+import { attemptState } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import type { Attempt, AttemptSummary } from "@/lib/types";
 
@@ -60,7 +56,7 @@ function ResultCard({ s, freeText }: { s: AttemptSummary; freeText: boolean }) {
         )}
       </Card>
     );
-  const dat = s.finalPassed ?? s.passed;
+  const dat = s.passed;
   // Đạt nhưng các suất thưởng đã trao cho bài nộp trước (bản cũ không có rewarded → coi như được thưởng).
   // Chưa đạt mà rewarded = true: dự án lấp suất còn trống bằng bài giống đa số nhất.
   const lapSuat = !dat && s.rewarded === true;
@@ -72,7 +68,6 @@ function ResultCard({ s, freeText }: { s: AttemptSummary; freeText: boolean }) {
           {dat || lapSuat ? <CheckCircle2 className="size-5 text-emerald-600" /> : <XCircle className="size-5 text-destructive" />}
           {dat ? "Bài đạt" : lapSuat ? "Được thưởng" : "Bài chưa đạt"}
           {lapSuat && <ToneBadge tone="info">lấp suất còn trống</ToneBadge>}
-          {s.passed === false && s.finalPassed === true && <ToneBadge tone="success">đạt sau khiếu nại</ToneBadge>}
           {dat && !thuong && <ToneBadge tone="warning">chưa lọt suất thưởng</ToneBadge>}
         </CardTitle>
         <CardDescription>
@@ -82,7 +77,7 @@ function ResultCard({ s, freeText }: { s: AttemptSummary; freeText: boolean }) {
             ? `Đã nhận thưởng ${formatVnd(s.rewardVnd)} vào ví.`
             : dat
               ? "Bài đạt nhưng các suất thưởng đã được trao cho những bài đạt giống đa số hơn. Kết quả vẫn được tính vào uy tín của bạn."
-              : "Không nhận thưởng. Bạn có thể khiếu nại cả bài trong thời hạn."}
+              : "Không nhận thưởng. Kết quả chấm là kết quả cuối cùng."}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -100,66 +95,8 @@ function ResultCard({ s, freeText }: { s: AttemptSummary; freeText: boolean }) {
   );
 }
 
-function AppealCard({ s, onDone }: { s: AttemptSummary; onDone: () => void }) {
-  const [msg, setMsg] = useState("");
-  const [busy, setBusy] = useState(false);
-  if (s.appealState !== "none")
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Gavel className="size-5" /> Khiếu nại <StatusBadge entry={appealState(s.appealState)} />
-          </CardTitle>
-          <CardDescription>Gửi lúc {formatDateTime(s.appealedAt)}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-2 text-sm">
-          <p className="rounded-md bg-muted p-3 whitespace-pre-wrap">{s.appealMessage}</p>
-          {s.appealNote && (
-            <p>
-              <b>Quản trị viên:</b> {s.appealNote}
-            </p>
-          )}
-        </CardContent>
-      </Card>
-    );
-  if (!s.canAppeal) return null;
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Gavel className="size-5" /> Khiếu nại cả bài
-        </CardTitle>
-        <CardDescription>
-          Quản trị viên xem lại cả bài. Chấp nhận thì bài tính là đạt và được trả thưởng. Hạn khiếu nại: {formatDateTime(s.appealDeadline)}.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        <Textarea rows={4} maxLength={1000} placeholder="Vì sao bạn cho rằng bài đúng? Nêu câu cụ thể (vd câu 3: mẫu mờ, có thể hiểu hai cách)." value={msg} onChange={(e) => setMsg(e.target.value)} />
-        <Button
-          disabled={busy || !msg.trim()}
-          onClick={async () => {
-            setBusy(true);
-            try {
-              await post(`/tasks/attempts/${s.attemptId}/appeal`, { message: msg.trim() });
-              toast.success("Đã gửi khiếu nại");
-              onDone();
-            } catch (e) {
-              toast.error(errorMessage(e));
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          {busy && <Loader2 className="animate-spin" />} Gửi khiếu nại
-        </Button>
-      </CardContent>
-    </Card>
-  );
-}
-
 export default function AttemptPage() {
   const { id } = useParams<{ id: string }>();
-  const qc = useQueryClient();
   const mine = useQuery({ queryKey: ["my-attempts"], queryFn: () => api<AttemptSummary[]>("/tasks/me/attempts") });
   const detail = useQuery({ queryKey: ["attempt", id], queryFn: () => api<Attempt>(`/tasks/attempts/${id}`) });
   const s = (mine.data ?? []).find((x) => x.attemptId === id) ?? null;
@@ -181,10 +118,9 @@ export default function AttemptPage() {
         description={`Bắt đầu ${formatDateTime(a.startedAt)}${a.submittedAt ? ` · nộp ${formatDateTime(a.submittedAt)}` : ""}`}
       />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <AttemptReviewer attempt={a} graded={!!s?.gradedAt} title="Câu trả lời của bạn" />
+        <AttemptReviewer attempt={a} graded={!!s?.gradedAt} title="Câu trả lời của bạn" protect />
         <div className="space-y-4">
           {s ? <ResultCard s={s} freeText={hasFreeText(schemaToolKinds(a.labelSchema))} /> : <Loading />}
-          {s && <AppealCard s={s} onDone={() => void qc.invalidateQueries({ queryKey: ["my-attempts"] })} />}
         </div>
       </div>
     </>

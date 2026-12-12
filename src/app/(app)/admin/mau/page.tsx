@@ -20,9 +20,9 @@ import { formatDateTime, formatVnd } from "@/lib/format";
 import { MODALITY_LABEL, TOOL_LABEL } from "@/lib/labels";
 import type { LabelSchema, Modality, Template } from "@/lib/types";
 
-type Form = { id: string | null; code: string; name: string; description: string; modality: Modality; schema: LabelSchema; price: string; redundancy: string };
+type Form = { id: string | null; name: string; description: string; modality: Modality; schema: LabelSchema; price: string; redundancy: string };
 
-const empty = (): Form => ({ id: null, code: "", name: "", description: "", modality: "image", schema: { modality: "image", tools: [] }, price: "", redundancy: "" });
+const empty = (): Form => ({ id: null, name: "", description: "", modality: "image", schema: { modality: "image", tools: [] }, price: "", redundancy: "" });
 
 export default function TemplatesAdminPage() {
   const qc = useQueryClient();
@@ -35,7 +35,6 @@ export default function TemplatesAdminPage() {
     setBusy(true);
     try {
       const body = {
-        code: form.code,
         name: form.name,
         description: form.description,
         labelSchema: { ...form.schema, modality: form.modality },
@@ -73,9 +72,6 @@ export default function TemplatesAdminPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-3 sm:grid-cols-3">
-              <Field label="Mã (code)" hint="a-z, 0-9, -">
-                <Input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} />
-              </Field>
               <Field label="Tên">
                 <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
               </Field>
@@ -105,7 +101,7 @@ export default function TemplatesAdminPage() {
             </div>
             <SchemaEditor modality={form.modality} value={form.schema} onChange={(s) => setForm({ ...form, schema: s })} projectName={form.name} />
             <div className="flex gap-2">
-              <Button onClick={() => void save()} disabled={busy || !form.code || !form.name}>
+              <Button onClick={() => void save()} disabled={busy || !form.name}>
                 {busy && <Loader2 className="animate-spin" />} Lưu
               </Button>
               <Button variant="outline" onClick={() => setForm(null)}>
@@ -153,7 +149,6 @@ export default function TemplatesAdminPage() {
                             onClick={() =>
                               setForm({
                                 id: t.id,
-                                code: t.code,
                                 name: t.name,
                                 description: t.description,
                                 modality: t.modality,

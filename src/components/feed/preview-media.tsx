@@ -1,19 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Hls from "hls.js";
 import { AudioLines, Quote } from "lucide-react";
 import type { FeedPreview } from "@/lib/types";
 
 /**
- * Mẫu xem trước lấp đầy khung sáng của thẻ feed (P1 — hệ thống tự lấy 1 mẫu). Ảnh đã có chữ "nguồn: …" vẽ sẵn; video là
- * danh sách phát HLS CHỈ đoạn của mẫu (chữ watermark vẽ đè ở đây), tự phát không tiếng khi thẻ đang ở giữa màn; âm thanh
- * có watermark chìm. Văn bản / cặp / danh sách hiện như tờ giấy.
+ * Mẫu xem trước lấp đầy khung sáng của thẻ feed (P1 — hệ thống tự lấy 1 mẫu). Ảnh / video / âm thanh là bản xem trước DÙNG
+ * CHUNG (clip ngắn, không in chữ gì — kiến trúc 3.73); video tự phát không tiếng khi thẻ đang ở giữa màn.
+ * Văn bản / cặp / danh sách hiện như tờ giấy.
  */
 export function PreviewMedia({ p, active }: { p: FeedPreview; active: boolean }) {
   if (laTheChu(p)) return <TheChu p={p} />;
   if (p.modality === "image" && p.fileUrl) {
-    // Bản DÙNG CHUNG: chữ "nguồn: người thuê - domain" đã in sẵn trong ảnh (3.40) — không vẽ thêm gì.
+    // Bản DÙNG CHUNG (3.40): không in chữ gì lên ảnh.
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={p.fileUrl} alt="Mẫu xem trước" className="h-full w-full object-contain" loading="lazy" draggable={false} />;
   }
@@ -26,7 +25,7 @@ export function PreviewMedia({ p, active }: { p: FeedPreview; active: boolean })
     );
   }
   if (p.modality === "video" && p.fileUrl) {
-    return <HlsVideo src={p.fileUrl} watermarkText={p.watermarkText} active={active} />;
+    return <PreviewVideo src={p.fileUrl} active={active} />;
   }
   const c = p.content;
   const giay = "max-h-full overflow-hidden rounded-lg border bg-background p-3 text-sm leading-relaxed shadow-sm";
@@ -105,8 +104,8 @@ function TheChu({ p }: { p: FeedPreview }) {
   );
 }
 
-/** Video chỉ nạp danh sách phát khi thẻ lần đầu ra giữa màn; ra khỏi màn thì dừng. */
-function HlsVideo({ src, watermarkText, active }: { src: string; watermarkText: string | null; active: boolean }) {
+/** Video chỉ nạp khi thẻ lần đầu ra giữa màn; ra khỏi màn thì dừng. */
+function PreviewVideo({ src, active }: { src: string; active: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [daNap, setDaNap] = useState(active);
   // Lần đầu ra giữa màn thì bắt đầu nạp (chỉnh state ngay lúc render, không qua effect).
@@ -115,12 +114,6 @@ function HlsVideo({ src, watermarkText, active }: { src: string; watermarkText: 
   useEffect(() => {
     const v = ref.current;
     if (!v || !daNap) return;
-    if (src.includes(".m3u8") && Hls.isSupported()) {
-      const hls = new Hls();
-      hls.loadSource(src);
-      hls.attachMedia(v);
-      return () => hls.destroy();
-    }
     v.src = src;
   }, [src, daNap]);
 
@@ -140,9 +133,6 @@ function HlsVideo({ src, watermarkText, active }: { src: string; watermarkText: 
   return (
     <div className="relative flex h-full w-full items-center justify-center">
       <video ref={ref} controls loop playsInline preload="none" className="max-h-full w-full rounded-md object-contain" />
-      {watermarkText && (
-        <span className="pointer-events-none absolute right-3 bottom-12 rounded bg-black/40 px-1.5 py-0.5 text-[10px] text-white/80">{watermarkText}</span>
-      )}
     </div>
   );
 }

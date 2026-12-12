@@ -13,32 +13,28 @@ export type ParamHelp = { effect: string; shows: string };
 /** Lời giải thích từng thông số — một chỗ duy nhất, tour và ô ⓘ dùng chung. */
 export const PARAM_HELP = {
   name: {
-    effect: "Để bạn, labeler và quản trị viên nhận ra dự án.",
+    effect: "Để bạn, người làm và quản trị viên nhận ra dự án.",
     shows: "Tiêu đề thẻ dự án ở chợ, trang dự án, trang làm bài và các thông báo.",
   },
   description: {
-    effect: "Giới thiệu dữ liệu và mục đích — giúp labeler quyết định có làm hay không.",
+    effect: "Giới thiệu dữ liệu và mục đích — giúp người làm quyết định có làm hay không.",
     shows: "Thẻ dự án ở chợ (rút gọn) và trang dự án.",
   },
   visibility: {
-    effect: "Công khai: ai đủ điều kiện cũng tự vào. Cần duyệt: labeler gửi đơn, bạn duyệt từng người. Riêng tư: chỉ người được mời hoặc có mã mời.",
+    effect: "Công khai: ai đủ điều kiện cũng tự vào. Cần duyệt: người làm gửi đơn, bạn duyệt từng người. Riêng tư: chỉ người được mời hoặc có mã mời.",
     shows: "Dự án công khai và cần duyệt hiện ở chợ; dự án riêng tư chỉ thành viên mới thấy.",
   },
   question: {
-    effect: "Bắt buộc trước khi đăng, mỗi công cụ một câu. Cho biết labeler dùng công cụ này để trả lời gì (vd “Khoanh tất cả xe trong ảnh”). Lưu ý cách làm (khoanh sát mép…) cũng viết luôn vào câu này.",
+    effect: "Bắt buộc trước khi đăng, mỗi công cụ một câu. Cho biết người làm dùng công cụ này để trả lời gì (vd “Khoanh tất cả xe trong ảnh”). Lưu ý cách làm (khoanh sát mép…) cũng viết luôn vào câu này.",
     shows: "Dòng nổi bật ngay trên công cụ ở MỌI câu trong bài, ở trang dự án trong chợ và trên cổng vượt link.",
   },
   tools: {
-    effect: "Quyết định labeler trả lời bằng cách nào (chọn lớp, vẽ khung, bôi đoạn…) và bài được chấm theo đa số của từng công cụ.",
-    shows: "Cột công cụ bên phải mẫu ở mỗi câu trong bài.",
+    effect: "Quyết định người làm trả lời bằng cách nào (chọn lớp, vẽ khung, bôi đoạn…).",
+    shows: "Cột công cụ bên phải nội dung của mỗi câu trong bài.",
   },
   requiredTool: {
     effect: "Bật thì câu nào cũng phải có câu trả lời của công cụ này mới hợp lệ.",
     shows: "Nhãn “Bắt buộc” / “Tuỳ chọn” ở góc ô công cụ.",
-  },
-  matchThreshold: {
-    effect: "Giống tới mức nào thì tính là giống đa số và đúng câu kiểm tra. Cao = khắt khe hơn.",
-    shows: "Labeler không thấy con số này.",
   },
   segmentSeconds: {
     effect: "Cắt file dài thành nhiều đoạn — mỗi đoạn là một câu riêng, nên số câu của bài tăng lên.",
@@ -49,20 +45,12 @@ export const PARAM_HELP = {
     shows: "Số tiền nổi bật trên thẻ dự án ở chợ và dòng “Thưởng … nếu đạt” ở đầu trang làm bài.",
   },
   slots: {
-    effect: "Số bài đạt được trả thưởng: các bài đạt giống đa số nhất (bằng nhau thì bài nộp sớm hơn). Không giới hạn số người làm — càng nhiều người đa số càng chắc, người làm thêm không tốn thêm tiền.",
+    effect: "Số người được trả thưởng. Không giới hạn số người làm — người làm thêm không tốn thêm tiền.",
     shows: "“… suất” trên thẻ dự án ở chợ.",
   },
   deadline: {
     effect: "Bắt buộc, có giới hạn số ngày tối đa của nền tảng. Không giới hạn người làm nên dự án chỉ đóng thu bài khi tới hạn chót (hoặc bạn kết thúc sớm), rồi chấm. Mỗi bài có hạn làm riêng, không quá hạn chót của dự án.",
     shows: "Hạn chót ở chợ; đồng hồ đếm ngược ở trang làm bài.",
-  },
-  passThreshold: {
-    effect: "Bài đạt khi tỉ lệ câu giống đa số ≥ ngưỡng này VÀ không sai câu kiểm tra nào.",
-    shows: "Dòng “giống đa số ≥ …% và không sai câu kiểm tra” ở đầu trang làm bài.",
-  },
-  fillSlots: {
-    effect: "Khi số bài đạt ít hơn số suất, trao suất còn trống cho bài giống đa số nhiều nhất (vẫn phải đúng hết câu kiểm tra).",
-    shows: "Labeler không thấy cài đặt này, chỉ thấy kết quả được thưởng hay không.",
   },
   professional: {
     effect: "Labeler đăng ký trên nền tảng làm cả bài, nhận thưởng khi đạt.",
@@ -70,19 +58,19 @@ export const PARAM_HELP = {
   },
   linkGateway: {
     effect: "Khách mở link rút gọn giải 1–3 câu trước khi được chuyển tiếp; trả theo từng nhãn, tiêu trong ngân sách cổng. Ngân sách không còn đủ thì cổng ngừng lấy câu của dự án.",
-    shows: "Trang vượt link: câu hỏi + mẫu + công cụ làm nhanh.",
+    shows: "Trang vượt link: câu hỏi + nội dung + công cụ làm nhanh.",
   },
   gateBudget: {
-    effect: "Số tiền tối đa chi cho cổng link — cộng vào ký quỹ, không đụng vào tiền thưởng của labeler.",
+    effect: "Số tiền tối đa chi cho cổng link — cộng vào ký quỹ, không đụng vào tiền thưởng của người làm.",
     shows: "Labeler và khách không thấy.",
   },
   minLevel: {
     effect: "Người có cấp thấp hơn không vào được dự án.",
-    shows: "Chợ dự án chỉ hiện dự án labeler làm được ngay — người chưa đủ cấp không thấy dự án ở chợ.",
+    shows: "Chợ dự án chỉ hiện dự án người làm làm được ngay — người chưa đủ cấp không thấy dự án ở chợ.",
   },
   minReputation: {
     effect: "Người có uy tín (0–100) thấp hơn không vào được dự án.",
-    shows: "Chợ dự án chỉ hiện dự án labeler làm được ngay — người chưa đủ uy tín không thấy dự án ở chợ.",
+    shows: "Chợ dự án chỉ hiện dự án người làm làm được ngay — người chưa đủ uy tín không thấy dự án ở chợ.",
   },
   entranceTest: {
     effect: "Phải làm đạt bài test (dùng câu vàng mục đích “bài test”) mới được vào. Đặt số câu và điểm đạt.",
@@ -90,7 +78,7 @@ export const PARAM_HELP = {
   },
   sensitive: {
     effect: "Chỉ nhận người đã xác minh danh tính và đủ tuổi; phải đồng ý cảnh báo trước khi vào.",
-    shows: "Hộp cảnh báo ở trang dự án; mẫu được che cho tới khi bấm hiện.",
+    shows: "Hộp cảnh báo ở trang dự án; nội dung được che cho tới khi bấm hiện.",
   },
   nda: {
     effect: "Labeler phải ký thoả thuận bảo mật trước khi vào dự án. Đổi văn bản là ra phiên bản mới.",
@@ -102,15 +90,15 @@ export const PARAM_HELP = {
   },
   tags: {
     effect: "Labeler có thẻ lĩnh vực / ngôn ngữ trùng sẽ được gợi ý dự án này.",
-    shows: "Mục “Gợi ý cho bạn” của labeler.",
+    shows: "Mục “Gợi ý cho bạn” của người làm.",
   },
   retention: {
     effect: "Đồng ý để hệ thống xoá file gốc khi dự án đóng quá thời hạn giữ.",
     shows: "Labeler không thấy.",
   },
   sampleQuestion: {
-    effect: "Ngữ cảnh / câu hỏi riêng cho mẫu này (tuỳ chọn) — vd câu hỏi gốc của cặp câu trả lời, câu hỏi về từng ảnh. Không thay câu hỏi của công cụ. Cùng nội dung nhưng câu riêng khác nhau là hai mẫu khác nhau.",
-    shows: "Dải “Về mẫu này” ở đầu câu đó, phía trên mẫu.",
+    effect: "Ngữ cảnh / câu hỏi riêng cho câu này (tuỳ chọn) — vd câu hỏi gốc của cặp câu trả lời, câu hỏi về từng ảnh. Không thay câu hỏi của công cụ. Cùng nội dung nhưng ngữ cảnh riêng khác nhau là hai câu khác nhau.",
+    shows: "Dải ngữ cảnh ở đầu câu đó, phía trên nội dung cần gán nhãn.",
   },
 } satisfies Record<string, ParamHelp>;
 
@@ -136,7 +124,7 @@ export function HelpTip({ k, className }: { k: ParamKey; className?: string }) {
           <p className="leading-5">{h.effect}</p>
         </div>
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Labeler thấy ở đâu</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Người làm thấy ở đâu</p>
           <p className="leading-5">{h.shows}</p>
         </div>
       </PopoverContent>

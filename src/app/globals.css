@@ -141,3 +141,5 @@
 }
 /* Vùng làm việc gán nhãn: chặn bôi đen ảnh / kéo thả ảnh cho đỡ tiện tay (không chặn được chụp màn hình). */
 .no-drag img { -webkit-user-drag: none; user-select: none; }
+/* Khung bảo vệ chế độ làm bài (C24): in trang thì ẩn hết nội dung trong khung. Chỉ là răn đe, không phải bảo mật tuyệt đối. */
+@media print { [data-khung-bao-ve] { visibility: hidden !important; } }

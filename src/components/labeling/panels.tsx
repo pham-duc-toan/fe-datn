@@ -1,10 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import { DndContext, closestCenter, PointerSensor, KeyboardSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, MousePointer2, Star, Trash2, Plus } from "lucide-react";
+import { GripVertical, MousePointer2, Star, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import type { AttributeDef, Tool } from "@/lib/types";
 import { formatSeconds } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { classColor, type AnyObj, type BBox, type KeyPoint, type PolyObj, type RelationObj, type SegmentObj, type SpanObj, type TrackObj } from "./schema";
+import { classColor, type AnyObj, type BBox, type KeyPoint, type PolyObj, type SegmentObj, type SpanObj, type TrackObj } from "./schema";
 
 export function ClassChips({ tool, value, onPick, multi, readOnly }: { tool: Tool; value: string[]; onPick: (c: string) => void; multi?: boolean; readOnly?: boolean }) {
   return (
@@ -395,100 +394,6 @@ export function ObjectListPanel({
             />
           )}
         </div>
-      )}
-    </div>
-  );
-}
-
-/** Quan hệ có hướng giữa hai đoạn của công cụ span (mục 6.3 relation). */
-export function RelationPanel({ tool, spans, text, list, onChange, readOnly }: { tool: Tool; spans: SpanObj[]; text: string; list: RelationObj[]; onChange: (l: RelationObj[]) => void; readOnly?: boolean }) {
-  const [from, setFrom] = useState<string>("");
-  const [to, setTo] = useState<string>("");
-  const [cls, setCls] = useState<string>(tool.classes?.[0] ?? "");
-  const opts = useMemo(() => spans.map((s) => ({ key: `${s.start}:${s.end}`, label: `"${text.slice(s.start, s.end).slice(0, 30)}" (${s.labelId})`, s })), [spans, text]);
-  const find = (k: string) => opts.find((o) => o.key === k)?.s;
-  const lbl = (r: { start: number; end: number }) => `"${text.slice(r.start, r.end).slice(0, 24)}"`;
-  return (
-    <div className="space-y-2">
-      {!readOnly && (
-        <div className="space-y-2 rounded-md border p-2" data-tour="them-quan-he">
-          {opts.length < 2 ? (
-            <p className="text-xs text-muted-foreground">Cần đánh dấu ít nhất hai đoạn bằng công cụ “{tool.spanTool}” trước.</p>
-          ) : (
-            <>
-              <div className="grid grid-cols-1 gap-2">
-                <Select value={from} onValueChange={setFrom}>
-                  <SelectTrigger size="sm" className="w-full">
-                    <SelectValue placeholder="Từ đoạn" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {opts.map((o) => (
-                      <SelectItem key={o.key} value={o.key}>
-                        {o.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Select value={cls} onValueChange={setCls}>
-                  <SelectTrigger size="sm" className="w-full">
-                    <SelectValue placeholder="Loại quan hệ" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {(tool.classes ?? []).map((c) => (
-                      <SelectItem key={c} value={c}>
-                        {c}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Select value={to} onValueChange={setTo}>
-                  <SelectTrigger size="sm" className="w-full">
-                    <SelectValue placeholder="Tới đoạn" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {opts.map((o) => (
-                      <SelectItem key={o.key} value={o.key}>
-                        {o.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <Button
-                type="button"
-                size="sm"
-                disabled={!from || !to || from === to || !cls}
-                onClick={() => {
-                  const a = find(from)!;
-                  const b = find(to)!;
-                  const r: RelationObj = { labelId: cls, from: { start: a.start, end: a.end }, to: { start: b.start, end: b.end } };
-                  if (list.some((x) => x.labelId === r.labelId && x.from.start === r.from.start && x.from.end === r.from.end && x.to.start === r.to.start && x.to.end === r.to.end)) return;
-                  onChange(list.concat([r]));
-                }}
-              >
-                <Plus /> Thêm quan hệ
-              </Button>
-            </>
-          )}
-        </div>
-      )}
-      {list.length === 0 ? (
-        <p className="text-xs text-muted-foreground">Chưa có quan hệ nào.</p>
-      ) : (
-        <ul className="space-y-1">
-          {list.map((r, i) => (
-            <li key={i} className="flex items-center gap-2 rounded-md border px-2 py-1 text-sm">
-              <span className="min-w-0 flex-1 truncate">
-                {lbl(r.from)} <b className="mx-1" style={{ color: classColor(tool, r.labelId) }}>→ {r.labelId} →</b> {lbl(r.to)}
-              </span>
-              {!readOnly && (
-                <Button type="button" size="icon-xs" variant="ghost" onClick={() => onChange(list.filter((_, k) => k !== i))} aria-label="Xoá">
-                  <Trash2 />
-                </Button>
-              )}
-            </li>
-          ))}
-        </ul>
       )}
     </div>
   );

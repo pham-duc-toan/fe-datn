@@ -1,5 +1,5 @@
 import type { LabelData, LabelSchema, Modality, SampleContent, SampleMeta, ToolKind } from "@/lib/types";
-import type { BBox, KeyPoint, MaskObj, PolyObj, RelationObj, SegmentObj, SpanObj, TrackObj } from "@/components/labeling/schema";
+import type { BBox, KeyPoint, MaskObj, PolyObj, SegmentObj, SpanObj, TrackObj } from "@/components/labeling/schema";
 import { decodeRle } from "@/components/labeling/rle";
 
 /**
@@ -488,46 +488,6 @@ const DOAN_VAN_BAN: Lesson = {
   check: (v) => chamDoan(CAU_NER, ds<SpanObj>(v, "Thực thể"), NER_DUNG),
 };
 
-const CAU_QH = "Anh Minh làm việc tại Hà Nội nhưng sống ở Bắc Ninh.";
-const doanQh = (t: string, labelId: string): SpanObj => ({ labelId, start: CAU_QH.indexOf(t), end: CAU_QH.indexOf(t) + t.length });
-const MINH = doanQh("Minh", "Người");
-const HN = doanQh("Hà Nội", "Địa điểm");
-const BN = doanQh("Bắc Ninh", "Địa điểm");
-const coQh = (v: LabelData, lop: string, toi: SpanObj) =>
-  ds<RelationObj>(v, "Quan hệ").some((r) => r.labelId === lop && r.from.start === MINH.start && r.to.start === toi.start);
-
-const QUAN_HE: Lesson = {
-  kind: "relation",
-  title: "Quan hệ giữa đoạn",
-  intro: "Nối hai đoạn đã đánh dấu bằng một mũi tên có tên (từ đoạn → loại quan hệ → tới đoạn).",
-  modality: "text",
-  fileUrl: null,
-  content: { text: CAU_QH },
-  metadata: {},
-  initial: { "Thực thể": [MINH, HN, BN] },
-  schema: {
-    modality: "text",
-    tools: [
-      { name: "Thực thể", kind: "span", classes: ["Người", "Địa điểm"], required: false, question: "Các thực thể (đã đánh dấu sẵn)." },
-      { name: "Quan hệ", kind: "relation", spanTool: "Thực thể", classes: ["làm việc tại", "sống ở"], question: "Nối người với nơi làm việc và nơi sống." },
-    ],
-  },
-  steps: [
-    { target: mau("van-ban"), title: "Các đoạn đã có", body: "Ba đoạn “Minh”, “Hà Nội”, “Bắc Ninh” đã được đánh dấu sẵn. Quan hệ luôn nối giữa các đoạn như vậy." },
-    { target: congCu("Quan hệ", "them-quan-he"), title: "Thêm quan hệ đầu tiên", body: "Chọn “Từ đoạn” = Minh, loại = “làm việc tại”, “Tới đoạn” = Hà Nội, rồi bấm “Thêm quan hệ”.", done: (c) => coQh(c.value, "làm việc tại", HN) },
-    { target: congCu("Quan hệ", "them-quan-he"), title: "Tự thêm quan hệ thứ hai", body: "Theo câu văn, Minh sống ở đâu? Thêm quan hệ “sống ở” cho đúng.", done: (c) => coQh(c.value, "sống ở", BN) },
-    buocCham,
-  ],
-  check: (v) => {
-    const list = ds<RelationObj>(v, "Quan hệ");
-    const a = coQh(v, "làm việc tại", HN);
-    const b = coQh(v, "sống ở", BN);
-    const notes = [a ? "Minh → làm việc tại → Hà Nội: đúng." : "Thiếu: Minh → làm việc tại → Hà Nội.", b ? "Minh → sống ở → Bắc Ninh: đúng." : "Thiếu: Minh → sống ở → Bắc Ninh."];
-    if (list.length > 2) notes.push(`Có ${list.length} quan hệ — xoá quan hệ thừa / sai hướng.`);
-    return { ok: a && b && list.length === 2, notes };
-  },
-};
-
 const SO_SANH: Lesson = {
   kind: "pairwise",
   title: "So sánh cặp",
@@ -585,16 +545,14 @@ export const LESSONS: Record<ToolKind, Lesson> = {
   polyline: DUONG,
   mask: MAT_NA,
   span: DOAN_VAN_BAN,
-  relation: QUAN_HE,
   pairwise: SO_SANH,
   ranking: XEP_HANG,
 };
 
-/** Các bài cho những loại công cụ có trong tập nhãn (theo thứ tự xuất hiện; quan hệ cần học đoạn văn bản trước). */
+/** Các bài cho những loại công cụ có trong tập nhãn (theo thứ tự xuất hiện). */
 export function lessonsFor(schema: LabelSchema | null | undefined): Lesson[] {
   const kinds: ToolKind[] = [];
   for (const t of schema?.tools ?? []) {
-    if (t.kind === "relation" && !kinds.includes("span")) kinds.push("span");
     if (!kinds.includes(t.kind)) kinds.push(t.kind);
   }
   return kinds.map((k) => LESSONS[k]).filter(Boolean);

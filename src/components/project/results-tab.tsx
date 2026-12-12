@@ -135,7 +135,7 @@ function ExportCard({ p }: { p: Project }) {
       <CardHeader>
         <CardTitle>Tải kết quả</CardTitle>
         <CardDescription>
-          File cho kỹ sư / mô hình học máy: kết quả gộp đa số từ nhãn của các bài đạt, kèm những chỗ bạn đã sửa. Bấm “Tạo file” — hệ thống tạo ở chế độ nền,
+          File cho kỹ sư / mô hình học máy: kết quả tổng hợp từ nhãn của các bài đạt, kèm những chỗ bạn đã sửa. Bấm “Tạo file” — hệ thống tạo ở chế độ nền,
           xong thì hiện nút tải về (có thể rời trang trong lúc chờ). Sửa kết quả sau khi đã tạo file thì bấm “Tạo lại” để file có giá trị mới.
         </CardDescription>
       </CardHeader>
@@ -156,7 +156,7 @@ function ExportCard({ p }: { p: Project }) {
                   )}
                   {j?.status === "ready" && (
                     <>
-                      Đã tạo {j.finishedAt ? formatDateTime(j.finishedAt) : ""} · {j.sampleCount ?? 0} mẫu · {formatBytes(j.sizeBytes)}
+                      Đã tạo {j.finishedAt ? formatDateTime(j.finishedAt) : ""} · {j.sampleCount ?? 0} câu · {formatBytes(j.sizeBytes)}
                     </>
                   )}
                   {j?.status === "failed" && (
@@ -267,7 +267,7 @@ function EditResult({ p, s, common, onDone }: { p: Project; s: SampleResult; com
     try {
       if (Object.keys(data).length === 0) {
         await del(`/annotations/projects/${p.id}/results/${s.sampleId}/override`);
-        toast.success("Mẫu đã trở về kết quả số đông");
+        toast.success("Câu đã trở về kết quả số đông");
       } else {
         await put(`/annotations/projects/${p.id}/results/${s.sampleId}/override`, { data, note: note.trim() || null });
         toast.success("Đã lưu kết quả của bạn");
@@ -285,7 +285,7 @@ function EditResult({ p, s, common, onDone }: { p: Project; s: SampleResult; com
     setBusy(true);
     try {
       await del(`/annotations/projects/${p.id}/results/${s.sampleId}/override`);
-      toast.success("Mẫu đã trở về kết quả số đông");
+      toast.success("Câu đã trở về kết quả số đông");
       await qc.invalidateQueries({ queryKey: ["results", p.id] });
       onDone();
     } catch (e) {
@@ -300,7 +300,7 @@ function EditResult({ p, s, common, onDone }: { p: Project; s: SampleResult; com
       <Alert>
         <Pencil />
         <AlertDescription>
-          Sửa trực tiếp trên mẫu. Công cụ bạn sửa sẽ dùng giá trị của bạn khi tạo file kết quả; công cụ không sửa giữ kết quả số đông. Việc sửa không thay đổi
+          Sửa trực tiếp trên câu. Công cụ bạn sửa sẽ dùng giá trị của bạn khi tạo file kết quả; công cụ không sửa giữ kết quả số đông. Việc sửa không thay đổi
           kết quả chấm bài hay tiền thưởng của người gán nhãn.
         </AlertDescription>
       </Alert>
@@ -357,7 +357,7 @@ function SampleName({ s, info }: { s: SampleResult; info: Sample | undefined }) 
   return (
     <div className="min-w-0">
       <div className="truncate font-medium" title={info?.originalName}>
-        {info?.originalName ?? `Mẫu ${shortId(s.sampleId)}`}
+        {info?.originalName ?? `Câu ${shortId(s.sampleId)}`}
       </div>
       {text && <div className="line-clamp-2 text-xs text-muted-foreground">{text}</div>}
     </div>
@@ -458,9 +458,9 @@ export function ResultsTab({ project: p }: { project: Project }) {
         {(r) => (
           <>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <StatCard label="Mẫu có kết quả" value={r.sampleCount} />
-              <StatCard label="Mẫu không có đa số" value={r.disputedCount} />
-              <StatCard label="Mẫu bạn đã sửa" value={r.editedCount ?? 0} />
+              <StatCard label="Câu có kết quả" value={r.sampleCount} />
+              <StatCard label="Câu không có đa số" value={r.disputedCount} />
+              <StatCard label="Câu bạn đã sửa" value={r.editedCount ?? 0} />
               <StatCard label="Công cụ có lớp" value={Object.keys(r.labelDistribution).length} />
             </div>
             {Object.entries(r.labelDistribution).length > 0 && (
@@ -488,10 +488,10 @@ export function ResultsTab({ project: p }: { project: Project }) {
             <Card>
               <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
                 <div>
-                  <CardTitle>Kết quả từng mẫu</CardTitle>
+                  <CardTitle>Kết quả từng câu</CardTitle>
                   <CardDescription>
-                    Bấm ảnh để xem lớn, bấm dòng để xem nhãn vẽ trên mẫu và câu trả lời của từng người.
-                    {canEdit && " Thấy số đông chưa đúng thì mở mẫu và bấm “Sửa kết quả” — file tạo sau đó dùng giá trị của bạn."}
+                    Bấm ảnh để xem lớn, bấm dòng để xem nhãn vẽ trên câu và câu trả lời của từng người.
+                    {canEdit && " Thấy số đông chưa đúng thì mở câu và bấm “Sửa kết quả” — file tạo sau đó dùng giá trị của bạn."}
                   </CardDescription>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
@@ -508,7 +508,7 @@ export function ResultsTab({ project: p }: { project: Project }) {
                         setOpen(null);
                       }}
                     />{" "}
-                    Chỉ mẫu không có đa số
+                    Chỉ câu không có đa số
                   </label>
                   <label className="flex items-center gap-2 text-sm">
                     <Switch
@@ -519,7 +519,7 @@ export function ResultsTab({ project: p }: { project: Project }) {
                         setOpen(null);
                       }}
                     />{" "}
-                    Chỉ mẫu đã sửa
+                    Chỉ câu đã sửa
                   </label>
                 </div>
               </CardHeader>
@@ -528,7 +528,7 @@ export function ResultsTab({ project: p }: { project: Project }) {
                   <TableHeader>
                     <TableRow>
                       <TableHead className="w-8" />
-                      <TableHead className="w-20">Mẫu</TableHead>
+                      <TableHead className="w-20">Câu</TableHead>
                       <TableHead>Tên file</TableHead>
                       <TableHead>Kết quả</TableHead>
                       <TableHead className="text-center">Số nhãn</TableHead>
@@ -539,7 +539,7 @@ export function ResultsTab({ project: p }: { project: Project }) {
                     {rows.length === 0 && (
                       <TableRow>
                         <TableCell colSpan={6} className="py-8 text-center text-muted-foreground">
-                          Không có mẫu nào.
+                          Không có câu nào.
                         </TableCell>
                       </TableRow>
                     )}

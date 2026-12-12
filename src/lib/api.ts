@@ -206,16 +206,6 @@ export async function downloadFile(path: string, query: Query | undefined, fallb
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-/** Mở bản HTML có Authorization ở tab mới (hoá đơn in được). */
-export async function openHtml(path: string): Promise<void> {
-  const w = window.open("", "_blank");
-  const res = await apiFetch(path);
-  const html = await res.text();
-  const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
-  if (w) w.location.href = url;
-  else window.location.href = url;
-}
-
 /** Đẩy file thẳng lên link ký sẵn của kho file (không kèm Authorization), có tiến độ. */
 export function uploadToSignedUrl(url: string, file: Blob, onProgress?: (fraction: number) => void): Promise<void> {
   return new Promise((resolve, reject) => {

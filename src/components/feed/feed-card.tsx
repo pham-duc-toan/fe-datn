@@ -6,11 +6,13 @@ import {
   AudioLines, CalendarClock, CircleHelp, Clock, Columns2, Compass, EyeOff, FileCheck2, FileText, Heart, Image as ImageIcon,
   ImageOff, Info, ListOrdered, Lock, ScrollText, ShieldAlert, Sparkles, Trophy, UserCheck, Video, type LucideIcon,
 } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
+import { dongBoThich } from "@/lib/feed-cache";
 import { ToneBadge } from "@/components/common/status-badge";
 import { useTags } from "@/hooks/use-tags";
 import { formatDate, formatVnd } from "@/lib/format";
@@ -49,12 +51,21 @@ const MODALITY_ICON: Record<Modality, LucideIcon> = {
  * Lượt hiện do trang feed ghi (thẻ ra giữa màn).
  */
 export function FeedCard({ p, requestId, sessionId, active = true, onNotInterested, onLikedChange, preview }: Props) {
+  const qc = useQueryClient();
   const [chiTiet, setChiTiet] = useState(false);
+  // Tim lấy từ dữ liệu thẻ (p.liked, nằm trong bộ nhớ tạm của danh sách). Bấm thì đổi ngay (lạc quan); dữ liệu đổi từ nơi
+  // khác (thích ở trang khác, tải lại danh sách) thì theo dữ liệu.
   const [thich, setThich] = useState(p.liked);
+  const [coGoc, setCoGoc] = useState(p.liked);
+  if (p.liked !== coGoc) {
+    setCoGoc(p.liked);
+    setThich(p.liked);
+  }
   const [dangThich, setDangThich] = useState(false);
   const moDuAn = () => ghiMoThe(p.id, p.position, requestId, sessionId);
 
-  // Thích để làm sau (3.40): đổi ngay trên giao diện, lỗi thì trả lại.
+  // Thích để làm sau (3.40): đổi ngay trên giao diện, lỗi thì trả lại. Máy chủ nhận xong thì sửa cờ ở MỌI danh sách đang giữ
+  // dự án này — nếu không, sang chợ / tìm kiếm / "Đã thích" rồi quay lại sẽ thấy bản cũ.
   const doiThich = async () => {
     if (preview || dangThich) return;
     const moi = !thich;
@@ -62,6 +73,7 @@ export function FeedCard({ p, requestId, sessionId, active = true, onNotInterest
     setDangThich(true);
     try {
       await api(`/reco/likes/${p.id}`, { method: moi ? "PUT" : "DELETE", query: { sessionId: sessionId ?? undefined } });
+      dongBoThich(qc, p.id, moi);
       if (moi) toast.success("Đã thích — xem lại ở mục Dự án đã thích.");
       onLikedChange?.(moi);
     } catch (e) {

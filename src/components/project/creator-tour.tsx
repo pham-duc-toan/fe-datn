@@ -25,12 +25,12 @@ export const CREATOR_TOUR: TourStep[] = [
   {
     target: "cfg-cong-cu",
     title: "Công cụ gán nhãn — mỗi công cụ một câu hỏi",
-    body: "Mỗi công cụ là một cách trả lời (chọn lớp, vẽ khung, bôi đoạn…) và BẮT BUỘC có câu hỏi riêng, viết rõ dùng công cụ đó để trả lời gì (vd “Khoanh tất cả xe trong ảnh”). Labeler thấy câu hỏi nổi bật ngay trên công cụ.",
+    body: "Mỗi công cụ là một cách trả lời (chọn lớp, vẽ khung, bôi đoạn…) và BẮT BUỘC có câu hỏi riêng, viết rõ dùng công cụ đó để trả lời gì (vd “Khoanh tất cả xe trong ảnh”). Người làm thấy câu hỏi nổi bật ngay trên công cụ.",
   },
   {
     target: "cfg-gia",
-    title: "Tiền thưởng, số suất, ngưỡng đạt",
-    body: "Thưởng × số suất (cộng phí nền tảng) được giữ ký quỹ lúc đăng. Bài đạt khi giống đa số từ ngưỡng t trở lên và không sai câu kiểm tra; suất trao cho các bài đạt giống đa số nhất. Không giới hạn người làm — thu bài tới hạn chót.",
+    title: "Tiền thưởng và số suất",
+    body: "Thưởng × số suất (cộng phí nền tảng) được giữ ký quỹ lúc đăng. Không giới hạn người làm — thu bài tới hạn chót.",
   },
   {
     target: "cfg-kenh",
@@ -40,16 +40,16 @@ export const CREATOR_TOUR: TourStep[] = [
   {
     target: "cfg-dieu-kien",
     title: "Điều kiện tham gia",
-    body: "Cấp độ, uy tín tối thiểu, xác minh danh tính và bài test đầu vào lọc người làm. Chợ dự án chỉ hiện dự án labeler làm được ngay, nên điều kiện càng cao thì càng ít người thấy dự án.",
+    body: "Cấp độ, uy tín tối thiểu, xác minh danh tính và bài test đầu vào lọc người làm. Chợ dự án chỉ hiện dự án người làm làm được ngay, nên điều kiện càng cao thì càng ít người thấy dự án.",
   },
   {
     target: "cfg-bao-ve",
     title: "Bảo vệ nội dung & NDA",
-    body: "Dữ liệu nhạy cảm: chỉ người đã xác minh và đủ tuổi, mẫu được che tới khi bấm hiện. NDA: labeler ký trước khi vào.",
+    body: "Dữ liệu nhạy cảm: chỉ người đã xác minh và đủ tuổi, câu được che tới khi bấm hiện. NDA: người làm ký trước khi vào.",
   },
   {
     target: "du-an-tabs",
     title: "Bước tiếp theo",
-    body: "Nạp mẫu ở tab Dữ liệu (thêm ngữ cảnh riêng cho từng mẫu nếu cần), thêm câu kiểm tra ở tab Câu vàng, rồi đăng khi danh sách bên trên đã xanh hết. Mỗi ô có biểu tượng ⓘ giải thích chi tiết.",
+    body: "Nạp câu ở tab Dữ liệu (thêm ngữ cảnh riêng cho từng câu nếu cần), thêm câu kiểm tra ở tab Câu vàng, rồi đăng khi danh sách bên trên đã xanh hết. Mỗi ô có biểu tượng ⓘ giải thích chi tiết.",
   },
 ];

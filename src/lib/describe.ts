@@ -9,7 +9,6 @@ const UNIT: Partial<Record<Tool["kind"], string>> = {
   polyline: "đường",
   mask: "vùng tô",
   span: "đoạn chữ",
-  relation: "quan hệ",
   temporalSegment: "đoạn thời gian",
   track: "đối tượng theo dõi",
 };

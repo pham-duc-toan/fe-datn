@@ -52,7 +52,7 @@ export default function DepositResultPage() {
           setTimeout(() => qc.invalidateQueries({ queryKey: ["balance"] }), 1500);
           return;
         }
-        if (["failed", "rejected", "expired"].includes(d.status) || tries > 40) return;
+        if (["failed", "rejected"].includes(d.status) || tries > 40) return;
         setTimeout(tick, 2500);
       } catch (e) {
         if (!stop) setError(errorMessage(e));
@@ -66,13 +66,13 @@ export default function DepositResultPage() {
 
   const shownError = id ? error : "Không xác định được lệnh nạp.";
   const done = dep?.status === "succeeded";
-  const bad = dep && ["failed", "rejected", "expired"].includes(dep.status);
+  const bad = dep && ["failed", "rejected"].includes(dep.status);
   return (
     <div className="flex justify-center py-10">
       <Card className="w-full max-w-md text-center">
         <CardHeader>
           {done ? <CheckCircle2 className="mx-auto size-10 text-emerald-600" /> : bad || shownError ? <XCircle className="mx-auto size-10 text-destructive" /> : <Loader2 className="mx-auto size-10 animate-spin text-muted-foreground" />}
-          <CardTitle className="text-xl">{done ? "Nạp tiền thành công" : bad ? depositStatus(dep!.status)[0] : shownError ? "Có lỗi" : "Đang xác nhận với cổng thanh toán…"}</CardTitle>
+          <CardTitle className="text-xl">{done ? "Nạp tiền thành công" : bad ? depositStatus(dep!.status, dep!.failureCode)[0] : shownError ? "Có lỗi" : "Đang xác nhận với cổng thanh toán…"}</CardTitle>
           <CardDescription>{dep ? `${formatVnd(dep.amountVnd)} · ${PROVIDER_LABEL[dep.provider] ?? dep.provider}` : shownError}</CardDescription>
         </CardHeader>
         <CardContent>

@@ -79,7 +79,7 @@ export default function AdminDepositsPage() {
                         <TableCell>{PROVIDER_LABEL[x.provider] ?? x.provider}</TableCell>
                         <TableCell>{formatDateTime(x.transferredAt)}</TableCell>
                         <TableCell>
-                          <StatusBadge entry={depositStatus(x.status)} />
+                          <StatusBadge entry={depositStatus(x.status, x.failureCode)} />
                         </TableCell>
                         <TableCell>
                           {(x.status === "awaitingApproval" || x.status === "pending") && x.provider === "manual_transfer" && (

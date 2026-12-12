@@ -50,14 +50,17 @@ export function QueryState<T>({
   query,
   children,
   empty,
+  emptyTitle,
 }: {
   query: { data: T | undefined; isPending: boolean; error: unknown; refetch: () => unknown };
   children: (data: T) => ReactNode;
   empty?: (data: T) => boolean;
+  /** Câu hiện khi `empty` đúng (mặc định "Chưa có dữ liệu"). */
+  emptyTitle?: string;
 }) {
   if (query.isPending) return <Loading />;
   if (query.error) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
   if (query.data === undefined) return null;
-  if (empty && empty(query.data)) return <Empty />;
+  if (empty && empty(query.data)) return <Empty title={emptyTitle} />;
   return <>{children(query.data)}</>;
 }

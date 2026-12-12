@@ -32,7 +32,7 @@ export function GoldTab({ project: p }: { project: Project }) {
   const editable = goldCap.allowed;
   const gold = useQuery({ queryKey: ["gold", p.id], queryFn: () => api<GoldItem[]>(`/projects/${p.id}/gold-items`) });
   const [page, setPage] = useUrlPage();
-  const samples = useQuery({ queryKey: ["samples", p.id, "gold", page], queryFn: () => api<Paged<Sample>>(`/projects/${p.id}/samples`, { query: { page, pageSize: 12 } }) });
+  const samples = useQuery({ queryKey: ["samples", p.id, "gold", page], queryFn: () => api<Paged<Sample>>(`/projects/${p.id}/samples`, { query: { state: "ready", page, pageSize: 12 } }) });
   const [sample, setSample] = useState<Sample | null>(null);
   const [value, setValue] = useState<LabelData>({});
   const [purpose, setPurpose] = useState<"qualityCheck" | "entranceTest">("qualityCheck");
@@ -64,7 +64,7 @@ export function GoldTab({ project: p }: { project: Project }) {
     }
   }
 
-  if (!schema) return <Alert><AlertDescription>Cần đặt tập nhãn trước khi tạo câu vàng.</AlertDescription></Alert>;
+  if (!schema) return <Alert><AlertDescription>Cần đặt cách trả lời (công cụ gán nhãn) trước khi tạo câu vàng.</AlertDescription></Alert>;
 
   return (
     <div className="space-y-6">
@@ -72,7 +72,7 @@ export function GoldTab({ project: p }: { project: Project }) {
         <CardHeader>
           <CardTitle>Câu hỏi vàng ({gold.data?.length ?? 0})</CardTitle>
           <CardDescription>
-            Mẫu có sẵn đáp án. “Kiểm tra chất lượng”: chen vào MỌI bài làm (labeler không phân biệt được) — sai một câu là bài không đạt. “Bài test đầu vào”: dùng
+            Câu có sẵn đáp án. “Kiểm tra chất lượng”: chen vào MỌI bài làm (người làm không phân biệt được) — sai một câu là bài không đạt. “Bài test đầu vào”: dùng
             cho bài test trước khi tham gia. Câu vàng không tính vào số câu của bài.{!editable && goldCap.reason ? ` ${goldCap.reason}` : ""}
           </CardDescription>
         </CardHeader>
@@ -82,7 +82,7 @@ export function GoldTab({ project: p }: { project: Project }) {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Mẫu</TableHead>
+                    <TableHead>Câu</TableHead>
                     <TableHead>Mục đích</TableHead>
                     <TableHead>Đáp án</TableHead>
                     <TableHead />
@@ -102,7 +102,7 @@ export function GoldTab({ project: p }: { project: Project }) {
                             />
                           )}
                           <span className="max-w-48 truncate" title={info.get(g.sampleId)?.originalName}>
-                            {info.get(g.sampleId)?.originalName ?? `Mẫu ${shortId(g.sampleId)}`}
+                            {info.get(g.sampleId)?.originalName ?? `Câu ${shortId(g.sampleId)}`}
                           </span>
                         </div>
                       </TableCell>
@@ -146,7 +146,7 @@ export function GoldTab({ project: p }: { project: Project }) {
       {editable && !sample && (
         <Card>
           <CardHeader>
-            <CardTitle>Thêm câu vàng — chọn một mẫu</CardTitle>
+            <CardTitle>Thêm câu vàng — chọn một câu</CardTitle>
           </CardHeader>
           <CardContent>
             <QueryState query={samples} empty={(d) => d.items.length === 0}>
@@ -172,8 +172,8 @@ export function GoldTab({ project: p }: { project: Project }) {
         <Card>
           <CardHeader className="flex flex-row items-start justify-between">
             <div>
-              <CardTitle>Đáp án cho mẫu {sample.originalName}</CardTitle>
-              <CardDescription>Gán nhãn như labeler sẽ làm — đáp án được kiểm như một nhãn thật.</CardDescription>
+              <CardTitle>Đáp án cho câu {sample.originalName}</CardTitle>
+              <CardDescription>Gán nhãn như người làm sẽ làm — đáp án được kiểm như một nhãn thật.</CardDescription>
             </div>
             <Button variant="ghost" size="icon-sm" onClick={() => setSample(null)}>
               <X />

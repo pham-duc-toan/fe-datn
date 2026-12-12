@@ -13,17 +13,16 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { PageHeader } from "@/components/common/page-header";
 import { QueryState } from "@/components/common/states";
 import { StatusBadge, ToneBadge } from "@/components/common/status-badge";
-import { ProjectName } from "@/components/labeling/label-view";
 import { api, ApiError, del, post } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatDateTime, formatVnd } from "@/lib/format";
-import { appealState, attemptState, genericStatus, MEMBER_ROLE, projectStatus } from "@/lib/labels";
+import { attemptState, genericStatus, MEMBER_ROLE, projectStatus } from "@/lib/labels";
 import type { AttemptSummary, Invitation, JoinRequest, Paged, ProjectListItem, Terms } from "@/lib/types";
 
 function KetQua({ a }: { a: AttemptSummary }) {
   if (a.state !== "submitted") return <span className="text-muted-foreground">—</span>;
   if (a.passed === null) return <ToneBadge tone="muted">Chờ chấm</ToneBadge>;
-  const dat = a.finalPassed ?? a.passed;
+  const dat = a.passed;
   return (
     <span className="flex flex-wrap items-center gap-1.5">
       <ToneBadge tone={dat ? "success" : "danger"}>{dat ? "Đạt" : "Chưa đạt"}</ToneBadge>
@@ -101,7 +100,6 @@ export default function MyWorkPage() {
                       <TableHead>Trạng thái</TableHead>
                       <TableHead>Đã trả lời</TableHead>
                       <TableHead>Kết quả</TableHead>
-                      <TableHead>Khiếu nại</TableHead>
                       <TableHead />
                     </TableRow>
                   </TableHeader>
@@ -109,7 +107,11 @@ export default function MyWorkPage() {
                     {d.map((a) => (
                       <TableRow key={a.attemptId}>
                         <TableCell>
-                          <ProjectName id={a.projectId} />
+                          {a.projectAvailable === false ? (
+                            <span className="text-sm text-muted-foreground italic">Dự án này không còn tồn tại</span>
+                          ) : (
+                            <span className="font-medium">{a.projectName ?? "Dự án"}</span>
+                          )}
                           <div className="text-xs text-muted-foreground">
                             {a.state === "inProgress" ? `hạn nộp ${formatDateTime(a.expiresAt)}` : a.submittedAt ? `nộp ${formatDateTime(a.submittedAt)}` : formatDateTime(a.startedAt)}
                           </div>
@@ -123,9 +125,8 @@ export default function MyWorkPage() {
                         <TableCell>
                           <KetQua a={a} />
                         </TableCell>
-                        <TableCell>{a.appealState !== "none" ? <StatusBadge entry={appealState(a.appealState)} /> : a.canAppeal ? <span className="text-xs">có thể khiếu nại</span> : "—"}</TableCell>
                         <TableCell className="text-right">
-                          {a.state === "inProgress" ? (
+                          {a.projectAvailable === false ? null : a.state === "inProgress" ? (
                             <Button size="sm" asChild>
                               <Link href={`/lam-viec/${a.projectId}`}>
                                 Làm tiếp <ArrowRight />

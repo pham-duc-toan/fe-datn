@@ -1,15 +1,16 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CircleHelp, ImageOff, Info } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Loading } from "@/components/common/states";
+import { CanvasImage, KhungBaoVe, napTruocFile, useBlobUrl } from "@/components/protect/khung-bao-ve";
 import type { LabelData, LabelSchema, Modality, SampleContent, SampleMeta, Tool } from "@/lib/types";
 import { TOOL_LABEL } from "@/lib/labels";
 import { cn } from "@/lib/utils";
-import { IMAGE_KINDS, isList, seededBool, seededShuffle, type AnyObj, type RelationObj, type SpanObj } from "./schema";
-import { ClassificationPanel, NumberPanel, ObjectListPanel, PairwisePanel, RankingPanel, RelationPanel, TextPanel } from "./panels";
+import { IMAGE_KINDS, isList, seededBool, seededShuffle, type AnyObj, type SpanObj } from "./schema";
+import { ClassificationPanel, NumberPanel, ObjectListPanel, PairwisePanel, RankingPanel, TextPanel } from "./panels";
 import { TextSpanView } from "./text-span";
 import type { Selection } from "./image-canvas";
 
@@ -20,8 +21,6 @@ export type WorkspaceProps = {
   schema: LabelSchema;
   modality: Modality;
   fileUrl: string | null;
-  /** Video bản watermark: chữ "nguồn: <người xem> - <người thuê> - <domain>" vẽ đè góc dưới phải trình phát. */
-  watermarkText?: string | null;
   content: SampleContent | null;
   metadata: SampleMeta;
   /** Ngữ cảnh / câu hỏi riêng của mẫu (tuỳ chọn) — hiện ở đầu câu. Câu hỏi của từng công cụ lấy từ `schema.tools[].question`. */
@@ -31,14 +30,23 @@ export type WorkspaceProps = {
   readOnly?: boolean;
   /** Hạt giống xáo trộn hiển thị (sampleId) — trái / phải của cặp, thứ tự danh sách. */
   seed: string;
+  /**
+   * Gọi khi link file hết hạn (410 / 403) hoặc phát lỗi: trang lấy lại link mới rồi truyền `fileUrl` mới — mẫu sẽ tải lại
+   * và (video / âm thanh) phát tiếp đúng vị trí.
+   */
   onMediaError?: () => void;
+  /**
+   * Bật chế độ làm bài có bảo vệ (C24): mã người xem (`undefined` = đang tải). Không truyền (`protect` bỏ trống) = không bảo vệ,
+   * dùng ở trang của chủ dự án / admin.
+   */
+  protect?: { viewerCode: string | undefined; /** Link file của câu kế tiếp — nạp sẵn (chỉ câu kế, không nạp cả bài). */ prefetchUrl?: string | null };
   /** Gọn cho trang vượt link: chỉ cột công cụ dưới mẫu. */
   stacked?: boolean;
 };
 
-export function Workspace({ schema, modality, fileUrl, watermarkText, content, metadata, question, value, onChange, readOnly = false, seed, onMediaError, stacked }: WorkspaceProps) {
+export function Workspace({ schema, modality, fileUrl, content, metadata, question, value, onChange, readOnly = false, seed, onMediaError, stacked, protect }: WorkspaceProps) {
   const tools = schema.tools;
-  const spatial = tools.filter((t) => isList(t) && t.kind !== "relation");
+  const spatial = tools.filter((t) => isList(t));
   const [activeTool, setActiveTool] = useState<string | null>(readOnly ? null : spatial[0]?.name ?? null);
   const [activeClass, setActiveClass] = useState<Record<string, string>>(() => Object.fromEntries(tools.map((t) => [t.name, t.classes?.[0] ?? ""])));
   const [selected, setSelected] = useState<Selection>(null);
@@ -50,20 +58,9 @@ export function Workspace({ schema, modality, fileUrl, watermarkText, content, m
       const next = { ...value };
       if (v === undefined) delete next[name];
       else next[name] = v;
-      // Xoá một đoạn thì xoá cả quan hệ trỏ tới nó (mục 6.3 relation).
-      const spanTool = tools.find((t) => t.name === name && t.kind === "span");
-      if (spanTool) {
-        const spans = (v as SpanObj[] | undefined) ?? [];
-        for (const rt of tools.filter((t) => t.kind === "relation" && t.spanTool === name)) {
-          const rels = (next[rt.name] as RelationObj[] | undefined) ?? [];
-          const has = (r: { start: number; end: number }) => spans.some((s) => s.start === r.start && s.end === r.end);
-          const kept = rels.filter((r) => has(r.from) && has(r.to));
-          if (kept.length !== rels.length) next[rt.name] = kept;
-        }
-      }
       onChange(next);
     },
-    [onChange, readOnly, value, tools],
+    [onChange, readOnly, value],
   );
 
   const swapped = useMemo(() => seededBool(seed), [seed]);
@@ -80,16 +77,44 @@ export function Workspace({ schema, modality, fileUrl, watermarkText, content, m
     onMediaError?.();
   };
 
+  // Chế độ bảo vệ: ảnh / âm thanh / video tải bằng fetch → blob URL. Link hết hạn (410 / 403) thì nhờ trang lấy link mới
+  // (tối đa 3 lần cho một link) rồi tải lại; lỗi khác là file hỏng / mất.
+  const bvMedia = Boolean(protect) && ["image", "audio", "video"].includes(modality) && Boolean(fileUrl);
+  const blob = useBlobUrl(bvMedia ? fileUrl : null);
+  const thuLai = useRef(0);
+  const prefetchUrl = protect?.prefetchUrl;
+  useEffect(() => {
+    napTruocFile(prefetchUrl);
+  }, [prefetchUrl]);
+  const hetHan = bvMedia && blob.failed && (blob.http === 410 || blob.http === 403);
+  useEffect(() => {
+    if (!hetHan) return;
+    if (thuLai.current < 3 && onMediaError) {
+      thuLai.current += 1;
+      onMediaError();
+      // Không lấy được link mới sau 10 giây thì báo không hiển thị được (cleanup huỷ hẹn nếu link mới về kịp).
+      const h = setTimeout(() => setMediaBroken(true), 10_000);
+      return () => clearTimeout(h);
+    }
+    setMediaBroken(true);
+  }, [hetHan, fileUrl, onMediaError]);
+  // Lỗi khác link hết hạn (file mất / hỏng) → không hiển thị được.
+  const hong = mediaBroken || (bvMedia && blob.failed && !hetHan);
+  // Nguồn thật đưa cho trình vẽ / phát: blob URL khi có bảo vệ (chưa xong thì chưa hiện).
+  const nguon = bvMedia ? blob.blobUrl : fileUrl;
+  const choNguon = bvMedia && !blob.blobUrl && !blob.failed;
+
   const listOf = (t: Tool) => ((value[t.name] as AnyObj[] | undefined) ?? []);
 
   /* ------------------------- khung hiển thị mẫu ------------------------- */
   let sample: React.ReactNode = null;
   if (modality === "image") {
-    if (!fileUrl || mediaBroken) sample = <BrokenMedia />;
+    if (!fileUrl || hong) sample = <BrokenMedia />;
+    else if (choNguon || !nguon) sample = <Loading label="Đang tải mẫu…" />;
     else if (imageTools.length > 0)
       sample = (
         <ImageCanvas
-          src={fileUrl}
+          src={nguon}
           width={metadata.width}
           height={metadata.height}
           tools={imageTools}
@@ -103,6 +128,7 @@ export function Workspace({ schema, modality, fileUrl, watermarkText, content, m
           onError={handleMediaError}
         />
       );
+    else if (protect) sample = <CanvasImage src={nguon} onError={handleMediaError} />;
     else
       // eslint-disable-next-line @next/next/no-img-element
       sample = <img src={fileUrl} alt="Mẫu" onError={handleMediaError} onContextMenu={(e) => e.preventDefault()} className="no-drag mx-auto max-h-[70vh] rounded-md border object-contain" />;
@@ -129,13 +155,14 @@ export function Workspace({ schema, modality, fileUrl, watermarkText, content, m
       );
   } else if (modality === "audio" || modality === "video") {
     sample =
-      !fileUrl || mediaBroken ? (
+      !fileUrl || hong ? (
         <BrokenMedia />
+      ) : choNguon || !nguon ? (
+        <Loading label="Đang tải mẫu…" />
       ) : (
         <MediaView
           kind={modality}
-          src={fileUrl}
-          watermarkText={watermarkText}
+          src={nguon}
           meta={metadata}
           segTools={segTools}
           trackTools={trackTools}
@@ -200,18 +227,6 @@ export function Workspace({ schema, modality, fileUrl, watermarkText, content, m
       case "ranking":
         body = <RankingPanel items={items} value={value[t.name] as { order: number[] } | undefined} onChange={(v) => set(t.name, v)} readOnly={readOnly} seedOrder={seedOrder} />;
         break;
-      case "relation":
-        body = (
-          <RelationPanel
-            tool={t}
-            spans={(value[t.spanTool ?? ""] as SpanObj[] | undefined) ?? []}
-            text={text}
-            list={(value[t.name] as RelationObj[] | undefined) ?? []}
-            onChange={(l) => set(t.name, l)}
-            readOnly={readOnly}
-          />
-        );
-        break;
       default:
         body = (
           <ObjectListPanel
@@ -256,6 +271,16 @@ export function Workspace({ schema, modality, fileUrl, watermarkText, content, m
       </div>
     );
   });
+
+  if (protect) {
+    // Văn bản có công cụ đánh dấu đoạn thì phải cho bôi chữ; mọi trường hợp khác chặn chọn / sao chép.
+    const choBoiChu = modality === "text" && spanTools.length > 0;
+    sample = (
+      <KhungBaoVe viewerCode={protect.viewerCode} allowSelect={choBoiChu}>
+        {sample}
+      </KhungBaoVe>
+    );
+  }
 
   const ask = question?.trim() ? <QuestionBanner text={question.trim()} label="Về mẫu này" /> : null;
 

@@ -5,16 +5,15 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { AlertOctagon, AlertTriangle, CheckCircle2, ChevronRight, RefreshCw } from "lucide-react";
+import { AlertTriangle, ChevronRight, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { PageHeader } from "@/components/common/page-header";
 import { Field, StatCard } from "@/components/common/misc";
 import { api, ApiError, post } from "@/lib/api";
-import { formatDate, formatDateTime, formatNumber, formatVnd } from "@/lib/format";
-import type { DoiSoatSoCai } from "./doi-soat/page";
+import { formatDate, formatNumber, formatVnd } from "@/lib/format";
 
 /**
  * Tổng quan (kiến trúc 3.57): chỉ đọc bảng thống kê ngày đã tổng hợp sẵn — mỗi ngày ĐÃ QUA một dòng, tổng hợp lúc
@@ -28,7 +27,6 @@ type Counters = {
   projectsGraded: number;
   projectsCompleted: number;
   attemptsSubmitted: number;
-  appealsOpened: number;
   depositsVnd: number;
   withdrawalsVnd: number;
   labelerPayoutsVnd: number;
@@ -57,43 +55,6 @@ function congNgay(d: string, n: number): string {
   return t.toISOString().slice(0, 10);
 }
 
-type SystemHealth = { status: "ok" | "co_loi" | "khong_ro"; failedCount: number; affectedAreas: number; checkedAt: string | null; techTeamNotified: boolean };
-
-/**
- * Tình trạng hệ thống: chỉ đếm lỗi KỸ THUẬT (hệ thống không tự xử lý được) — admin không cần làm gì ngoài báo đội
- * kỹ thuật. Việc nghiệp vụ cần admin xử lý tay nằm ở Hàng đợi duyệt.
- */
-function HealthCard({ h }: { h: SystemHealth | undefined }) {
-  if (!h) return null;
-  const luc = h.checkedAt ? `Kiểm tra lúc ${formatDateTime(h.checkedAt)}.` : "";
-  return (
-    <Card className={h.status === "co_loi" ? "border-amber-300 dark:border-amber-700" : undefined}>
-      <CardHeader>
-        <CardTitle>Tình trạng hệ thống</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-1.5 text-sm">
-        {h.status === "ok" && (
-          <p className="flex items-center gap-1.5 text-emerald-600">
-            <CheckCircle2 className="size-4" /> Mọi thứ hoạt động bình thường
-          </p>
-        )}
-        {h.status === "co_loi" && (
-          <>
-            <p className="flex items-center gap-1.5 font-medium text-amber-700 dark:text-amber-400">
-              <AlertTriangle className="size-4" /> Có {formatNumber(h.failedCount)} việc hệ thống không tự xử lý được
-            </p>
-            <p className="text-muted-foreground">
-              {h.techTeamNotified ? "Đội kỹ thuật đã được báo qua email." : "Hãy báo đội kỹ thuật để kiểm tra."} Bạn không cần thao tác gì ở đây; việc cần bạn xử lý nằm ở Hàng đợi duyệt.
-            </p>
-          </>
-        )}
-        {h.status === "khong_ro" && <p className="text-muted-foreground">Chưa kiểm tra được tình trạng hệ thống — thử lại sau ít phút.</p>}
-        {luc && <p className="text-xs text-muted-foreground">{luc}</p>}
-      </CardContent>
-    </Card>
-  );
-}
-
 /** Loi tat toi tung trang duyet (hang doi duyet chung da bo — moi loai don duyet o trang rieng). */
 const DUYET: { href: string; label: string }[] = [
   { href: "/admin/du-an", label: "Dự án chờ duyệt" },
@@ -101,8 +62,7 @@ const DUYET: { href: string; label: string }[] = [
   { href: "/admin/rut-tien", label: "Duyệt rút tiền" },
   { href: "/admin/chi-tien", label: "Chi tiền rút" },
   { href: "/admin/nap-tien", label: "Nạp chuyển khoản" },
-  { href: "/admin/khieu-nai", label: "Khiếu nại bài làm" },
-  { href: "/admin/link", label: "Link bị báo cáo" },
+  { href: "/admin/link", label: "Kiểm duyệt link" },
   { href: "/admin/link?tab=gioi-thieu", label: "Giới thiệu nghi lạm dụng" },
 ];
 
@@ -114,8 +74,6 @@ export default function AdminHome() {
     queryKey: ["admin-overview", khoang?.from ?? "", khoang?.to ?? ""],
     queryFn: () => api<Overview>("/admin/stats/overview", { query: khoang ?? undefined }),
   });
-  const rec = useQuery({ queryKey: ["reconciliation"], queryFn: () => api<DoiSoatSoCai>("/ledger/admin/reconciliation") });
-  const health = useQuery({ queryKey: ["system-health"], queryFn: () => api<SystemHealth>("/admin/system-health"), refetchInterval: 60000 });
   const o = ov.data;
   const tongHop = useMutation({
     mutationFn: () => post<AggregateResult>("/admin/stats/aggregate"),
@@ -166,16 +124,6 @@ export default function AdminHome() {
           </div>
         }
       />
-      {rec.data && !rec.data.healthy && (
-        <Alert variant="destructive" className="mb-6">
-          <AlertOctagon />
-          <AlertTitle>Sổ sách tiền bị lệch — sự cố nghiêm trọng</AlertTitle>
-          <AlertDescription>
-            {(rec.data.days[0]?.status === "lech" ? rec.data.days[0].summary : rec.data.lastFullCheck?.summary) ?? "Có tài khoản không khớp lịch sử."}{" "}
-            <Link href="/admin/doi-soat" className="underline">Xem trang đối soát</Link>
-          </AlertDescription>
-        </Alert>
-      )}
       {o && o.aggregatedThrough && conThieu > 0 && (
         <Alert className="mb-6">
           <AlertTriangle />
@@ -188,24 +136,12 @@ export default function AdminHome() {
           </AlertDescription>
         </Alert>
       )}
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard label="Người dùng mới" value={formatNumber(o?.newUsers)} />
         <StatCard label="Dự án được đăng" value={formatNumber(o?.projectsPublished)} hint={`${formatNumber(o?.identitiesVerified)} người được xác minh danh tính`} />
         <StatCard label="Bài làm đã nộp" value={formatNumber(o?.attemptsSubmitted)} hint={`${formatNumber(o?.projectsGraded)} dự án chấm xong · ${formatNumber(o?.projectsCompleted)} hoàn thành`} />
-        <StatCard
-          label="Đối soát tiền"
-          value={
-            !rec.data ? "—"
-            : rec.data.status === "lech" ? <span className="text-destructive">Lệch</span>
-            : rec.data.status === "khop" ? <span className="flex items-center gap-1.5 text-emerald-600"><CheckCircle2 className="size-5" /> Khớp</span>
-            : rec.data.status === "loi" ? <span className="text-amber-600">Chưa xong</span>
-            : "—"
-          }
-          hint={rec.data?.lastClosedDay ? <Link href="/admin/doi-soat" className="hover:underline">Đến hết ngày {formatDate(rec.data.lastClosedDay)}</Link> : undefined}
-        />
         <StatCard label="Tiền nạp" value={formatVnd(o?.depositsVnd)} />
         <StatCard label="Trả người làm" value={formatVnd(o?.labelerPayoutsVnd)} hint="Thưởng bài đạt + doanh thu link + hoa hồng" />
-        <StatCard label="Khiếu nại bài làm" value={formatNumber(o?.appealsOpened)} />
         <StatCard label="Rút tiền" value={formatVnd(o?.withdrawalsVnd)} hint={`${formatNumber(o?.accountsBlocked)} khoá · ${formatNumber(o?.fraudCasesConfirmed)} gian lận`} />
       </div>
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
@@ -230,7 +166,6 @@ export default function AdminHome() {
           </CardContent>
         </Card>
         <div className="space-y-6">
-          <HealthCard h={health.data} />
           <Card>
             <CardHeader>
               <CardTitle>Việc cần duyệt</CardTitle>

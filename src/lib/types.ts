@@ -17,6 +17,8 @@ export type Profile = {
   avatarUrl: string | null;
   roles: Role[];
   createdAt: string;
+  /** Mã người xem 8 ký tự in mờ lên nội dung khi làm bài (C24). */
+  viewerCode?: string | null;
 };
 
 export type Badge = { code: string; name: string; awardedAt: string };
@@ -36,7 +38,7 @@ export type TwoFactorChallenge = { twoFactorRequired: true; challengeToken: stri
 
 export type ToolKind =
   | "classification" | "freeText" | "number" | "bbox" | "polygon" | "keypoint" | "polyline" | "mask"
-  | "span" | "relation" | "transcription" | "temporalSegment" | "track" | "pairwise" | "ranking";
+  | "span" | "transcription" | "temporalSegment" | "track" | "pairwise" | "ranking";
 
 export type AttributeDef = {
   name: string;
@@ -56,13 +58,10 @@ export type Tool = {
   maxItems?: number;
   maxLength?: number;
   allowTie?: boolean;
-  matchThreshold?: number | null;
   attributes?: AttributeDef[];
-  spanTool?: string;
   min?: number | null;
   max?: number | null;
   integer?: boolean;
-  tolerance?: number;
   rotatable?: boolean;
   /**
    * Câu hỏi của công cụ (≤ 300 ký tự) — labeler thấy ngay trên công cụ. Bắt buộc trước khi publish (lưu nháp được khi
@@ -102,6 +101,7 @@ export type SampleContent = { text?: string; a?: string; b?: string; items?: str
 /* ---------- Dự án ---------- */
 
 export type ProjectStatus = "draft" | "pendingEscrow" | "pendingApproval" | "running" | "paused" | "grading" | "completed" | "cancelled";
+export type ReturnedBy = "admin_rejected" | "owner_withdrew" | "approval_expired" | "escrow_rejected";
 export type Visibility = "public" | "approval" | "private";
 
 export type Project = {
@@ -159,6 +159,10 @@ export type Project = {
   escrowVnd: number | null;
   platformFeePercent: number | null;
   statusReason: string | null;
+  /** Vì sao dự án về Nháp (xoá khi đăng lại); chỉ chủ dự án thấy. */
+  returnedBy?: ReturnedBy | null;
+  /** Lần gửi duyệt (0 = chưa đăng lần nào). */
+  submissionRound?: number;
   createdAt: string | null;
   updatedAt: string | null;
   /** Chủ dự án được làm gì lúc này — dịch vụ tính bằng chính luật chặn lệnh; chỉ có ở GET /projects/{id} của chủ dự án. */
@@ -185,8 +189,10 @@ export type ProjectCanKey =
   | "resume"
   | "finishEarly"
   | "cancel"
+  | "withdrawSubmission"
   | "delete"
-  | "addMembers";
+  | "addMembers"
+  | "blockMember";
 
 export type ProjectCan = Record<ProjectCanKey, Capability>;
 
@@ -212,16 +218,12 @@ export type ProjectListItem = {
 };
 
 export type ProjectLimits = {
-  passThresholdMin: number;
-  passThresholdMax: number;
   minSlots: number;
   maxSlots: number;
   /** Hạn chót xa nhất tính từ hôm nay (ngày, setting project.max_duration_days); 0 = không giới hạn. */
   maxDurationDays: number;
   maxQuestions: number;
   minRewardVnd: number;
-  /** Ngưỡng khớp mặc định theo loại công cụ (setting labeling.threshold.*). */
-  matchThresholds: Partial<Record<ToolKind, number>>;
 };
 
 export type Readiness = {
@@ -231,10 +233,6 @@ export type Readiness = {
   toolsMissingQuestion: string[];
   warnings: string[];
   sampleCount: number;
-  /** Số file video media-svc đang chuẩn bị (chặn publish / duyệt). */
-  videoPreparingCount: number;
-  /** Số file video hỏng, không chuẩn bị được (chỉ cảnh báo). */
-  videoFailedCount: number;
   questionCount: number;
   qualityGoldCount: number;
   entranceGoldCount: number;
@@ -255,8 +253,8 @@ export type IngestStatus = {
   processing: number;
   ready: number;
   failed: number;
-  /** Số file video đã nạp xong nhưng media-svc còn chuẩn bị bản chuẩn (chưa publish được). */
-  preparingVideo: number;
+  /** Tổng số file đã bỏ qua vì trùng nội dung với câu đã có (không tính là lỗi). */
+  skippedDuplicates?: number;
   /** File ZIP ảnh của dự án (mới nhất trước) — giải nén chạy nền; đang chờ / đang giải nén thì chưa publish được. */
   zipImports: ZipImport[];
 };
@@ -317,9 +315,6 @@ export type Sample = {
   ingestState: IngestState;
   /** Lý do khi ingestState = failed. */
   ingestError?: string | null;
-  /** Video: cắt sẵn các đoạn phát cho người làm (gắn chữ “nguồn: …”). null = không cần. */
-  mediaState?: "preparing" | "ready" | "failed" | null;
-  mediaError?: string | null;
 };
 
 export type GoldItem = { id: string; sampleId: string; expectedPayload: LabelPayload; purpose: "entranceTest" | "qualityCheck" };
@@ -391,10 +386,8 @@ export type AttemptQuestion = {
   index: number;
   sampleId: string;
   modality: Modality;
-  /** Ảnh: có chữ "nguồn: …" vẽ sẵn; video: danh sách phát HLS (…/index.m3u8) CHỈ đoạn của mẫu, mốc 0 = đầu mẫu. */
+  /** Link file gốc (hết hạn sau 5 phút); video cắt đoạn thì phát đoạn [segmentStart, segmentEnd] của file này. */
   fileUrl: string | null;
-  /** Video: chữ "nguồn: <người xem> - <người thuê> - <domain>" vẽ đè lên trình phát. null với loại khác. */
-  watermarkText?: string | null;
   content: SampleContent | null;
   /** Ngữ cảnh / câu hỏi riêng của mẫu (tuỳ chọn). Câu hỏi của từng công cụ nằm trong labelSchema.tools[].question. */
   question: string | null;
@@ -422,8 +415,8 @@ export type AttemptReview =
 /** GET /tasks/admin/attempts/{id} — admin xem một bài bất kỳ. */
 export type AdminAttempt = { projectName: string; summary: AttemptSummary; attempt: Attempt };
 
-export type AttemptState = "inProgress" | "submitted" | "expired" | "cancelled";
-export type AppealState = "none" | "open" | "accepted" | "rejected";
+/** voidedByOwner: chủ dự án chặn người làm — bài bị huỷ, không được tính. */
+export type AttemptState = "inProgress" | "submitted" | "expired" | "cancelled" | "voidedByOwner";
 
 /** Bài làm đang mở để làm (GET /tasks/attempts/{id}). */
 export type Attempt = {
@@ -446,10 +439,14 @@ export type Attempt = {
 export type InvalidAnswer = { index: number; sampleId: string; code: string; message: string };
 export type SubmitAttemptResponse = { attemptId: string; submittedAt: string; questionCount: number; answeredCount: number; collectionFinished: boolean };
 
-/** Tóm tắt bài làm (danh sách của tôi / của dự án / hàng đợi khiếu nại). */
+/** Tóm tắt bài làm (danh sách của tôi / của dự án ). */
 export type AttemptSummary = {
   attemptId: string;
   projectId: string;
+  /** Tên dự án (GET /tasks/me/attempts trả sẵn). null khi dự án không còn xem được với người này. */
+  projectName?: string | null;
+  /** false = dự án đã chặn người này hoặc không còn: không có link vào dự án / xem lại bài. */
+  projectAvailable?: boolean;
   labelerId: string;
   state: AttemptState;
   startedAt: string;
@@ -470,17 +467,10 @@ export type AttemptSummary = {
   /** Được trả thưởng (trong n suất — n bài đạt giống đa số nhất). Đạt mà false = không lọt suất thưởng. */
   rewarded?: boolean | null;
   gradedAt: string | null;
-  appealState: AppealState;
-  appealMessage: string | null;
-  appealedAt: string | null;
-  appealNote: string | null;
-  appealResolvedAt: string | null;
-  appealDeadline: string | null;
-  canAppeal: boolean;
 };
 
-/** open: đang nhận bài · finished: đã đóng thu bài, chờ chấm · graded: đã chấm, đang trong hạn khiếu nại · settled: đã chốt. */
-export type ProjectPhase = "open" | "finished" | "graded" | "settled";
+/** open: đang nhận bài · finished: đã đóng thu bài, chờ chấm · settled: đã chốt. */
+export type ProjectPhase = "open" | "finished" | "settled";
 
 export type Slots = {
   projectId: string;
@@ -493,7 +483,6 @@ export type Slots = {
   phase: ProjectPhase;
   collectionFinishedAt: string | null;
   gradedAt: string | null;
-  appealDeadline: string | null;
   /** Bài của chính người xem trong dự án (nếu có). */
   mine: AttemptSummary | null;
 };
@@ -506,8 +495,6 @@ export type Annotation = {
   sampleId: string;
   source: "professional" | "linkGateway";
   fileUrl: string | null;
-  /** Video bản watermark (labeler xem lại nhãn của mình): chữ vẽ đè lên trình phát. */
-  watermarkText?: string | null;
   sampleContent: SampleContent | null;
   /** Ngữ cảnh / câu hỏi riêng của mẫu (tuỳ chọn). */
   sampleQuestion: string | null;
@@ -529,30 +516,35 @@ export type Progress = {
   submitted: number;
   expired: number;
   cancelled: number;
+  /** Bài bị huỷ vì chủ dự án chặn người làm (không được tính). */
+  voidedByOwner?: number;
   phase: ProjectPhase;
   finishReason: "het_han" | "ket_thuc_som" | null;
   deadline: string | null;
   collectionFinishedAt: string | null;
   gradedAt: string | null;
-  appealDeadline: string | null;
   settledAt: string | null;
   passedCount: number | null;
-  openAppeals: number;
   estimatedCompletionAt: string | null;
   frozenAt: string | null;
 };
 
-export type TaskReport = {
-  id: string;
+/** Một CÂU bị báo lỗi (GET /tasks/projects/{id}/reports) — gộp mọi lượt báo, không có người báo. */
+export type ReportedSample = {
   sampleId: string;
-  labelerId: string;
-  reason: "broken" | "inappropriate" | "unclear" | "other";
-  note: string | null;
-  state: "open" | "dismissed" | "excluded";
-  createdAt: string;
-  resolvedAt: string | null;
-  reportsOnSample: number;
+  sampleName: string;
+  modality: Modality;
+  fileUrl: string | null;
+  content: SampleContent | null;
+  question: string | null;
+  metadata: SampleMeta;
+  reportCount: number;
+  reasons: { reason: "broken" | "inappropriate" | "unclear" | "other"; count: number }[];
+  lastReportedAt: string;
+  status: "open" | "dismissed" | "excluded";
 };
+
+export type ReportedSamplePage = Paged<ReportedSample> & { totalReports: number };
 
 /* ---------- Tiền ---------- */
 
@@ -583,7 +575,7 @@ export type Withdrawal = {
   bankAccount?: string;
   reviewedBy?: string | null;
 };
-export type DepositStatus = "pending" | "awaitingApproval" | "succeeded" | "failed" | "rejected" | "expired";
+export type DepositStatus = "pending" | "awaitingApproval" | "succeeded" | "failed" | "rejected";
 export type Deposit = {
   intentId: string;
   businessId: string;
@@ -605,6 +597,8 @@ export type LinkStatus = "pendingScan" | "active" | "blocked" | "disabled";
 export type ShortLink = {
   id: string;
   code: string;
+  /** Chỉ có khi admin tra link theo mã. */
+  ownerId?: string;
   shortUrl: string;
   destinationUrl: string;
   domain: string;
@@ -668,12 +662,11 @@ export interface Tag {
 
 /* ---------- Gợi ý dự án — feed của reco-svc (kiến trúc 3.39) ---------- */
 
-/** Một mẫu xem trước trên thẻ (người thuê chọn 1–3 mẫu thật). File qua media-svc có watermark mang mã người xem. */
+/** Một mẫu xem trước trên thẻ (người thuê chọn 1–3 mẫu thật). File qua media-svc là bản dùng chung, không in chữ. */
 export type FeedPreview = {
   sampleId: string;
   modality: Modality;
   fileUrl: string | null;
-  watermarkText: string | null;
   content: SampleContent | null;
   snippet: string | null;
   question: string | null;

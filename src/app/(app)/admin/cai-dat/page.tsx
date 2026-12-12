@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { memo, useDeferredValue, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, ChevronsDownUp, ChevronsUpDown, History, RotateCcw, Save, Search, Wrench, Zap } from "lucide-react";
 import { toast } from "sonner";
@@ -131,7 +131,11 @@ function HistoryButton({ s }: { s: Setting }) {
   );
 }
 
-function Row({ s, technical }: { s: Setting; technical: boolean }) {
+/**
+ * Mỗi hàng là một form riêng (nhiều ô, hộp chọn, nút) — ghi nhớ theo (s, technical) để gõ vào ô tìm chỉ vẽ lại hàng
+ * mới hiện ra, không vẽ lại cả ~200 hàng còn nguyên.
+ */
+const Row = memo(function Row({ s, technical }: { s: Setting; technical: boolean }) {
   const qc = useQueryClient();
   const isDur = s.type === "durationSeconds";
   const [unit, setUnit] = useState(() => {
@@ -247,7 +251,7 @@ function Row({ s, technical }: { s: Setting; technical: boolean }) {
       </div>
     </div>
   );
-}
+});
 
 function Group({ title, hint, list, technical = false, open, onOpenChange }: { title: string; hint?: string; list: Setting[]; technical?: boolean; open: boolean; onOpenChange: (v: boolean) => void }) {
   return (
@@ -278,17 +282,23 @@ function Group({ title, hint, list, technical = false, open, onOpenChange }: { t
 
 export default function SettingsPage() {
   const q = useQuery({ queryKey: ["settings"], queryFn: () => api<Setting[]>("/admin/settings") });
+  // Ô nhập cập nhật ngay theo `search`; phần lọc + vẽ lại danh sách chạy theo `deferredSearch` (React hoãn khi đang gõ dồn).
   const [search, setSearch] = useState("");
-  // Nhóm đang thu gọn; mặc định mở hết trừ mục "Nâng cao". Đang tìm kiếm thì luôn mở để thấy kết quả.
+  const deferredSearch = useDeferredValue(search);
+  const needle = deferredSearch.trim().toLowerCase();
+  const searching = needle !== "";
+  // Nhóm đang thu gọn; mặc định mở hết trừ mục "Nâng cao". Đang tìm kiếm thì chỉ còn các nhóm có kết quả và các nhóm đó mở.
   const [closed, setClosed] = useState<Set<string>>(new Set([TECH_GROUP]));
   const groups = useMemo(() => {
     const m = new Map<string, Setting[]>();
     for (const s of q.data ?? []) {
-      if (search && !`${s.name} ${s.key} ${s.description}`.toLowerCase().includes(search.toLowerCase())) continue;
-      m.set(s.group, (m.get(s.group) ?? []).concat([s]));
+      if (needle && !`${s.name} ${s.key} ${s.description}`.toLowerCase().includes(needle)) continue;
+      const list = m.get(s.group);
+      if (list) list.push(s);
+      else m.set(s.group, [s]);
     }
     return Array.from(m.entries());
-  }, [q.data, search]);
+  }, [q.data, needle]);
   const business = groups.filter(([g]) => g !== TECH_GROUP);
   const technical = groups.find(([g]) => g === TECH_GROUP);
   const setOpen = (g: string, open: boolean) =>
@@ -321,9 +331,9 @@ export default function SettingsPage() {
       />
       <QueryState query={q}>
         {() => (
-          <div className="space-y-4">
+          <div className={cn("space-y-4 transition-opacity", search !== deferredSearch && "opacity-60")}>
             {business.map(([g, list]) => (
-              <Group key={g} title={g} list={list} open={Boolean(search) || !closed.has(g)} onOpenChange={(v) => setOpen(g, v)} />
+              <Group key={g} title={g} list={list} open={searching || !closed.has(g)} onOpenChange={(v) => setOpen(g, v)} />
             ))}
             {technical && (
               <Group
@@ -331,7 +341,7 @@ export default function SettingsPage() {
                 hint="Các mục này điều chỉnh cách hệ thống chạy bên trong (chu kỳ xử lý nền, giới hạn kỹ thuật). Chỉ đổi khi đội kỹ thuật yêu cầu — đặt sai có thể làm hệ thống chậm hoặc gián đoạn."
                 list={technical[1]}
                 technical
-                open={Boolean(search) || !closed.has(TECH_GROUP)}
+                open={searching || !closed.has(TECH_GROUP)}
                 onOpenChange={(v) => setOpen(TECH_GROUP, v)}
               />
             )}

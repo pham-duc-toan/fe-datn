@@ -23,9 +23,17 @@ function pick(map: Record<string, Entry>, key: string | null | undefined): Entry
 export const ROLE_LABEL: Record<string, string> = {
   business: "Người thuê",
   labeler: "Người gán nhãn",
-  sharer: "Người chia sẻ link",
   admin: "Quản trị viên",
 };
+
+/**
+ * Tên một vai trò để hiện. Chia sẻ link là chức năng của mọi tài khoản, không còn là vai trò — nên "sharer" không có trong
+ * ROLE_LABEL (bộ lọc, chọn đối tượng thông báo). Tài khoản cũ còn vai trò đó (token vẫn mang) thì hiện như người gán nhãn,
+ * không lộ khoá thô.
+ */
+export const roleLabel = (r: string): string => ROLE_LABEL[r] ?? (r === "sharer" ? ROLE_LABEL.labeler : r);
+/** Danh sách tên vai trò của một tài khoản, bỏ trùng (tài khoản cũ labeler + sharer chỉ hiện một "Người gán nhãn"). */
+export const roleLabels = (roles: string[]): string[] => Array.from(new Set(roles.map(roleLabel)));
 
 export const MODALITY_LABEL: Record<Modality, string> = {
   image: "Ảnh",
@@ -46,7 +54,6 @@ export const TOOL_LABEL: Record<ToolKind, string> = {
   polyline: "Đường gấp khúc",
   mask: "Mặt nạ (cọ tô)",
   span: "Đoạn văn bản (NER)",
-  relation: "Quan hệ giữa đoạn",
   transcription: "Chép lại nội dung",
   temporalSegment: "Đoạn thời gian",
   track: "Theo dõi đối tượng",
@@ -57,7 +64,7 @@ export const TOOL_LABEL: Record<ToolKind, string> = {
 /** Công cụ dùng được với loại dữ liệu nào (mục 4.4). */
 export const TOOLS_BY_MODALITY: Record<Modality, ToolKind[]> = {
   image: ["classification", "freeText", "number", "bbox", "polygon", "keypoint", "polyline", "mask", "transcription"],
-  text: ["classification", "freeText", "number", "span", "relation"],
+  text: ["classification", "freeText", "number", "span"],
   audio: ["classification", "freeText", "number", "transcription", "temporalSegment"],
   video: ["classification", "freeText", "number", "transcription", "temporalSegment", "track"],
   pair: ["classification", "freeText", "number", "pairwise"],
@@ -75,18 +82,18 @@ export const FEED_REASON_LABEL: Record<string, string> = {
   kham_pha: "Thử loại mới",
 };
 
-/** Lý do không cho bật mẫu xem trước (GET /projects/{id}/preview-samples). */
+/** Lý do không cho bật câu xem trước (GET /projects/{id}/preview-samples). */
 export const PREVIEW_BLOCK_REASON: Record<string, string> = {
-  xem_truoc_khi_co_nda: "Dự án có NDA nên không cho xem trước mẫu.",
-  xem_truoc_noi_dung_nhay_cam: "Dự án có nội dung nhạy cảm nên không cho xem trước mẫu.",
-  xem_truoc_du_an_rieng_tu: "Dự án riêng tư không hiện ở chợ nên không cần mẫu xem trước.",
+  xem_truoc_khi_co_nda: "Dự án có NDA nên không cho xem trước câu.",
+  xem_truoc_noi_dung_nhay_cam: "Dự án có nội dung nhạy cảm nên không cho xem trước câu.",
+  xem_truoc_du_an_rieng_tu: "Dự án riêng tư không hiện ở chợ nên không cần câu xem trước.",
 };
 
 export function toolKindsText(kinds: ToolKind[] | null | undefined): string {
   return (kinds ?? []).map((k) => TOOL_LABEL[k] ?? k).join(" · ");
 }
 
-export const LIST_TOOLS: ToolKind[] = ["bbox", "polygon", "keypoint", "polyline", "mask", "span", "relation", "temporalSegment", "track"];
+export const LIST_TOOLS: ToolKind[] = ["bbox", "polygon", "keypoint", "polyline", "mask", "span", "temporalSegment", "track"];
 export const CLASS_TOOLS: ToolKind[] = ["classification", ...LIST_TOOLS];
 export const NO_CLASS_TOOLS: ToolKind[] = ["transcription", "freeText", "number", "pairwise", "ranking"];
 
@@ -120,22 +127,14 @@ export const ATTEMPT_STATE: Record<string, Entry> = {
   submitted: ["Đã nộp", "warning"],
   expired: ["Hết giờ", "muted"],
   cancelled: ["Đã huỷ", "muted"],
+  voidedByOwner: ["Bị huỷ do chủ dự án chặn", "danger"],
 };
 export const attemptState = (s: string | null | undefined) => pick(ATTEMPT_STATE, s);
 
-export const APPEAL_STATE: Record<string, Entry> = {
-  none: ["Không khiếu nại", "muted"],
-  open: ["Đang khiếu nại", "warning"],
-  accepted: ["Khiếu nại được chấp nhận", "success"],
-  rejected: ["Khiếu nại bị bác", "danger"],
-};
-export const appealState = (s: string | null | undefined) => pick(APPEAL_STATE, s);
-
-/** Giai đoạn của dự án ở task-svc (thu bài → chấm → khiếu nại → chốt). */
+/** Giai đoạn của dự án ở task-svc (thu bài → chấm → chốt). */
 export const PROJECT_PHASE: Record<string, Entry> = {
   open: ["Đang nhận bài", "success"],
   finished: ["Đã đóng thu bài — đang chấm", "info"],
-  graded: ["Đã chấm — trong hạn khiếu nại", "warning"],
   settled: ["Đã chốt kết quả", "muted"],
 };
 export const projectPhase = (s: string | null | undefined) => pick(PROJECT_PHASE, s);
@@ -155,9 +154,14 @@ export const DEPOSIT_STATUS: Record<string, Entry> = {
   succeeded: ["Thành công", "success"],
   failed: ["Thất bại", "danger"],
   rejected: ["Bị từ chối", "danger"],
-  expired: ["Hết hạn", "muted"],
 };
-export const depositStatus = (s: string | null | undefined) => pick(DEPOSIT_STATUS, s);
+/**
+ * Lệnh quá hạn không có trạng thái riêng: backend đóng lệnh là "failed" kèm mã lỗi `het_han`.
+ * Vì vậy "Hết hạn" chỉ là nhãn hiển thị theo mã lỗi — KHÔNG đưa vào DEPOSIT_STATUS (đó là danh sách bộ lọc, mỗi khoá phải là trạng thái backend nhận).
+ */
+const DEPOSIT_EXPIRED: Entry = ["Hết hạn", "muted"];
+export const depositStatus = (s: string | null | undefined, failureCode?: string | null): Entry =>
+  s === "failed" && failureCode === "het_han" ? DEPOSIT_EXPIRED : pick(DEPOSIT_STATUS, s);
 
 export const WITHDRAWAL_STATE: Record<string, Entry> = {
   pendingApproval: ["Đang chờ duyệt", "warning"],
@@ -183,6 +187,17 @@ export const VERIFY_STATUS: Record<string, Entry> = {
   rejected: ["Bị từ chối", "danger"],
 };
 export const verifyStatus = (s: string | null | undefined) => pick(VERIFY_STATUS, s);
+
+/**
+ * Cột "Danh tính" của admin. Chưa có hồ sơ giấy tờ (null) thì nói rõ vì sao: người thuê phải xác minh nên là "chưa gửi";
+ * tài khoản chỉ làm gán nhãn không bắt buộc nên là "không cần". Có hồ sơ thì dùng nhãn trạng thái sẵn có.
+ */
+export function identityState(status: string | null | undefined, roles: string[]): Entry {
+  if (status) return verifyStatus(status);
+  if (roles.includes("business")) return ["Chưa gửi giấy tờ", "muted"];
+  if (roles.length > 0 && roles.every((r) => r === "labeler" || r === "sharer")) return ["Không cần", "muted"];
+  return verifyStatus(status);
+}
 
 /** Tiến trình nạp của một mẫu (sau khi file đã lên kho). "processing" gồm cả tải file từ nguồn ngoài. */
 export const INGEST_STATE: Record<string, Entry> = {
@@ -227,18 +242,16 @@ export const genericStatus = (s: string | null | undefined) => pick(GENERIC_STAT
 
 /** Mã thiếu ở checklist publish (mục 4.8). */
 export const READINESS_LABEL: Record<string, string> = {
-  chua_co_tap_nhan: "Chưa có tập nhãn",
+  chua_co_tap_nhan: "Chưa có cách trả lời (công cụ gán nhãn)",
   chua_co_cau_hoi: "Còn công cụ chưa có câu hỏi (tab Cấu hình → Công cụ gán nhãn)",
-  chua_cau_hinh_gia: "Chưa cấu hình tiền thưởng / số suất / ngưỡng đạt",
+  chua_cau_hinh_gia: "Chưa cấu hình tiền thưởng / số suất",
   chua_co_du_lieu: "Chưa có dữ liệu",
   du_lieu_dang_xu_ly: "Dữ liệu đang xử lý",
-  video_dang_chuan_bi: "Video đang được chuẩn bị (mã hoá lại để gắn watermark) — chờ xong mới đăng được",
   deadline_da_qua: "Hạn chót đã qua",
   han_chot_qua_xa: "Hạn chót xa hơn mức tối đa cho phép — đặt lại hạn chót ở tab Cấu hình",
   thieu_cau_hoi_vang_cho_test: "Thiếu câu vàng cho bài test đầu vào",
   thuong_duoi_toi_thieu: "Tiền thưởng mỗi suất dưới mức tối thiểu",
   so_suat_khong_hop_le: "Số suất nằm ngoài giới hạn",
-  nguong_dat_ngoai_khoang: "Ngưỡng đạt nằm ngoài khoảng cho phép",
   qua_nhieu_cau: "Quá nhiều câu hỏi cho một bài",
   chua_cau_hinh_cong_link: "Cổng link chưa có đơn giá / ngân sách",
   cong_cu_khong_hop_cong_link: "Có công cụ không dùng được trên cổng link",
@@ -248,12 +261,11 @@ export const READINESS_LABEL: Record<string, string> = {
 /** Cảnh báo ở checklist (không chặn publish). */
 export const READINESS_WARNING: Record<string, string> = {
   cham_cau_tra_loi_mo_lau:
-    "Có câu trả lời mở: khi dự án kết thúc, hệ thống phải phân tích ngữ nghĩa từng câu nên chấm và trả công cho labeler lâu hơn các dạng khác.",
-  video_khong_xu_ly_duoc: "Có video hỏng, hệ thống không xử lý được — labeler có thể không xem được các video này (xem tab Dữ liệu).",
+    "Có câu trả lời mở: khi dự án kết thúc, việc xử lý và trả công cho người làm sẽ lâu hơn các dạng khác.",
 };
 
 export const REPORT_REASON: Record<string, string> = {
-  broken: "Mẫu hỏng / không mở được",
+  broken: "Câu hỏng / không mở được",
   inappropriate: "Nội dung không phù hợp",
   unclear: "Không rõ cách gán",
   other: "Lý do khác",
@@ -263,7 +275,6 @@ export const HISTORY_ACTION: Record<string, string> = {
   submitted: "Nộp trong bài",
   accepted: "Vào kết quả (bài đạt)",
   excluded: "Bị loại (bài trượt)",
-  appeal_accepted: "Vào kết quả sau khiếu nại",
 };
 
 export const FRAUD_TYPE: Record<string, string> = {

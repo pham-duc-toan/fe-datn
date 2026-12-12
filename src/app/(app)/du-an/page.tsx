@@ -79,7 +79,7 @@ export default function MyProjectsPage() {
                             {p.name}
                           </Link>
                           <div className="text-xs text-muted-foreground">
-                            {p.questionCount} câu · {p.slots} suất · đạt ≥ {p.passThresholdPercent}%
+                            {p.questionCount} câu · {p.slots} suất
                           </div>
                         </TableCell>
                         <TableCell>{MODALITY_LABEL[p.modality]}</TableCell>

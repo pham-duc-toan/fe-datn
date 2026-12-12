@@ -12,7 +12,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Slider } from "@/components/ui/slider";
 import { Field, KeyValue } from "@/components/common/misc";
 import { SpotlightTour } from "@/components/tutorial/spotlight-tour";
 import { markCreatorTourDone, readTutorial } from "@/components/tutorial/tutorial-store";
@@ -30,7 +29,7 @@ import { HelpTip, type ParamKey } from "./param-help";
 import { SchemaEditor } from "./schema-editor";
 import { can, useSetProject } from "./use-project";
 
-/** Nhãn của một ô kèm biểu tượng ⓘ (tác dụng + chỗ labeler thấy). */
+/** Nhãn của một ô kèm biểu tượng ⓘ (tác dụng + chỗ người làm thấy). */
 function L({ children, k }: { children: ReactNode; k: ParamKey }) {
   return (
     <span className="inline-flex items-center gap-1">
@@ -118,7 +117,7 @@ function SaveCard({ title, description, children, onSave, cap, readOnly, note, t
 
 /**
  * Bật / tắt mẫu xem trước trên thẻ chợ dự án (P1, kiến trúc 3.39) — lưu NGAY khi gạt (không theo nút Lưu của thẻ), đổi
- * được cả khi dự án đang chạy. Hệ thống tự lấy 1 mẫu thật; câu hỏi + công cụ luôn hiện.
+ * được cả khi dự án đang chạy. Hệ thống tự lấy 1 câu thật; câu hỏi + công cụ luôn hiện.
  */
 function XemTruocTrenCho({ p }: { p: Project }) {
   const setProject = useSetProject(p.id);
@@ -127,7 +126,7 @@ function XemTruocTrenCho({ p }: { p: Project }) {
   if (!can(p, "editPreview").allowed) {
     return (
       <p className="text-sm">
-        Xem trước 1 mẫu trên chợ dự án: <b>{p.previewEnabled && !chan ? "Bật" : "Tắt"}</b>
+        Xem trước 1 câu trên chợ dự án: <b>{p.previewEnabled && !chan ? "Bật" : "Tắt"}</b>
       </p>
     );
   }
@@ -150,13 +149,13 @@ function XemTruocTrenCho({ p }: { p: Project }) {
             }
           }}
         />
-        Cho labeler xem trước 1 mẫu trên chợ dự án
+        Cho người làm xem trước 1 câu trên chợ dự án
       </label>
       <p className="text-xs text-muted-foreground">
-        Hệ thống tự lấy 1 mẫu thật (không phải câu kiểm tra), có watermark người xem. Câu hỏi và công cụ của bài luôn hiện trên thẻ.
+        Hệ thống tự lấy 1 câu thật (không phải câu kiểm tra). Câu hỏi và công cụ của bài luôn hiện trên thẻ.
         Gạt là lưu ngay, đổi được cả khi dự án đang chạy.
       </p>
-      {chan && <p className="text-xs text-amber-700 dark:text-amber-400">{PREVIEW_BLOCK_REASON[chan] ?? "Dự án này không cho xem trước mẫu."}</p>}
+      {chan && <p className="text-xs text-amber-700 dark:text-amber-400">{PREVIEW_BLOCK_REASON[chan] ?? "Dự án này không cho xem trước câu."}</p>}
     </div>
   );
 }
@@ -195,9 +194,6 @@ export function ConfigTab({ project: p }: { project: Project }) {
   const [price, setPrice] = useState({
     rewardVnd: String(p.rewardVnd || ""),
     slots: String(p.slots || ""),
-    passThresholdPercent: p.passThresholdPercent || 0,
-    fill: p.fillSlotsMinPercent != null,
-    fillMin: p.fillSlotsMinPercent ?? 50,
     deadline: toLocal(p.deadline),
   });
   const [ch, setCh] = useState({ allowProfessional: p.allowProfessional, allowLinkGateway: p.allowLinkGateway, allowCollaborative: p.allowCollaborative });
@@ -215,10 +211,6 @@ export function ConfigTab({ project: p }: { project: Project }) {
   const feePct = rdy.data?.platformFeePercent ?? p.platformFeePercent ?? 0;
   const feePerPass = Math.round((reward * feePct) / 100);
   const gateBudget = ch.allowLinkGateway ? Number(gate.budget) || 0 : 0;
-  const tMin = lim?.passThresholdMin ?? 60;
-  const tMax = lim?.passThresholdMax ?? 95;
-  const t = price.passThresholdPercent || Math.round((tMin + tMax) / 2);
-  const fillMin = Math.min(price.fillMin, t);
 
   return (
     <div className="space-y-6">
@@ -232,7 +224,6 @@ export function ConfigTab({ project: p }: { project: Project }) {
             schema: { ...schema, modality: p.modality },
             rewardVnd: reward,
             slots,
-            passThresholdPercent: t,
             deadline: price.deadline ? new Date(price.deadline).toISOString() : null,
             allowProfessional: ch.allowProfessional,
             requireEntranceTest: el.requireEntranceTest,
@@ -247,7 +238,7 @@ export function ConfigTab({ project: p }: { project: Project }) {
         <Button type="button" variant="ghost" onClick={() => setTour(true)} title="Xem lại tour giới thiệu trang cấu hình">
           <GraduationCap /> Xem lại hướng dẫn
         </Button>
-        <span className="text-xs text-muted-foreground">Bấm biểu tượng ⓘ cạnh mỗi ô để xem nó làm gì với dự án và labeler thấy ở đâu.</span>
+        <span className="text-xs text-muted-foreground">Bấm biểu tượng ⓘ cạnh mỗi ô để xem nó làm gì với dự án và người làm thấy ở đâu.</span>
       </div>
       {tour && (
         <SpotlightTour
@@ -299,26 +290,24 @@ export function ConfigTab({ project: p }: { project: Project }) {
 
       <SaveCard
         title="Công cụ gán nhãn"
-        description="Mỗi công cụ là một cách trả lời và BẮT BUỘC có câu hỏi riêng cho labeler biết dùng nó để trả lời gì. Trang làm bài có tour hướng dẫn cho labeler — không cần viết hướng dẫn riêng."
+        description="Mỗi công cụ là một cách trả lời và BẮT BUỘC có câu hỏi riêng để người làm biết dùng nó để trả lời gì."
         onSave={() => save("labelSchema", { ...schema, modality: p.modality })}
         cap={can(p, "editSchema")}
         readOnly={<ToolQuestions schema={p.labelSchema} />}
       >
-        <SchemaEditor modality={p.modality} value={schema} onChange={setSchema} projectName={name} thresholds={lim?.matchThresholds} />
+        <SchemaEditor modality={p.modality} value={schema} onChange={setSchema} projectName={name} />
       </SaveCard>
 
       <SaveCard
-        title="Tiền thưởng, số suất, ngưỡng đạt"
+        title="Tiền thưởng và số suất"
         tour="cfg-gia"
-        description="Tiền tính cho CẢ DỰ ÁN: mỗi labeler làm hết các câu rồi nộp một bài. Bài đạt = giống đa số từ ngưỡng t trở lên và không sai câu kiểm tra. Không giới hạn số người làm: thu bài tới hạn chót (hoặc khi bạn kết thúc sớm), mỗi suất thưởng trao cho một bài đạt giống đa số nhất."
+        description="Tiền tính cho CẢ DỰ ÁN: mỗi người làm hết các câu rồi nộp một bài. Không giới hạn số người làm: thu bài tới hạn chót (hoặc khi bạn kết thúc sớm), mỗi suất thưởng trao cho một bài đạt."
         cap={can(p, "editPricing")}
         readOnly={
           <KeyValue
             items={[
               ["Tiền thưởng mỗi suất", formatVnd(p.rewardVnd)],
               ["Số suất thưởng", p.slots],
-              ["Ngưỡng đạt", `${p.passThresholdPercent}%`],
-              ["Lấp suất còn trống", p.fillSlotsMinPercent != null ? `Có, từ ${p.fillSlotsMinPercent}% giống đa số` : "Không"],
               ["Hạn chót", formatDateTime(p.deadline)],
               ...(p.escrowVnd != null ? ([["Ký quỹ", formatVnd(p.escrowVnd)]] as [ReactNode, ReactNode][]) : []),
             ]}
@@ -328,19 +317,17 @@ export function ConfigTab({ project: p }: { project: Project }) {
           save("pricing", {
             rewardVnd: reward,
             slots,
-            passThresholdPercent: t,
-            fillSlotsMinPercent: price.fill ? fillMin : null,
             deadline: price.deadline ? new Date(price.deadline).toISOString() : null,
           })
         }
         note={
           <div className="rounded-md bg-muted/50 p-3 text-sm">
             <p>
-              Phí nền tảng {feePct}% mỗi bài đạt: <b>{formatVnd(feePerPass)}</b>. Ký quỹ = {slots || "…"} suất × ({formatVnd(reward)} + {formatVnd(feePerPass)})
+              Phí nền tảng {feePct}% mỗi suất thưởng: <b>{formatVnd(feePerPass)}</b>. Ký quỹ = {slots || "…"} suất × ({formatVnd(reward)} + {formatVnd(feePerPass)})
               {gateBudget > 0 && <> + ngân sách cổng link {formatVnd(gateBudget)}</>} = <b>{formatVnd(slots * (reward + feePerPass) + gateBudget)}</b>.
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Ký quỹ chỉ tính theo số suất thưởng — người làm thêm không tốn tiền. Suất không có bài đạt được hoàn về ví khi dự án kết thúc. Số câu hiện tại: {rdy.data?.questionCount ?? p.questionCount} câu.
+              Ký quỹ chỉ tính theo số suất thưởng — người làm thêm không tốn tiền. Suất chưa có ai đạt được hoàn về ví khi dự án kết thúc. Số câu hiện tại: {rdy.data?.questionCount ?? p.questionCount} câu.
             </p>
           </div>
         }
@@ -353,8 +340,8 @@ export function ConfigTab({ project: p }: { project: Project }) {
             label={<L k="slots">Số suất thưởng</L>}
             hint={
               lim
-                ? `${lim.minSlots}–${lim.maxSlots} người được thưởng (n bài đạt giống đa số nhất). Số người làm bài không giới hạn.`
-                : "Số bài đạt giống đa số nhất được thưởng"
+                ? `${lim.minSlots}–${lim.maxSlots} người được thưởng. Số người làm bài không giới hạn.`
+                : "Số người được thưởng"
             }
           >
             <Input type="number" min={lim?.minSlots ?? 1} max={lim?.maxSlots ?? 50} value={price.slots} onChange={(e) => setPrice({ ...price, slots: e.target.value })} />
@@ -369,29 +356,6 @@ export function ConfigTab({ project: p }: { project: Project }) {
               onChange={(v) => setPrice({ ...price, deadline: v })}
             />
           </Field>
-        </div>
-        <Field label={<L k="passThreshold">{`Ngưỡng đạt t = ${t}%`}</L>} hint={`Tỉ lệ câu của bài giống đa số tối thiểu để được thưởng. Quản trị viên cho phép trong khoảng ${tMin}%–${tMax}%.`}>
-          <Slider
-            min={tMin}
-            max={tMax}
-            step={1}
-            value={[Math.min(Math.max(t, tMin), tMax)]}
-            onValueChange={(v) => setPrice({ ...price, passThresholdPercent: v[0] })}
-            className="max-w-md py-2"
-          />
-        </Field>
-        <div className="space-y-3 rounded-md border p-3">
-          <label className="flex items-center gap-2 text-sm font-medium">
-            <Switch checked={price.fill} onCheckedChange={(v) => setPrice({ ...price, fill: v })} /> Lấp suất còn trống <HelpTip k="fillSlots" />
-          </label>
-          <p className="text-xs text-muted-foreground">
-            Khi số bài đạt ít hơn số suất, các suất còn lại được trao cho những bài giống đa số nhiều nhất (cùng tỉ lệ thì bài nộp sớm hơn được trước). Bài vẫn phải đúng hết câu kiểm tra.
-          </p>
-          {price.fill && (
-            <Field label={`Giống đa số tối thiểu để được lấp suất: ${fillMin}%`} hint={`Từ 0% đến ngưỡng đạt (${t}%). Bài dưới mức này không được thưởng dù còn suất.`}>
-              <Slider min={0} max={t} step={1} value={[fillMin]} onValueChange={(v) => setPrice({ ...price, fillMin: v[0] })} className="max-w-md py-2" />
-            </Field>
-          )}
         </div>
       </SaveCard>
 
@@ -422,7 +386,7 @@ export function ConfigTab({ project: p }: { project: Project }) {
               </AlertDescription>
             </Alert>
           ) : ch.allowLinkGateway ? (
-            <p className="text-xs text-muted-foreground">Cổng link trả theo từng nhãn khách vãng lai gán, với đơn giá do hệ thống quy định; tiêu trong ngân sách cổng — không đụng vào tiền thưởng của labeler. Cần câu vàng mục đích “kiểm tra chất lượng”.</p>
+            <p className="text-xs text-muted-foreground">Cổng link trả theo từng nhãn khách vãng lai gán, với đơn giá do hệ thống quy định; tiêu trong ngân sách cổng — không đụng vào tiền thưởng của người làm. Cần câu vàng mục đích “kiểm tra chất lượng”.</p>
           ) : null
         }
       >
@@ -438,7 +402,7 @@ export function ConfigTab({ project: p }: { project: Project }) {
         )}
         {(
           [
-            ["allowProfessional", "Kênh chuyên nghiệp", "Labeler trong chợ dự án làm bài (cả dự án)", "professional"],
+            ["allowProfessional", "Kênh chuyên nghiệp", "Người làm trong chợ dự án làm bài (cả dự án)", "professional"],
             ["allowLinkGateway", "Cổng vượt link", "Khách vãng lai giải 1–3 câu khi mở link rút gọn", "linkGateway"],
             ["allowCollaborative", "Gán nhãn cộng tác", "Nhiều người cùng làm (chưa mở ở bản này)", null],
           ] as const
@@ -502,7 +466,7 @@ export function ConfigTab({ project: p }: { project: Project }) {
       <SaveCard
         title="Bảo vệ nội dung & NDA"
         tour="cfg-bao-ve"
-        description="Dự án nhạy cảm chỉ nhận người đã xác minh danh tính và đủ tuổi, phải đồng ý cảnh báo trước; mẫu được che cho tới khi bấm hiện."
+        description="Dự án nhạy cảm chỉ nhận người đã xác minh danh tính và đủ tuổi, phải đồng ý cảnh báo trước; nội dung được che cho tới khi bấm hiện."
         cap={can(p, "editProtection")}
         readOnly={
           <KeyValue
@@ -531,7 +495,7 @@ export function ConfigTab({ project: p }: { project: Project }) {
           <Switch checked={prot.ndaRequired} onCheckedChange={(v) => setProt({ ...prot, ndaRequired: v, ndaText: v && !prot.ndaText.trim() ? defaultNda(name) : prot.ndaText })} /> Yêu cầu ký thoả thuận bảo mật (NDA) <HelpTip k="nda" />
         </label>
         {prot.ndaRequired && (
-          <Field label="Văn bản NDA" hint={p.ndaVersion ? `Phiên bản hiện tại: ${p.ndaVersion}. Nhập lại văn bản để lưu.` : "Labeler phải đọc và đồng ý trước khi vào dự án."}>
+          <Field label="Văn bản NDA" hint={p.ndaVersion ? `Phiên bản hiện tại: ${p.ndaVersion}. Nhập lại văn bản để lưu.` : "Người làm phải đọc và đồng ý trước khi vào dự án."}>
             <Textarea rows={8} value={prot.ndaText} onChange={(e) => setProt({ ...prot, ndaText: e.target.value })} />
           </Field>
         )}
@@ -551,8 +515,8 @@ export function ConfigTab({ project: p }: { project: Project }) {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <SaveCard
-          title={<L k="tags">Chủ đề (để gợi ý labeler)</L>}
-          description="Bộ gợi ý dùng chủ đề để đưa dự án tới labeler hay làm việc cùng loại."
+          title={<L k="tags">Chủ đề (để gợi ý người làm)</L>}
+          description="Bộ gợi ý dùng chủ đề để đưa dự án tới người làm hay làm việc cùng loại."
           cap={can(p, "editTags")}
           readOnly={
             <KeyValue

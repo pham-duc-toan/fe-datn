@@ -23,6 +23,8 @@ export type ActionField = {
   options?: { value: string; label: string }[];
   defaultValue?: string | number | boolean;
   hint?: string;
+  /** Dòng xem trước hiện dưới ô, tính từ giá trị đang gõ (null / rỗng = không hiện). */
+  preview?: (value: string) => string | null;
 };
 
 type Values = Record<string, string | boolean>;
@@ -127,6 +129,7 @@ export function ActionDialog({
                   </>
                 )}
                 {f.hint && <p className="text-xs text-muted-foreground">{f.hint}</p>}
+                {f.preview && f.type !== "checkbox" && f.preview(String(values[f.name] ?? "")) && <p className="text-xs font-medium">{f.preview(String(values[f.name] ?? ""))}</p>}
               </div>
             ))}
           </div>

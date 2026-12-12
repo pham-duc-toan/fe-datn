@@ -17,6 +17,7 @@ import { OTimKiem } from "@/components/feed/o-tim-kiem";
 import { useTags } from "@/hooks/use-tags";
 import { api, ApiError } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
+import { KHOA_TIM_KIEM } from "@/lib/feed-cache";
 import { MODALITY_LABEL, TOOL_LABEL } from "@/lib/labels";
 import { guiNgay } from "@/lib/reco-events";
 import type { FacetCount, Modality, SearchPage, ToolKind } from "@/lib/types";
@@ -63,7 +64,7 @@ export default function TimKiemPage() {
   };
 
   const kq = useInfiniteQuery({
-    queryKey: ["search", boLoc],
+    queryKey: [KHOA_TIM_KIEM, boLoc],
     queryFn: async ({ pageParam }) => {
       if (!pageParam) await guiNgay();
       return api<SearchPage>("/projects/search", { query: { ...boLoc, pageSize: TRANG, cursor: pageParam ?? undefined } });

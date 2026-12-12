@@ -24,6 +24,7 @@ import { clearDraft, readDraft, writeDraftAnswer } from "@/lib/attempt-draft";
 import { errorMessage } from "@/lib/errors";
 import { deviceId } from "@/lib/device";
 import { formatVnd } from "@/lib/format";
+import { useViewerCode } from "@/components/protect/khung-bao-ve";
 import { REPORT_REASON } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import type { Attempt, InvalidAnswer, LabelData, SubmitAttemptResponse } from "@/lib/types";
@@ -72,6 +73,7 @@ const TOUR: TourStep[] = [
 ];
 
 export default function ExamPage() {
+  const viewerCode = useViewerCode();
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const project = useProject(id);
@@ -363,7 +365,7 @@ export default function ExamPage() {
               schema={attempt.labelSchema}
               modality={q.modality}
               fileUrl={q.fileUrl}
-              watermarkText={q.watermarkText}
+              protect={{ viewerCode, prefetchUrl: attempt.questions[idx + 1]?.fileUrl }}
               content={q.content}
               question={q.question}
               metadata={q.metadata}

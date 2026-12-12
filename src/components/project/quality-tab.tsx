@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StatCard } from "@/components/common/misc";
 import { ToneBadge } from "@/components/common/status-badge";
@@ -71,9 +71,6 @@ export function QualityTab({ project: p }: { project: Project }) {
       <Card>
         <CardHeader>
           <CardTitle>Từng bài làm</CardTitle>
-          <CardDescription>
-            Giống đa số = số câu khớp kết quả gộp / số câu so được (câu bỏ trống tính là không khớp).
-          </CardDescription>
         </CardHeader>
         <CardContent>
           <QueryState query={lab} empty={(d) => d.length === 0}>

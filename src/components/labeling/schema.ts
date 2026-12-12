@@ -1,7 +1,7 @@
 import type { AttributeDef, LabelData, LabelSchema, SampleMeta, Tool, ToolKind } from "@/lib/types";
 import { TOOL_LABEL } from "@/lib/labels";
 
-export const LIST_KINDS = new Set<ToolKind>(["bbox", "polygon", "keypoint", "polyline", "mask", "span", "relation", "temporalSegment", "track"]);
+export const LIST_KINDS = new Set<ToolKind>(["bbox", "polygon", "keypoint", "polyline", "mask", "span", "temporalSegment", "track"]);
 export const IMAGE_KINDS = new Set<ToolKind>(["bbox", "polygon", "keypoint", "polyline", "mask"]);
 export const SPATIAL_KINDS = new Set<ToolKind>(["bbox", "polygon", "keypoint", "polyline", "mask", "span", "temporalSegment", "track"]);
 
@@ -12,7 +12,6 @@ export type KeyPoint = { labelId: string; x: number; y: number; attributes?: Rec
 export type Rle = { size: [number, number]; counts: number[] };
 export type MaskObj = { labelId: string; rle: Rle; attributes?: Record<string, unknown> };
 export type SpanObj = { labelId: string; start: number; end: number; attributes?: Record<string, unknown> };
-export type RelationObj = { labelId: string; from: { start: number; end: number }; to: { start: number; end: number } };
 export type SegmentObj = { labelId: string; start: number; end: number; attributes?: Record<string, unknown> };
 export type Keyframe = { t: number; x: number; y: number; w: number; h: number; visible?: boolean };
 export type TrackObj = { labelId: string; keyframes: Keyframe[]; attributes?: Record<string, unknown> };
@@ -133,7 +132,7 @@ export function validateLabel(schema: LabelSchema, data: LabelData, meta: Sample
       if (t.kind === "polyline") (v as PolyObj[]).forEach((p, i) => p.points.length < 2 && errs.push(`${t.name} mục ${i + 1}: đường cần ≥ 2 đỉnh`));
       if (t.kind === "track") (v as TrackObj[]).forEach((p, i) => p.keyframes.length < 2 && errs.push(`${t.name} chuỗi ${i + 1}: cần ≥ 2 keyframe`));
       if (t.kind === "temporalSegment") (v as SegmentObj[]).forEach((s, i) => s.start >= s.end && errs.push(`${t.name} đoạn ${i + 1}: bắt đầu phải trước kết thúc`));
-      if (t.kind !== "relation") checkAttributes(t, v as AnyObj[], errs);
+      checkAttributes(t, v as AnyObj[], errs);
     }
   }
   return errs;

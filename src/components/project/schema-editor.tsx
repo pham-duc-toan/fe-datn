@@ -30,7 +30,6 @@ const QUESTION_PLACEHOLDER: Record<ToolKind, string> = {
   polyline: "vd: Vẽ theo vạch kẻ đường.",
   mask: "vd: Tô vùng có người.",
   track: "vd: Theo dấu từng xe qua các khung hình.",
-  relation: "vd: Nối mỗi người với nơi người đó làm việc.",
   ranking: "vd: Xếp các câu trả lời từ tốt nhất tới kém nhất.",
 };
 
@@ -82,7 +81,7 @@ function AttributeEditor({ attrs, onChange }: { attrs: AttributeDef[]; onChange:
   );
 }
 
-function ToolEditor({ tool, projectName, modality, all, thresholds, onChange, onRemove, onMove }: { tool: Tool; projectName: string; modality: Modality; all: Tool[]; thresholds: Partial<Record<ToolKind, number>>; onChange: (t: Tool) => void; onRemove: () => void; onMove: (d: -1 | 1) => void }) {
+function ToolEditor({ tool, projectName, modality, all, onChange, onRemove, onMove }: { tool: Tool; projectName: string; modality: Modality; all: Tool[]; onChange: (t: Tool) => void; onRemove: () => void; onMove: (d: -1 | 1) => void }) {
   const [classText, setClassText] = useState((tool.classes ?? []).join("\n"));
   const set = (patch: Partial<Tool>) => onChange({ ...tool, ...patch });
   const hasClasses = CLASS_TOOLS.includes(tool.kind);
@@ -116,7 +115,7 @@ function ToolEditor({ tool, projectName, modality, all, thresholds, onChange, on
             </SelectContent>
           </Select>
         </Field>
-        <label className="flex h-8 items-center gap-1.5 text-sm" title="Bật thì labeler phải trả lời câu này mới nộp được bài">
+        <label className="flex h-8 items-center gap-1.5 text-sm" title="Bật thì người làm phải trả lời câu này mới nộp được bài">
           <Checkbox checked={tool.required !== false} onCheckedChange={(c) => set({ required: c === true })} /> Bắt buộc <HelpTip k="requiredTool" />
         </label>
         <div className="ml-auto flex gap-1">
@@ -142,7 +141,7 @@ function ToolEditor({ tool, projectName, modality, all, thresholds, onChange, on
         }
         required
         error={tool.question?.trim() ? undefined : "Chưa có câu hỏi — dự án chưa đăng được."}
-        hint="Labeler thấy câu này ngay trên công cụ."
+        hint="Người làm thấy câu này ngay trên công cụ."
       >
         <Textarea
           rows={2}
@@ -155,7 +154,7 @@ function ToolEditor({ tool, projectName, modality, all, thresholds, onChange, on
       {hasClasses && (
         <Field
           label="Các lớp"
-          hint={tool.kind === "classification" ? "Nhãn labeler được chọn — mỗi dòng một lớp, ít nhất 2 lớp. Vd: ô tô / xe máy / xe đạp" : "Nhãn gắn cho mỗi đối tượng labeler vẽ / bôi — mỗi dòng một lớp"}
+          hint={tool.kind === "classification" ? "Nhãn người làm được chọn — mỗi dòng một lớp, ít nhất 2 lớp. Vd: ô tô / xe máy / xe đạp" : "Nhãn gắn cho mỗi đối tượng người làm vẽ / bôi — mỗi dòng một lớp"}
         >
           <Textarea
             rows={3}
@@ -201,18 +200,6 @@ function ToolEditor({ tool, projectName, modality, all, thresholds, onChange, on
             <Input className="h-8" type="number" value={tool.maxLength ?? ""} onChange={(e) => set({ maxLength: numOrNull(e.target.value) ?? undefined })} />
           </Field>
         )}
-        {!["classification", "pairwise", "freeText", "number"].includes(tool.kind) && (
-          <Field
-            label={
-              <span className="inline-flex items-center gap-1">
-                Ngưỡng khớp (0–1) <HelpTip k="matchThreshold" />
-              </span>
-            }
-            hint={`Giống tới mức nào thì tính là giống đa số. ${TOOL_GUIDE[tool.kind].grading}`} className="w-72">
-            {/* Chưa đặt riêng thì hiện ngưỡng của nền tảng cho loại công cụ này (không lưu cứng — admin đổi thì theo). */}
-            <Input className="h-8" type="number" step="0.05" min={0} max={1} value={tool.matchThreshold ?? thresholds[tool.kind] ?? ""} onChange={(e) => set({ matchThreshold: numOrNull(e.target.value) })} />
-          </Field>
-        )}
         {tool.kind === "number" && (
           <>
             <Field label="Nhỏ nhất" className="w-24">
@@ -221,32 +208,13 @@ function ToolEditor({ tool, projectName, modality, all, thresholds, onChange, on
             <Field label="Lớn nhất" className="w-24">
               <Input className="h-8" type="number" value={tool.max ?? ""} onChange={(e) => set({ max: numOrNull(e.target.value) })} />
             </Field>
-            <Field label="Lệch cho phép" hint="Chênh vẫn tính là giống" className="w-32">
-              <Input className="h-8" type="number" value={tool.tolerance ?? ""} onChange={(e) => set({ tolerance: numOrNull(e.target.value) ?? undefined })} />
-            </Field>
             <label className="flex items-center gap-1.5 self-end pb-1.5 text-sm">
               <Checkbox checked={Boolean(tool.integer)} onCheckedChange={(c) => set({ integer: c === true })} /> Số nguyên
             </label>
           </>
         )}
-        {tool.kind === "relation" && (
-          <Field label="Công cụ đoạn (span) gốc" hint="Quan hệ nối các đoạn của công cụ này" className="w-56">
-            <Select value={tool.spanTool ?? ""} onValueChange={(v) => set({ spanTool: v })}>
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Chọn công cụ span" />
-              </SelectTrigger>
-              <SelectContent>
-                {all.map((t, k) => ({ t, k })).filter(({ t }) => t.kind === "span").map(({ t, k }) => (
-                  <SelectItem key={t.name} value={t.name}>
-                    {TOOL_LABEL[t.kind]} (công cụ thứ {k + 1})
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-        )}
       </div>
-      {isListTool && tool.kind !== "relation" && <AttributeEditor attrs={tool.attributes ?? []} onChange={(a) => set({ attributes: a.length ? a : undefined })} />}
+      {isListTool && <AttributeEditor attrs={tool.attributes ?? []} onChange={(a) => set({ attributes: a.length ? a : undefined })} />}
     </div>
   );
 }
@@ -256,14 +224,11 @@ export function SchemaEditor({
   value,
   onChange,
   projectName = "",
-  thresholds = {},
 }: {
   modality: Modality;
   value: LabelSchema;
   onChange: (s: LabelSchema) => void;
   projectName?: string;
-  /** Ngưỡng khớp mặc định theo loại công cụ (readiness.limits.matchThresholds). */
-  thresholds?: Partial<Record<ToolKind, number>>;
 }) {
   const [json, setJson] = useState<string | null>(null);
   const [jsonErr, setJsonErr] = useState<string | null>(null);
@@ -313,7 +278,6 @@ export function SchemaEditor({
             key={i}
             tool={t}
             projectName={projectName}
-            thresholds={thresholds}
             modality={modality}
             all={tools}
             onChange={(nt) => setTools(tools.map((x, k) => (k === i ? nt : x)))}

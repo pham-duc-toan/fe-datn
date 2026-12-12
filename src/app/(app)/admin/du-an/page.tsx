@@ -24,7 +24,7 @@ export default function AdminProjectsPage() {
   const done = () => void qc.invalidateQueries({ queryKey: ["pending-projects"] });
   return (
     <>
-      <PageHeader title="Dự án chờ duyệt" description="Đã giữ ký quỹ. Từ chối thì huỷ dự án và hoàn tiền; quá hạn không ai duyệt cũng tự huỷ." />
+      <PageHeader title="Dự án chờ duyệt" description="Đã giữ ký quỹ. Từ chối thì dự án về Nháp để người thuê sửa và tiền ký quỹ hoàn về ví họ; quá hạn không ai duyệt cũng tự về Nháp." />
       <QueryState query={q} empty={(d) => d.length === 0}>
         {(d) => (
           <div className="space-y-4">
@@ -60,10 +60,10 @@ export default function AdminProjectsPage() {
                     </Button>
                     <ActionDialog
                       trigger={<Button variant="destructive"><X /> Từ chối</Button>}
-                      title="Từ chối dự án"
-                      description="Dự án bị huỷ, ký quỹ hoàn về người thuê."
+                      title="Từ chối — dự án về Nháp để người thuê sửa"
+                      description="Lý do bạn nhập sẽ hiện to ở đầu trang dự án của người thuê. Tiền ký quỹ hoàn về ví họ."
                       destructive
-                      fields={[{ name: "reason", label: "Lý do", type: "textarea", required: true }]}
+                      fields={[{ name: "reason", label: "Lý do từ chối (bắt buộc)", type: "textarea", required: true, placeholder: "Nói rõ cần sửa gì để người thuê sửa đúng chỗ" }]}
                       onConfirm={async (v) => {
                         await post(`/projects/${p.id}/reject`, { reason: v.reason });
                         done();

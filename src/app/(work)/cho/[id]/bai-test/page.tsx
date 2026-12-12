@@ -2,25 +2,27 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, ChevronLeft, ChevronRight, Loader2, Send, Timer, XCircle } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, Hourglass, Loader2, PlayCircle, Send, Timer, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PageHeader } from "@/components/common/page-header";
+import { Loading } from "@/components/common/states";
 import { Workspace } from "@/components/labeling/workspace";
 import { ToolGuideButton } from "@/components/tutorial/tool-practice";
 import { buildPayload, validateLabel } from "@/components/labeling/schema";
 import { api, post } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
-import type { LabelData, LabelSchema, SampleContent, SampleMeta } from "@/lib/types";
+import type { JoinRequest, LabelData, LabelSchema, Paged, ProjectListItem, SampleContent, SampleMeta } from "@/lib/types";
 import { useProject } from "@/components/project/use-project";
+import { useViewerCode } from "@/components/protect/khung-bao-ve";
 
-type Attempt = { attemptId: string; expiresAt: string; labelSchema: LabelSchema; questions: { sampleId: string; fileUrl: string | null; watermarkText?: string | null; content: SampleContent | null; question: string | null; metadata: SampleMeta }[] };
+type Attempt = { attemptId: string; expiresAt: string; labelSchema: LabelSchema; questions: { sampleId: string; fileUrl: string | null; content: SampleContent | null; question: string | null; metadata: SampleMeta }[] };
 type Result = { scorePercent: number; passPercent: number; passed: boolean; joinedProject: boolean; joinRequestId: string | null; attemptsLeft: number };
 
 function useCountdown(to: string | null) {
@@ -34,16 +36,34 @@ function useCountdown(to: string | null) {
 }
 
 export default function EntranceTestPage() {
+  const viewerCode = useViewerCode();
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
   const qc = useQueryClient();
   const project = useProject(id);
   const history = useQuery({ queryKey: ["attempts", id], queryFn: () => api<{ attemptId: string; startedAt: string; submittedAt: string | null; scorePercent: number | null; passed: boolean | null }[]>(`/projects/${id}/entrance-test/attempts`) });
+  // Dự án tôi đang là thành viên (cùng khoá với trang dự án) và đơn xin tham gia của tôi — để biết bài test đã xong việc của nó chưa.
+  const mine = useQuery({ queryKey: ["projects", "mine-ids"], queryFn: () => api<Paged<ProjectListItem>>("/projects", { query: { mine: true, pageSize: 100 } }) });
+  const myReq = useQuery({ queryKey: ["join-requests", "mine"], queryFn: () => api<JoinRequest[]>("/projects/join-requests/mine") });
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [answers, setAnswers] = useState<Record<string, LabelData>>({});
   const [idx, setIdx] = useState(0);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const left = useCountdown(attempt?.expiresAt ?? null);
+  const isMember = (mine.data?.items ?? []).some((x) => x.id === id);
+  // Vừa đạt và được vào dự án ngay trong phiên này: danh sách "dự án của tôi" còn đang tải lại, nhưng đã là thành viên.
+  const joined = isMember || result?.joinedProject === true;
+  // Đã đạt nhưng dự án cần duyệt: đơn đang chờ (đọc từ máy chủ, hoặc vừa nộp xong trong phiên này).
+  const waitingApproval =
+    !joined && ((myReq.data ?? []).some((r) => r.projectId === id && r.status === "pending") || (result?.passed === true && !result.joinedProject));
+  // Mở trang bài test khi đã là thành viên → về trang dự án (làm lại bài test chỉ bị từ chối). Vừa đạt xong trong phiên này
+  // (có `result`) thì ở lại để thấy điểm và nút "Vào làm bài".
+  const leaveToProject = isMember && !result && !attempt;
+
+  useEffect(() => {
+    if (leaveToProject) router.replace(`/cho/${id}`);
+  }, [leaveToProject, router, id]);
 
   async function start() {
     setBusy(true);
@@ -71,6 +91,7 @@ export default function EntranceTestPage() {
       setAttempt(null);
       void qc.invalidateQueries({ queryKey: ["attempts", id] });
       void qc.invalidateQueries({ queryKey: ["projects", "mine-ids"] });
+      void qc.invalidateQueries({ queryKey: ["join-requests", "mine"] });
     } catch (e) {
       // Sai định dạng → bài CHƯA bị tính đã nộp; sửa rồi nộp lại (mục 5.2).
       toast.error(errorMessage(e));
@@ -95,28 +116,51 @@ export default function EntranceTestPage() {
               ? result.joinedProject
                 ? "Bạn đã thành thành viên dự án."
                 : "Đã tạo đơn xin tham gia kèm điểm — chờ chủ dự án duyệt."
-              : `Chưa đạt. Còn ${result.attemptsLeft} lần làm.`}{" "}
-            {result.joinedProject && (
-              <Link href={`/lam-viec/${id}`} className="underline">
-                Bắt đầu làm
-              </Link>
-            )}
+              : `Chưa đạt. Còn ${result.attemptsLeft} lần làm.`}
           </AlertDescription>
         </Alert>
       )}
-      {!attempt ? (
+      {!attempt && (mine.isPending || myReq.isPending || leaveToProject) ? (
+        <Loading />
+      ) : !attempt ? (
         <div className="grid gap-6 lg:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>Sẵn sàng?</CardTitle>
-              <CardDescription>Đọc kỹ hướng dẫn của dự án trước khi bắt đầu. Bắt đầu sẽ tính một lần làm.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button onClick={() => void start()} disabled={busy || project.isPending}>
-                {busy && <Loader2 className="animate-spin" />} Bắt đầu làm bài
-              </Button>
-            </CardContent>
-          </Card>
+          {joined ? (
+            // Đã vào dự án: không còn việc của bài test — nút "Bắt đầu làm bài" là làm LẠI bài test và sẽ bị từ chối.
+            <Card>
+              <CardHeader>
+                <CardTitle>Bạn đã là thành viên dự án</CardTitle>
+                <CardDescription>Không cần làm lại bài test. Vào làm bài ngay khi dự án đang nhận bài.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button asChild>
+                  <Link href={`/lam-viec/${id}`}>
+                    <PlayCircle /> Vào làm bài
+                  </Link>
+                </Button>
+              </CardContent>
+            </Card>
+          ) : waitingApproval ? (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Hourglass className="size-5 text-muted-foreground" /> Đang chờ chủ dự án duyệt
+                </CardTitle>
+                <CardDescription>Bạn đã đạt bài test và đơn xin tham gia đã được gửi kèm điểm. Không cần làm lại bài — chủ dự án duyệt xong là bạn vào làm được.</CardDescription>
+              </CardHeader>
+            </Card>
+          ) : (
+            <Card>
+              <CardHeader>
+                <CardTitle>Sẵn sàng?</CardTitle>
+                <CardDescription>Đọc kỹ hướng dẫn của dự án trước khi bắt đầu. Bắt đầu sẽ tính một lần làm.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button onClick={() => void start()} disabled={busy || project.isPending}>
+                  {busy && <Loader2 className="animate-spin" />} Bắt đầu làm bài
+                </Button>
+              </CardContent>
+            </Card>
+          )}
           <Card>
             <CardHeader>
               <CardTitle>Các lần đã làm</CardTitle>
@@ -178,7 +222,7 @@ export default function EntranceTestPage() {
               schema={attempt.labelSchema}
               modality={modality}
               fileUrl={q.fileUrl}
-              watermarkText={q.watermarkText}
+              protect={{ viewerCode, prefetchUrl: attempt.questions[idx + 1]?.fileUrl }}
               content={q.content}
               question={q.question}
               metadata={q.metadata}

@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/common/page-header";
 import { StatusBadge } from "@/components/common/status-badge";
 import { ErrorState, Loading } from "@/components/common/states";
 import { useProject } from "@/components/project/use-project";
+import { ReturnedBanner } from "@/components/project/returned-banner";
 import { OverviewTab } from "@/components/project/overview-tab";
 import { ConfigTab } from "@/components/project/config-tab";
 import { DataTab } from "@/components/project/data-tab";
@@ -80,6 +81,7 @@ export default function ProjectDetailPage() {
       />
       {pinned && <PublishChecklist project={p} />}
       </div>
+      <ReturnedBanner project={p} />
       {!p.isOwner ? (
         <p className="text-sm text-muted-foreground">
           Bạn không phải chủ dự án này. <Link href={`/cho/${p.id}`} className="text-primary underline">Mở trang dự án</Link>.

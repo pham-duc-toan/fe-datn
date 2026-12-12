@@ -123,7 +123,7 @@ function AttemptView({ attemptId }: { attemptId: string }) {
           ["Nộp lúc", formatDateTime(s.submittedAt)],
           ["Thời gian làm cả bài", giay === null ? "—" : sec(giay)],
           ["Đã trả lời", `${s.answeredCount}/${s.questionCount} câu`],
-          ["Kết quả chấm", s.gradedAt ? (s.finalPassed ?? s.passed ? "đạt" : "chưa đạt") : "dự án chưa chấm"],
+          ["Kết quả chấm", s.gradedAt ? (s.passed ? "đạt" : "chưa đạt") : "dự án chưa chấm"],
           ["Giống đa số", s.agreementPercent === null ? "—" : `${s.agreementPercent}% (${s.matchedCount}/${s.comparableCount} câu)`],
           ["Câu kiểm tra", s.goldTotal ? `đúng ${s.goldCorrect}/${s.goldTotal}` : "—"],
         ]}

@@ -1,7 +1,7 @@
 import {
-  BadgeCheck, BarChart3, Bell, Briefcase, ClipboardCheck, Coins, FileText, Gavel, Heart, Home, KeyRound, Landmark,
-  LayoutTemplate, Link2, ListChecks, Megaphone, PlusCircle, ScrollText, Search, Settings, ShieldAlert, ShieldCheck, Store, Tags, Ticket,
-  Trophy, UserCog, Users, Wallet, Fingerprint, Receipt, Scale, Share2, Banknote, type LucideIcon,
+  BadgeCheck, BarChart3, Bell, Briefcase, Coins, Heart, Home, KeyRound, Landmark,
+  LayoutTemplate, Link2, ListChecks, Megaphone, PlusCircle, ScrollText, Settings, ShieldAlert, ShieldCheck, Store, Tags, Ticket,
+  Trophy, UserCog, Users, Wallet, Fingerprint, Receipt, Share2, Banknote, type LucideIcon,
 } from "lucide-react";
 import type { Role } from "./types";
 
@@ -38,7 +38,7 @@ export const NAV: Record<Role, NavGroup[]> = {
       title: "Tài chính",
       items: [
         { href: "/vi", label: "Ví & nạp tiền", icon: Wallet },
-        { href: "/hoa-don", label: "Hoá đơn", icon: Receipt },
+        { href: "/chi-tieu", label: "Thống kê chi tiêu", icon: Receipt },
       ],
     },
     {
@@ -86,7 +86,6 @@ export const NAV: Record<Role, NavGroup[]> = {
       items: [
         { href: "/admin/du-an", label: "Dự án chờ duyệt", icon: Briefcase },
         { href: "/admin/xac-minh", label: "Xác minh danh tính", icon: Fingerprint },
-        { href: "/admin/khieu-nai", label: "Khiếu nại bài làm", icon: Gavel },
       ],
     },
     {
@@ -95,8 +94,6 @@ export const NAV: Record<Role, NavGroup[]> = {
         { href: "/admin/rut-tien", label: "Duyệt rút tiền", icon: Coins },
         { href: "/admin/chi-tien", label: "Chi tiền rút", icon: Banknote },
         { href: "/admin/nap-tien", label: "Nạp chuyển khoản", icon: Landmark },
-        { href: "/admin/hoa-don", label: "Hoá đơn", icon: FileText },
-        { href: "/admin/doi-soat", label: "Đối soát tiền", icon: Scale },
       ],
     },
     {
@@ -121,8 +118,6 @@ export const NAV: Record<Role, NavGroup[]> = {
       collapsed: true,
       items: [
         { href: "/admin/lich-su-request", label: "Nhật ký truy cập", icon: ScrollText },
-        { href: "/admin/watermark", label: "Truy watermark", icon: Search },
-        { href: "/admin/viec-tay", label: "Việc cần xử lý tay", icon: ClipboardCheck },
       ],
     },
   ],
@@ -149,7 +144,7 @@ export const ACCOUNT_NAV: NavItem[] = [
 ];
 
 /** Trang web có thật — link thông báo đã là đường dẫn web thì mở thẳng. */
-const WEB_PAGES = ["/cho", "/du-an", "/bai-lam", "/vi", "/viec-cua-toi", "/cap-do", "/tai-khoan", "/da-thich", "/link", "/hoa-don"];
+const WEB_PAGES = ["/cho", "/du-an", "/bai-lam", "/vi", "/viec-cua-toi", "/cap-do", "/tai-khoan", "/da-thich", "/link", "/chi-tieu"];
 
 /**
  * Bảng dịch `link` của thông báo sang trang web (Q9-A). Dịch vụ thông báo ghi lẫn đường dẫn API (`/projects/…`)
@@ -159,6 +154,8 @@ export function mapNotificationLink(link: string | null, role: Role | null): str
   if (!link) return null;
   const path = link.split(/[?#]/)[0];
   if (WEB_PAGES.some((x) => path === x || path.startsWith(x + "/"))) return link;
+  // Trang quản trị chỉ mở cho admin (vd thông báo "Lệnh rút … chưa được chuyển" → /admin/chi-tien?id=…).
+  if (role === "admin" && path.startsWith("/admin/")) return link;
   let m = /^\/attempts\/([0-9a-f-]{36})/.exec(link);
   if (m) return `/bai-lam/${m[1]}`;
   if (link.startsWith("/projects/join-requests")) return "/viec-cua-toi";

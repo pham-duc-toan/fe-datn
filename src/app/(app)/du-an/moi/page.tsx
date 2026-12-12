@@ -66,7 +66,7 @@ export default function NewProjectPage() {
               <Textarea rows={3} value={desc} maxLength={5000} onChange={(e) => setDesc(e.target.value)} />
             </Field>
             <div className="space-y-2">
-              <span className="text-sm font-medium">Loại dữ liệu {tpl && <span className="text-xs text-muted-foreground">(theo mẫu)</span>}</span>
+              <span className="text-sm font-medium">Loại dữ liệu {tpl && <span className="text-xs text-muted-foreground">(theo gợi ý)</span>}</span>
               <RadioGroup value={tpl?.modality ?? modality} onValueChange={(v) => setModality(v as Modality)} className="grid grid-cols-2 gap-2 sm:grid-cols-3" disabled={Boolean(tpl)}>
                 {(Object.keys(MODALITY_LABEL) as Modality[]).map((m) => (
                   <label key={m} className="flex items-center gap-2 rounded-md border p-2.5 text-sm">
@@ -97,9 +97,9 @@ export default function NewProjectPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <LayoutTemplate className="size-4" /> Bắt đầu từ mẫu
+              <LayoutTemplate className="size-4" /> Bắt đầu từ gợi ý có sẵn
             </CardTitle>
-            <CardDescription>Điền sẵn tập nhãn và hướng dẫn; sửa được sau.</CardDescription>
+            <CardDescription>Điền sẵn cách trả lời và hướng dẫn; sửa được sau.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
             <button type="button" onClick={() => setTpl(null)} className={cn("w-full rounded-md border p-3 text-left text-sm", !tpl && "border-primary bg-primary/5")}>

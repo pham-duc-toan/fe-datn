@@ -14,7 +14,7 @@ import { Field } from "@/components/common/misc";
 import { Loading } from "@/components/common/states";
 import { api, post, put, uploadToSignedUrl } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
-import { ROLE_LABEL } from "@/lib/labels";
+import { roleLabels } from "@/lib/labels";
 import type { Profile } from "@/lib/types";
 import { formatDate } from "@/lib/format";
 import { usernameError } from "@/lib/tool-names";
@@ -81,7 +81,7 @@ function ProfileForm({ p }: { p: Profile }) {
             <div className="text-sm">
               <p className="font-medium">{p.email}</p>
               <p className="text-muted-foreground">{p.emailVerified ? "Email đã xác thực" : "Email chưa xác thực"}</p>
-              <p className="text-muted-foreground">{p.roles.map((r) => ROLE_LABEL[r]).join(" · ")}</p>
+              <p className="text-muted-foreground">{roleLabels(p.roles).join(" · ")}</p>
               <p className="text-muted-foreground">Tham gia {formatDate(p.createdAt)}</p>
             </div>
           </CardContent>

@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, CircleDashed, Flag, Pause, Play, XOctagon } from "lucide-react";
+import { AlertTriangle, CircleDashed, Flag, Pause, Play, Undo2, XOctagon } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -54,28 +53,29 @@ export function OverviewTab({ project: p, onTab }: { project: Project; onTab: (t
     resume: can(p, "resume"),
     finishEarly: can(p, "finishEarly"),
     cancel: can(p, "cancel"),
+    withdraw: can(p, "withdrawSubmission"),
     delete: can(p, "delete"),
   };
   // Huỷ được sau một bước (tạm dừng trước / đã có bài nộp → kết thúc sớm): hiện hướng dẫn thay cho nút.
   const cancelHint = !c.cancel.allowed && (c.cancel.code === "can_tam_dung_truoc" || c.cancel.code === "da_co_bai_nop");
   // Nháp: dùng "Xoá dự án" ở dưới, không hiện khối điều khiển.
-  const showControls = p.status !== "draft" && (c.pause.allowed || c.resume.allowed || c.finishEarly.allowed || c.cancel.allowed || cancelHint);
+  const showControls = p.status !== "draft" && (c.pause.allowed || c.resume.allowed || c.finishEarly.allowed || c.cancel.allowed || c.withdraw.allowed || cancelHint);
   const readiness = useQuery({
     queryKey: ["readiness", p.id],
     queryFn: () => api<Readiness>(`/projects/${p.id}/readiness`),
     enabled: p.status === "draft",
-    // Còn file đang xử lý (nạp mẫu, chuẩn bị video): tự cập nhật tới khi xong.
+    // Còn file đang xử lý (nạp mẫu): tự cập nhật tới khi xong.
     refetchInterval: readinessRefetch,
   });
   const [bayGio] = useState(() => Date.now());
   const progress = useQuery({ queryKey: ["progress", p.id], queryFn: () => api<ProgressT>(`/tasks/projects/${p.id}/progress`), enabled: Boolean(published), refetchInterval: 20000 });
-  // Bài đạt (kể cả khiếu nại được chấp nhận) — có ngay khi chấm xong, trước khi dự án chốt.
+  // Bài đạt — có ngay khi chấm xong, trước khi dự án chốt.
   const attempts = useQuery({
     queryKey: ["project-attempts", p.id],
     queryFn: () => api<AttemptSummary[]>(`/tasks/projects/${p.id}/attempts`),
     enabled: Boolean(published) && ["grading", "completed"].includes(p.status),
   });
-  const soDat = (attempts.data ?? []).filter((a) => (a.finalPassed ?? a.passed) === true).length;
+  const soDat = (attempts.data ?? []).filter((a) => a.passed === true).length;
   const cost = useQuery({ queryKey: ["cost", p.id], queryFn: () => api<Record<string, number | string>>(`/ledger/projects/${p.id}/cost`), enabled: Boolean(published), retry: false });
   const dist = useQuery({
     queryKey: ["distribution", p.id],
@@ -112,18 +112,6 @@ export function OverviewTab({ project: p, onTab }: { project: Project; onTab: (t
 
   return (
     <div className="space-y-6">
-      {p.status === "draft" && p.statusReason && (
-        <Alert variant="destructive">
-          <AlertTriangle />
-          <AlertTitle>Đăng dự án chưa thành công</AlertTitle>
-          <AlertDescription>
-            {p.statusReason}{" "}
-            <Link href="/vi?tab=nap-tien" className="underline">
-              Nạp thêm tiền
-            </Link>
-          </AlertDescription>
-        </Alert>
-      )}
       {p.status === "cancelled" && p.statusReason && (
         <Alert>
           <AlertTriangle />
@@ -135,7 +123,7 @@ export function OverviewTab({ project: p, onTab }: { project: Project; onTab: (t
         <Alert>
           <CircleDashed />
           <AlertTitle>Đã giữ ký quỹ, chờ admin duyệt</AlertTitle>
-          <AlertDescription>Quá thời hạn duyệt không ai xử lý thì dự án tự huỷ và hoàn tiền.</AlertDescription>
+          <AlertDescription>Quá thời hạn duyệt không ai xử lý thì dự án tự về Nháp và hoàn tiền ký quỹ. Muốn sửa lại thì bấm “Huỷ gửi duyệt”.</AlertDescription>
         </Alert>
       )}
 
@@ -168,7 +156,7 @@ export function OverviewTab({ project: p, onTab }: { project: Project; onTab: (t
           {hasFreeText(p.toolKinds) && !pr?.gradedAt && <FreeTextNotice audience={pr?.phase === "finished" ? "pending" : "business"} />}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard label="Bài đã nộp" value={pr?.submitted ?? "—"} hint={pr ? `${pr.slots} suất thưởng · không giới hạn người làm` : undefined} />
-            <StatCard label="Đang làm" value={pr?.inProgress ?? "—"} hint={pr ? `${pr.expired} hết giờ · ${pr.cancelled} bỏ` : undefined} />
+            <StatCard label="Đang làm" value={pr?.inProgress ?? "—"} hint={pr ? `${pr.expired} hết giờ · ${pr.cancelled} bỏ${(pr.voidedByOwner ?? 0) > 0 ? ` · ${pr.voidedByOwner} bị huỷ do chặn` : ""}` : undefined} />
             <StatCard
               label="Giai đoạn"
               value={pr ? <StatusBadge entry={phaseOf(pr.phase, hasFreeText(p.toolKinds))} /> : "—"}
@@ -177,7 +165,7 @@ export function OverviewTab({ project: p, onTab }: { project: Project; onTab: (t
             <StatCard
               label="Bài đạt"
               value={pr?.passedCount ?? (pr?.gradedAt ? (attempts.data ? `${soDat}/${pr.submitted}` : "…") : "Chưa chấm")}
-              hint={pr?.appealDeadline && !pr.settledAt ? `hạn khiếu nại ${formatDateTime(pr.appealDeadline)} · ${pr.openAppeals} khiếu nại mở` : pr?.settledAt ? `chốt ${formatDateTime(pr.settledAt)}` : undefined}
+              hint={pr?.settledAt ? `chốt ${formatDateTime(pr.settledAt)}` : undefined}
             />
           </div>
           {pr && (
@@ -223,10 +211,10 @@ export function OverviewTab({ project: p, onTab }: { project: Project; onTab: (t
       {p.status === "grading" && (
         <Alert>
           <CircleDashed />
-          <AlertTitle>Đang chấm và chờ hết hạn khiếu nại</AlertTitle>
+          <AlertTitle>Đang chấm bài</AlertTitle>
           <AlertDescription>
-            Bài đạt được trả thưởng ngay khi chấm xong. Dự án tự hoàn thành khi hết hạn khiếu nại và không còn khiếu nại mở; phần ký quỹ của các suất không có bài đạt
-            hoàn về ví lúc đó.
+            Bài đạt được trả thưởng ngay khi chấm xong. Chấm xong là dự án hoàn thành luôn, kết quả chấm là kết quả cuối cùng; phần ký quỹ của các suất không có bài đạt
+            hoàn về ví ngay lúc đó.
           </AlertDescription>
         </Alert>
       )}
@@ -236,9 +224,9 @@ export function OverviewTab({ project: p, onTab }: { project: Project; onTab: (t
           <CardHeader>
             <CardTitle>Điều khiển dự án</CardTitle>
             <CardDescription>
-              {p.status === "pendingApproval"
-                ? "Đổi ý trong lúc chờ duyệt thì huỷ được ngay — toàn bộ ký quỹ về ví của bạn."
-                : "Dự án tự đóng thu bài khi tới hạn chót. Kết thúc sớm: chấm ngay các bài đã nộp, huỷ bài đang làm dở, hoàn phần suất thừa sau hạn khiếu nại."}
+              {c.withdraw.allowed
+                ? "Muốn sửa lại trong lúc chờ duyệt thì huỷ gửi duyệt: dự án về Nháp, tiền ký quỹ hoàn về ví, sửa xong gửi duyệt lại."
+                : "Dự án tự đóng thu bài khi tới hạn chót. Kết thúc sớm: chấm ngay các bài đã nộp, huỷ bài đang làm dở, hoàn phần suất thừa ngay sau khi chấm xong."}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -254,6 +242,30 @@ export function OverviewTab({ project: p, onTab }: { project: Project; onTab: (t
             {!c.resume.allowed && p.status === "paused" && c.resume.reason && <p className="text-sm text-muted-foreground">{c.resume.reason}</p>}
             {cancelHint && <p className="text-sm text-muted-foreground">Huỷ dự án: {c.cancel.reason}</p>}
             <div className="flex flex-wrap gap-2">
+              {c.withdraw.allowed && (
+                <ActionDialog
+                  trigger={
+                    <Button variant="outline" disabled={Boolean(busy)}>
+                      <Undo2 /> Huỷ gửi duyệt
+                    </Button>
+                  }
+                  title="Huỷ gửi duyệt?"
+                  description="Dự án về Nháp để bạn sửa, tiền ký quỹ hoàn về ví ngay. Sửa xong bạn gửi duyệt lại (ký quỹ lại)."
+                  confirmLabel="Huỷ gửi duyệt"
+                  onConfirm={async () => {
+                    try {
+                      setProject(await post<Project>(`/projects/${p.id}/withdraw-submission`));
+                      toast.success("Đã huỷ gửi duyệt — dự án về Nháp, tiền ký quỹ đã hoàn về ví");
+                      void qc.invalidateQueries({ queryKey: ["balance"] });
+                      void qc.invalidateQueries({ queryKey: ["projects"] });
+                    } catch (e) {
+                      // 409: admin vừa duyệt cùng lúc — tải lại để thấy trạng thái thật.
+                      if (e instanceof ApiError && e.status === 409) void qc.invalidateQueries({ queryKey: ["project", p.id] });
+                      throw e;
+                    }
+                  }}
+                />
+              )}
               {c.pause.allowed && (
                 <Button variant="outline" onClick={() => void act("pause", "Đã tạm dừng")} disabled={Boolean(busy)}>
                   <Pause /> Tạm dừng
@@ -281,7 +293,7 @@ export function OverviewTab({ project: p, onTab }: { project: Project; onTab: (t
               <ActionDialog
                 trigger={<Button variant="destructive"><XOctagon /> Huỷ dự án</Button>}
                 title="Huỷ dự án?"
-                description="Toàn bộ ký quỹ về ví của bạn. Không mở lại được."
+                description="Đóng hẳn dự án, không mở lại được. Phần ký quỹ còn lại (nếu có) về ví của bạn."
                 destructive
                 fields={[{ name: "reason", label: "Lý do", type: "textarea", required: true }]}
                 confirmLabel="Huỷ dự án"
@@ -315,8 +327,6 @@ export function OverviewTab({ project: p, onTab }: { project: Project; onTab: (t
               ["Được duyệt lúc", formatDateTime(p.publishedAt)],
               ["Thưởng / suất", formatVnd(p.rewardVnd)],
               ["Số suất", String(p.slots)],
-              ["Ngưỡng đạt", `${p.passThresholdPercent}% câu giống đa số + không sai câu kiểm tra`],
-              ["Lấp suất còn trống", p.fillSlotsMinPercent == null ? "Không" : `Có — bài giống đa số từ ${p.fillSlotsMinPercent}%, đúng hết câu kiểm tra`],
               ["Số câu", `${p.questionCount} câu`],
               ["Dạng gán nhãn", toolKindsText(p.toolKinds) || "—"],
               ["Hạn chót", formatDateTime(p.deadline)],

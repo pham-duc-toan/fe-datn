@@ -16,7 +16,7 @@ export function schemaToolKinds(schema: unknown): string[] {
 
 const NOI_DUNG = {
   business:
-    "Câu trả lời mở không có đáp án định sẵn nên được chấm bằng phân tích ngữ nghĩa (AI so ý của từng câu với câu “ở giữa” của mọi người). Khi dự án kết thúc, bước phân tích này tốn thời gian hơn các dạng khác — kết quả chấm và tiền công cho labeler sẽ có muộn hơn.",
+    "Câu trả lời mở không có đáp án định sẵn nên cần thêm thời gian xử lý khi dự án kết thúc — kết quả và tiền công cho người làm sẽ có muộn hơn các dạng khác.",
   labeler:
     "Dự án có câu trả lời mở: hệ thống phân tích ý nghĩa từng câu để chấm, nên khi dự án kết thúc, kết quả và tiền công của bạn sẽ có muộn hơn các dạng khác. Hãy viết đúng ý, rõ ràng — câu lạc đề hoặc gõ bừa sẽ không được tính.",
   pending:

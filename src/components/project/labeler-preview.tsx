@@ -25,7 +25,6 @@ export type PreviewDraft = {
   schema: LabelSchema;
   rewardVnd: number;
   slots: number;
-  passThresholdPercent: number;
   deadline: string | null;
   allowProfessional: boolean;
   requireEntranceTest: boolean;
@@ -50,13 +49,13 @@ export function LabelerPreview({ project: p, draft: d }: { project: Project; dra
     <Sheet open={mo} onOpenChange={setMo}>
       <SheetTrigger asChild>
         <Button type="button" variant="outline" data-tour="cfg-xem-truoc">
-          <Eye /> Xem như labeler
+          <Eye /> Xem như người làm
         </Button>
       </SheetTrigger>
       <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
         <SheetHeader>
-          <SheetTitle>Labeler sẽ thấy</SheetTitle>
-          <SheetDescription>Bài xem thử dùng mẫu thật và cấu hình đã lưu. Làm thử không ghi gì, không tính vào người làm.</SheetDescription>
+          <SheetTitle>Người làm sẽ thấy</SheetTitle>
+          <SheetDescription>Bài xem thử dùng câu thật và cấu hình đã lưu. Làm thử không ghi gì, không tính vào người làm.</SheetDescription>
         </SheetHeader>
         <div className="px-4 pb-6">{mo && <NoiDung p={p} d={d} />}</div>
       </SheetContent>
@@ -83,8 +82,6 @@ function NoiDung({ p, d }: { p: Project; d: PreviewDraft }) {
         sampleId: q.sampleId,
         modality: q.modality,
         fileUrl: q.fileUrl,
-        // Thẻ chợ thật không vẽ chữ người xem (bản xem trước dùng chung đã in chữ người thuê + domain).
-        watermarkText: null,
         content: q.content,
         snippet: q.content?.text ?? null,
         question: q.question,
@@ -131,7 +128,7 @@ function NoiDung({ p, d }: { p: Project; d: PreviewDraft }) {
         {thieuCauHoi.length > 0 && (
           <Alert variant="destructive">
             <AlertDescription>
-              Còn {thieuCauHoi.length} công cụ chưa có câu hỏi — labeler sẽ không biết dùng công cụ đó để trả lời gì. Dự án chưa đăng được cho tới khi đặt đủ.
+              Còn {thieuCauHoi.length} công cụ chưa có câu hỏi — người làm sẽ không biết dùng công cụ đó để trả lời gì. Dự án chưa đăng được cho tới khi đặt đủ.
             </AlertDescription>
           </Alert>
         )}
@@ -165,10 +162,10 @@ function NoiDung({ p, d }: { p: Project; d: PreviewDraft }) {
           </div>
         </div>
         <p className="text-xs text-muted-foreground">
-          Labeler chỉ thấy số suất, tiền thưởng, hạn chót và thời gian ước tính — không thấy có bao nhiêu người đang làm.
-          {previews.length === 0 && " Thẻ chưa có mẫu xem trước — bật “Cho labeler xem trước 1 mẫu” ở thẻ Bảo vệ nội dung & NDA (không áp dụng cho dự án NDA / nhạy cảm / riêng tư), hoặc nạp mẫu cho dự án."}
+          Người làm chỉ thấy số suất, tiền thưởng, hạn chót và thời gian ước tính — không thấy có bao nhiêu người đang làm.
+          {previews.length === 0 && " Thẻ chưa có câu xem trước — bật “Cho người làm xem trước 1 câu” ở thẻ Bảo vệ nội dung & NDA (không áp dụng cho dự án NDA / nhạy cảm / riêng tư), hoặc nạp câu cho dự án."}
         </p>
-        <p className="text-xs text-muted-foreground">Ký quỹ giữ lúc đăng (labeler không thấy): {formatVnd(d.escrowVnd)}.</p>
+        <p className="text-xs text-muted-foreground">Ký quỹ giữ lúc đăng (người làm không thấy): {formatVnd(d.escrowVnd)}.</p>
       </TabsContent>
     </Tabs>
   );
@@ -199,8 +196,8 @@ function BaiXemThu({ p, t }: { p: Project; t: TrialAttempt }) {
   return (
     <div className="space-y-3">
       <p className="text-xs text-muted-foreground">
-        Bài thật có {t.realQuestionCount} câu; bản xem thử lấy {t.questionCount} câu (có câu kiểm tra xen vào như bài thật — labeler không biết câu nào). Đầu
-        trang làm bài: “Thưởng {formatVnd(t.rewardVnd)} nếu đạt · giống đa số ≥ {t.passThresholdPercent}% và không sai câu kiểm tra”.
+        Bài thật có {t.realQuestionCount} câu; bản xem thử lấy {t.questionCount} câu (có câu kiểm tra xen vào như bài thật — người làm không biết câu nào). Đầu
+        trang làm bài: “Thưởng {formatVnd(t.rewardVnd)} nếu đạt”.
       </p>
       <div className="flex items-center justify-between text-sm">
         <Button size="sm" variant="ghost" disabled={i === 0} onClick={() => setI(i - 1)}>
@@ -219,7 +216,6 @@ function BaiXemThu({ p, t }: { p: Project; t: TrialAttempt }) {
           schema={t.labelSchema}
           modality={q.modality}
           fileUrl={q.fileUrl}
-          watermarkText={q.watermarkText}
           content={q.content}
           question={q.question}
           metadata={q.metadata}
@@ -268,10 +264,10 @@ function MauMinhHoa({ p, d, loi }: { p: Project; d: PreviewDraft; loi: unknown }
       <Alert>
         <AlertDescription>
           {ma === "chua_co_mau"
-            ? "Chưa có mẫu nào — bên dưới là mẫu minh hoạ. Nạp mẫu ở tab Dữ liệu để xem bài bằng dữ liệu thật."
+            ? "Chưa có câu nào — bên dưới là câu minh hoạ. Nạp câu ở tab Dữ liệu để xem bài bằng dữ liệu thật."
             : ma === "chua_co_tap_nhan"
-              ? "Lưu thẻ “Công cụ gán nhãn” trước để xem bài bằng dữ liệu thật. Bên dưới là mẫu minh hoạ."
-              : "Chưa dựng được bài xem thử — bên dưới là mẫu minh hoạ."}
+              ? "Lưu thẻ “Công cụ gán nhãn” trước để xem bài bằng dữ liệu thật. Bên dưới là câu minh hoạ."
+              : "Chưa dựng được bài xem thử — bên dưới là câu minh hoạ."}
         </AlertDescription>
       </Alert>
       {d.schema.tools.length === 0 ? (

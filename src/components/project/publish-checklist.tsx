@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/common/status-badge";
 import { api, ApiError, post } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
-import { formatNumber, formatVnd } from "@/lib/format";
+import { formatVnd } from "@/lib/format";
 import { verifyStatus, READINESS_LABEL, READINESS_WARNING } from "@/lib/labels";
 import type { IdentityVerification, Project, Readiness } from "@/lib/types";
 import { isProcessingData, readinessRefetch, useSetProject } from "./use-project";
@@ -24,7 +24,7 @@ export function PublishChecklist({ project: p }: { project: Project }) {
   const readiness = useQuery({
     queryKey: ["readiness", p.id],
     queryFn: () => api<Readiness>(`/projects/${p.id}/readiness`),
-    // Còn file đang xử lý (nạp mẫu, chuẩn bị video): tự cập nhật checklist tới khi xong.
+    // Còn file đang xử lý (nạp mẫu): tự cập nhật checklist tới khi xong.
     refetchInterval: readinessRefetch,
   });
   // Publish cần xác minh danh tính (ảnh CCCD đã được admin duyệt) — kiến trúc 3.50.
@@ -104,14 +104,13 @@ export function PublishChecklist({ project: p }: { project: Project }) {
         )}
         {r?.missing.map((m) => (
           <p key={m} className="flex items-start gap-1.5">
-            {m === "du_lieu_dang_xu_ly" || m === "video_dang_chuan_bi" ? (
+            {m === "du_lieu_dang_xu_ly" ? (
               <Loader2 className="mt-0.5 size-3.5 shrink-0 animate-spin text-sky-600" />
             ) : (
               <XOctagon className="mt-0.5 size-3.5 shrink-0 text-destructive" />
             )}
             <span>
               {READINESS_LABEL[m] ?? m}
-              {m === "video_dang_chuan_bi" && <span className="text-muted-foreground"> ({formatNumber(r.videoPreparingCount)} video)</span>}
             </span>
           </p>
         ))}

@@ -46,7 +46,7 @@ export function DeleteProjectButton({
       title={draft ? "Xoá dự án nháp?" : "Xoá dự án?"}
       description={
         draft
-          ? `Dự án “${name}” cùng toàn bộ dữ liệu đã nạp (mẫu, file, câu kiểm tra, thành viên) bị xoá hẳn và không khôi phục được.`
+          ? `Dự án “${name}” cùng toàn bộ dữ liệu đã nạp (câu, file, câu kiểm tra, thành viên) bị xoá hẳn và không khôi phục được.`
           : `Dự án “${name}” bị xoá khỏi tài khoản của bạn và không mở lại được. Lịch sử thanh toán và hoá đơn của dự án vẫn được giữ.`
       }
       destructive

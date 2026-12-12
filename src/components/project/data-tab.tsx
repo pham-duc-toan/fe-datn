@@ -47,10 +47,10 @@ const PARALLEL_UPLOADS = 3;
 /**
  * Các chặng của MỘT file, theo đúng thứ tự người dùng thấy:
  *   uploading (đẩy lên kho, có %) → registering (đang đăng ký) → queued (đã upload, xếp hàng chờ xử lý)
- *   → processing (đang xử lý file: tải / đọc / đo thông tin) → preparing (video: chuẩn bị bản xem) → done (đã xử lý)
+ *   → processing (đang xử lý file: tải / đọc / đo thông tin) → done (đã xử lý)
  * hoặc failed ở bất kỳ chặng nào (kèm lý do).
  */
-type Stage = "uploading" | "registering" | "queued" | "processing" | "preparing" | "done" | "failed";
+type Stage = "uploading" | "registering" | "queued" | "processing" | "done" | "failed";
 
 type Row = {
   uid: string;
@@ -73,7 +73,6 @@ const STAGE_TONE: Record<Stage, Tone> = {
   registering: "info",
   queued: "warning",
   processing: "info",
-  preparing: "info",
   done: "success",
   failed: "danger",
 };
@@ -88,8 +87,6 @@ function stageLabel(r: Row): string {
       return r.zipId ? "Đã upload — chờ giải nén" : r.external ? "Chờ tải về và xử lý" : "Đã upload — chờ xử lý";
     case "processing":
       return r.zipId ? "Đang giải nén" : "Đang xử lý file";
-    case "preparing":
-      return "Đang chuẩn bị video";
     case "done":
       return "Đã xử lý";
     case "failed":
@@ -97,14 +94,12 @@ function stageLabel(r: Row): string {
   }
 }
 
-const isPending = (r: Row) => r.sampleId !== undefined && (r.stage === "queued" || r.stage === "processing" || r.stage === "preparing");
+const isPending = (r: Row) => r.sampleId !== undefined && (r.stage === "queued" || r.stage === "processing");
 
 function stageFromSample(s: Sample): { stage: Stage; note?: string } {
   if (s.ingestState === "failed") return { stage: "failed", note: s.ingestError ?? "Không xử lý được file." };
   if (s.ingestState === "queued") return { stage: "queued" };
   if (s.ingestState === "processing") return { stage: "processing" };
-  if (s.mediaState === "failed") return { stage: "failed", note: s.mediaError ?? "Video hỏng, không chuẩn bị được bản xem." };
-  if (s.mediaState === "preparing") return { stage: "preparing" };
   return { stage: "done" };
 }
 
@@ -182,12 +177,12 @@ function SampleQuestion({ s, editable, onSaved, projectId }: { s: Sample; editab
       {editable && (
         <ActionDialog
           trigger={
-            <button type="button" className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Đặt ngữ cảnh riêng cho mẫu">
+            <button type="button" className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Đặt ngữ cảnh riêng cho câu">
               <Pencil className="size-3" />
             </button>
           }
-          title="Ngữ cảnh riêng của mẫu"
-          description="Tuỳ chọn — hiện ở đầu câu, phía trên mẫu. Không thay câu hỏi của công cụ. Bỏ trống để xoá."
+          title="Ngữ cảnh riêng của câu"
+          description="Tuỳ chọn — hiện ở đầu câu, phía trên nội dung. Không thay câu hỏi của công cụ. Bỏ trống để xoá."
           fields={[{ name: "question", label: "Ngữ cảnh / câu hỏi riêng", type: "textarea", defaultValue: s.question ?? "", placeholder: "vd: Có bao nhiêu người trong ảnh?" }]}
           confirmLabel="Lưu"
           successMessage="Đã lưu ngữ cảnh"
@@ -238,14 +233,14 @@ export function DataTab({ project: p }: { project: Project }) {
     // Còn file đang chờ / đang xử lý (kể cả nhập từ nguồn ngoài, mở lại trang) thì tự cập nhật.
     refetchInterval: (q) => {
       const d = q.state.data;
-      return d && (d.queued + d.processing > 0 || d.preparingVideo > 0 || (d.zipImports ?? []).some(zipPending)) ? 2000 : false;
+      return d && (d.queued + d.processing > 0 || (d.zipImports ?? []).some(zipPending)) ? 2000 : false;
     },
   });
   const [page, setPage] = useUrlPage();
   const samples = useQuery({
     queryKey: ["samples", p.id, page],
     queryFn: () => api<Paged<Sample>>(`/projects/${p.id}/samples`, { query: { page, pageSize: 24 } }),
-    refetchInterval: (q) => ((q.state.data?.items ?? []).some((x) => x.ingestState === "queued" || x.ingestState === "processing" || x.mediaState === "preparing") ? 3000 : false),
+    refetchInterval: (q) => ((q.state.data?.items ?? []).some((x) => x.ingestState === "queued" || x.ingestState === "processing") ? 3000 : false),
   });
 
   const [busy, setBusy] = useState(false);
@@ -413,7 +408,7 @@ export function DataTab({ project: p }: { project: Project }) {
         total.errors.push(...res.errors.map((e) => (i === 0 ? e : `(đợt ${i / ROWS_PER_REQUEST + 1}) ${e}`)));
       }
       setTextResult(total);
-      toast.success(`Đã nạp ${total.ready} mẫu`);
+      toast.success(`Đã nạp ${total.ready} câu`);
       return true;
     } catch (e) {
       toast.error(errorMessage(e));
@@ -439,7 +434,7 @@ export function DataTab({ project: p }: { project: Project }) {
   async function removeFailed() {
     try {
       const r = await del<{ deleted: number }>(`/projects/${p.id}/samples/failed`);
-      toast.success(`Đã xoá ${r.deleted} mẫu lỗi`);
+      toast.success(`Đã xoá ${r.deleted} câu lỗi`);
       setRows((prev) => prev.filter((x) => x.stage !== "failed" || !x.sampleId));
       refresh();
     } catch (e) {
@@ -471,7 +466,7 @@ export function DataTab({ project: p }: { project: Project }) {
         <Card>
           <CardHeader>
             <CardTitle>Nạp dữ liệu</CardTitle>
-            <CardDescription>Mỗi mẫu thành một câu trong bài của labeler khi dự án chạy. File lỗi hay trùng được báo riêng, không làm hỏng các file còn lại.</CardDescription>
+            <CardDescription>Mỗi file (hoặc dòng) thành một câu trong bài của người làm khi dự án chạy. File lỗi được báo riêng, không làm hỏng các file còn lại; file trùng nội dung với câu đã có thì được bỏ qua.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <Tabs defaultValue={isFile ? "files" : "manual"}>
@@ -484,7 +479,7 @@ export function DataTab({ project: p }: { project: Project }) {
               </TabsList>
               {isFile && (
                 <TabsContent value="files" className="space-y-2 pt-3">
-                  <p className="text-sm text-muted-foreground">Mỗi file ≤ 5 GB. Đuôi cho phép: {ACCEPT[p.modality]}. File được đẩy thẳng lên kho; sau đó hệ thống xử lý từng file (đọc, đo thông tin, loại file hỏng / trùng).</p>
+                  <p className="text-sm text-muted-foreground">Mỗi file ≤ 5 GB. Đuôi cho phép: {ACCEPT[p.modality]}. File được đẩy thẳng lên kho; sau đó hệ thống xử lý từng file (đọc, đo thông tin, báo file hỏng, bỏ file trùng nội dung).</p>
                   <label className={busy ? "pointer-events-none opacity-50" : ""}>
                     <input
                       type="file"
@@ -526,13 +521,13 @@ export function DataTab({ project: p }: { project: Project }) {
               {!isFile && (
                 <TabsContent value="manual" className="space-y-2 pt-3">
                   <p className="text-sm text-muted-foreground">
-                    Điền từng mẫu vào ô bên dưới — không cần biết JSON. Có nhiều mẫu sẵn trong file thì dùng tab “Dán JSONL”. Văn bản được nạp ngay, không phải chờ.
+                    Điền từng câu vào ô bên dưới — không cần biết JSON. Có nhiều câu sẵn trong file thì dùng tab “Dán JSONL”. Văn bản được nạp ngay, không phải chờ.
                   </p>
                   <ManualRows modality={p.modality} busy={busy} onSubmit={postRows} />
                   {textResult && (
                     <Alert variant={textResult.skipped > 0 ? "destructive" : "default"}>
                       <AlertTitle>
-                        Đã nạp {textResult.ready} mẫu{textResult.skipped > 0 ? `, bỏ qua ${textResult.skipped} dòng` : ""}
+                        Đã nạp {textResult.ready} câu{textResult.skipped > 0 ? `, bỏ qua ${textResult.skipped} dòng` : ""}
                       </AlertTitle>
                       {textResult.errors.length > 0 && (
                         <AlertDescription>
@@ -565,7 +560,7 @@ export function DataTab({ project: p }: { project: Project }) {
                   {textResult && (
                     <Alert variant={textResult.skipped > 0 ? "destructive" : "default"}>
                       <AlertTitle>
-                        Đã nạp {textResult.ready} mẫu{textResult.skipped > 0 ? `, bỏ qua ${textResult.skipped} dòng` : ""}
+                        Đã nạp {textResult.ready} câu{textResult.skipped > 0 ? `, bỏ qua ${textResult.skipped} dòng` : ""}
                       </AlertTitle>
                       {textResult.errors.length > 0 && (
                         <AlertDescription>
@@ -639,10 +634,10 @@ export function DataTab({ project: p }: { project: Project }) {
                   <StatusBadge entry={["Đang xử lý " + (st?.processing ?? 0), "info"]} />
                   <StatusBadge entry={["Đã xử lý " + (st?.ready ?? 0), "success"]} />
                   {(st?.failed ?? 0) > 0 && <StatusBadge entry={["Lỗi " + st!.failed, "danger"]} />}
-                  {(st?.preparingVideo ?? 0) > 0 && <StatusBadge entry={["Video đang chuẩn bị " + st!.preparingVideo, "info"]} />}
+                  {(st?.skippedDuplicates ?? 0) > 0 && <span className="text-xs text-muted-foreground">Đã bỏ qua {st!.skippedDuplicates} file trùng nội dung với câu đã có</span>}
                   {draft && ((st?.failed ?? 0) > 0 || (st?.zipImports ?? []).some((z) => z.status === "failed")) && (
                     <Button variant="ghost" size="sm" className="ml-auto" onClick={() => void removeFailed()}>
-                      <Trash2 /> Xoá mẫu lỗi
+                      <Trash2 /> Xoá câu lỗi
                     </Button>
                   )}
                 </div>
@@ -659,7 +654,7 @@ export function DataTab({ project: p }: { project: Project }) {
                 {allRows.slice(0, 300).map((r) => (
                   <UploadRow key={r.uid} r={r} />
                 ))}
-                {allRows.length > 300 && <li className="text-center text-xs text-muted-foreground">…và {allRows.length - 300} file nữa (xem ở danh sách mẫu bên dưới).</li>}
+                {allRows.length > 300 && <li className="text-center text-xs text-muted-foreground">…và {allRows.length - 300} file nữa (xem ở danh sách câu bên dưới).</li>}
               </ul>
             )}
           </CardContent>
@@ -668,10 +663,10 @@ export function DataTab({ project: p }: { project: Project }) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Mẫu ({samples.data?.total ?? 0})</CardTitle>
+          <CardTitle>Câu ({samples.data?.total ?? 0})</CardTitle>
           <CardDescription>
-            Bản gốc, không có watermark. Mẫu chưa xử lý xong hoặc lỗi hiện kèm trạng thái. Mỗi mẫu hiện ngữ cảnh riêng (nếu có) — labeler thấy ở đầu câu,
-            phía trên câu hỏi của từng công cụ{draft ? " — bấm biểu tượng bút để đặt ngữ cảnh riêng cho từng mẫu" : ""}.
+            Bản gốc của file. Câu chưa xử lý xong hoặc lỗi hiện kèm trạng thái. Mỗi câu hiện ngữ cảnh riêng (nếu có) — người làm thấy ở đầu câu,
+            phía trên câu hỏi của từng công cụ{draft ? " — bấm biểu tượng bút để đặt ngữ cảnh riêng cho từng câu" : ""}.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -700,12 +695,6 @@ export function DataTab({ project: p }: { project: Project }) {
                         {s.metadata.width ? `${s.metadata.width}×${s.metadata.height}` : s.metadata.durationSec ? `${s.metadata.durationSec}s` : ""} {formatBytes(s.sizeBytes)}
                       </p>
                       <SampleQuestion s={s} editable={draft} onSaved={() => void qc.invalidateQueries({ queryKey: ["samples", p.id] })} projectId={p.id} />
-                      {s.ingestState === "ready" && s.mediaState === "preparing" && <p className="text-[10px] text-amber-600">Đang chuẩn bị video…</p>}
-                      {s.ingestState === "ready" && s.mediaState === "failed" && (
-                        <p className="text-[10px] text-destructive" title={s.mediaError ?? undefined}>
-                          Video hỏng, không xử lý được
-                        </p>
-                      )}
                     </div>
                   ))}
                 </div>

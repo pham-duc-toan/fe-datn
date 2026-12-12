@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Empty } from "@/components/common/states";
 import { FeedCard } from "@/components/feed/feed-card";
 import { api } from "@/lib/api";
+import { KHOA_FEED } from "@/lib/feed-cache";
 import { ghiHienThe, guiNgay, khongQuanTam } from "@/lib/reco-events";
 import type { FeedCard as Card, FeedPage } from "@/lib/types";
 
@@ -24,7 +25,7 @@ export type The = { c: Card; requestId: string | null; sessionId: string | null 
  */
 export function useFeed(order: "for_you" | "newest" | "liked") {
   return useInfiniteQuery({
-    queryKey: ["feed", order],
+    queryKey: [KHOA_FEED, order],
     queryFn: async ({ pageParam }) => {
       if (!pageParam) await guiNgay();
       return api<FeedPage>("/projects/feed", { query: { pageSize: TRANG, cursor: pageParam ?? undefined, order: order === "for_you" ? undefined : order } });

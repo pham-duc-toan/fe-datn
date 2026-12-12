@@ -3,13 +3,13 @@
 import Script from "next/script";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
-import { ExternalLink, Flag, Loader2, Lock, ShieldAlert, ShieldCheck, Tags, Timer, TriangleAlert } from "lucide-react";
+import { ExternalLink, Loader2, Lock, ShieldAlert, ShieldCheck, Tags, Timer, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { ActionDialog } from "@/components/common/action-dialog";
 import { Workspace } from "@/components/labeling/workspace";
+import { viewerCodeCuaKhach } from "@/components/protect/khung-bao-ve";
 import { buildPayload } from "@/components/labeling/schema";
 import { api, ApiError } from "@/lib/api";
 import { API_URL } from "@/lib/config";
@@ -26,21 +26,20 @@ type GatePage = {
   maxFailsBeforeBlock: number;
   blockSeconds: number;
 };
-/** Kết quả nộp: đạt → link đích; trượt → link KHÁC (link cũ bị khoá với IP này) hoặc bị chặn IP. */
+/** Kết quả nộp: đạt → link đích; trượt → còn lượt thử (làm bài khác cùng link) hoặc bị chặn IP. */
 type SubmitResult = {
   passed: boolean;
   redirectUrl: string | null;
   failCount?: number | null;
   failLimit?: number | null;
+  attemptsLeft?: number | null;
   blocked?: boolean;
   blockedUntil?: string | null;
-  nextLinkUrl?: string | null;
 };
 /** Màn thông báo sau khi trượt / bị chặn. */
 type Failure =
-  | { kind: "failed"; failCount: number; failLimit: number; nextLinkUrl: string | null }
+  | { kind: "failed"; attemptsLeft: number }
   | { kind: "blocked"; until: string | null }
-  | { kind: "linkLocked" }
   | { kind: "outOfQuota"; message: string };
 
 function formatDuration(seconds: number): string {
@@ -76,18 +75,16 @@ export default function GatePage() {
   const [redirect, setRedirect] = useState<string | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [tsReady, setTsReady] = useState(false);
+  /** Tăng mỗi lần "Làm bài khác" để vẽ lại ô Turnstile (token chỉ dùng được một lần). */
+  const [tsRound, setTsRound] = useState(0);
   const tsRef = useRef<HTMLDivElement>(null);
   const tsWidget = useRef<string | null>(null);
 
-  /** IP bị chặn / link đã khoá với IP này → màn thông báo riêng thay vì dòng lỗi nhỏ. */
+  /** IP bị chặn → màn thông báo riêng thay vì dòng lỗi nhỏ. */
   const handleBlock = useCallback((e: unknown): boolean => {
     if (!(e instanceof ApiError)) return false;
     if (e.code === "ip_bi_chan") {
       setFailure({ kind: "blocked", until: typeof e.data.blockedUntil === "string" ? e.data.blockedUntil : null });
-      return true;
-    }
-    if (e.code === "link_da_truot") {
-      setFailure({ kind: "linkLocked" });
       return true;
     }
     // Không dự án nào phục vụ được: không có link đích (kiến trúc 3.53).
@@ -124,7 +121,7 @@ export default function GatePage() {
   useEffect(() => {
     if (!page?.turnstileEnabled || !tsReady || !tsRef.current || !window.turnstile || tsWidget.current) return;
     tsWidget.current = window.turnstile.render(tsRef.current, { sitekey: page.turnstileSiteKey, callback: (t) => setToken(t) });
-  }, [page, tsReady]);
+  }, [page, tsReady, tsRound]);
 
   const start = useCallback(async () => {
     setBusy(true);
@@ -154,14 +151,11 @@ export default function GatePage() {
       const r = await api<SubmitResult>(`/g/sessions/${session.sessionId}/submit`, { method: "POST", auth: false, body: { answers: body } });
       if (r.passed && r.redirectUrl) setRedirect(r.redirectUrl.startsWith("http") ? r.redirectUrl : API_URL + r.redirectUrl);
       else {
-        // Trượt: không làm lại link cũ. Bị chặn IP, hoặc được chuyển sang link khác.
+        // Trượt: bị chặn IP, hoặc còn lượt thì làm bài khác cùng link.
         setSession(null);
         setAnswers({});
-        setFailure(
-          r.blocked
-            ? { kind: "blocked", until: r.blockedUntil ?? null }
-            : { kind: "failed", failCount: r.failCount ?? 1, failLimit: r.failLimit ?? page?.maxFailsBeforeBlock ?? 3, nextLinkUrl: r.nextLinkUrl ?? null },
-        );
+        const left = r.attemptsLeft ?? Math.max(0, (r.failLimit ?? page?.maxFailsBeforeBlock ?? 3) - (r.failCount ?? 1));
+        setFailure(r.blocked || left <= 0 ? { kind: "blocked", until: r.blockedUntil ?? null } : { kind: "failed", attemptsLeft: left });
       }
     } catch (e) {
       if (e instanceof ApiError && e.status === 410) {
@@ -170,6 +164,27 @@ export default function GatePage() {
       } else if (!handleBlock(e)) setError(errorMessage(e));
     } finally {
       setBusy(false);
+    }
+  }
+
+  /** "Làm bài khác": mở phiên mới CÙNG link (token Turnstile mới; mật khẩu giữ nguyên). */
+  function retry() {
+    if (!page) return;
+    setFailure(null);
+    setSession(null);
+    setAnswers({});
+    setError(null);
+    tsWidget.current = null;
+    setToken(page.turnstileEnabled ? null : "");
+    setTsRound((n) => n + 1);
+    if (!page.turnstileEnabled && !page.requiresPassword) {
+      setBusy(true);
+      api<Session>(`/g/${encodeURIComponent(code)}/sessions`, { method: "POST", auth: false, body: {} })
+        .then((s) => setSession(s))
+        .catch((e) => {
+          if (!handleBlock(e)) setError(errorMessage(e));
+        })
+        .finally(() => setBusy(false));
     }
   }
 
@@ -198,7 +213,7 @@ export default function GatePage() {
             <Loader2 className="size-6 animate-spin text-muted-foreground" />
           </div>
         ) : failure ? (
-          <FailureCard failure={failure} page={page} />
+          <FailureCard failure={failure} page={page} busy={busy} onRetry={retry} />
         ) : redirect ? (
           <Card className="text-center">
             <CardHeader>
@@ -255,6 +270,7 @@ export default function GatePage() {
                       schema={session.labelSchema!}
                       modality={q.modality}
                       fileUrl={q.fileUrl}
+                      protect={{ viewerCode: viewerCodeCuaKhach(session.sessionId) }}
                       content={q.content}
                       question={q.question}
                       metadata={q.metadata}
@@ -276,21 +292,6 @@ export default function GatePage() {
             </Button>
           </div>
         )}
-        {page && (
-          <div className="mt-8 text-center">
-            <ActionDialog
-              trigger={
-                <Button variant="ghost" size="sm" className="text-muted-foreground">
-                  <Flag /> Báo cáo link vi phạm
-                </Button>
-              }
-              title="Báo cáo link"
-              fields={[{ name: "reason", label: "Lý do", type: "textarea", required: true }]}
-              successMessage="Đã gửi báo cáo, cảm ơn bạn"
-              onConfirm={(v) => api(`/links/r/${encodeURIComponent(code)}/report`, { method: "POST", auth: false, body: { reason: v.reason } })}
-            />
-          </div>
-        )}
       </div>
     </div>
   );
@@ -303,35 +304,22 @@ function FailWarning({ page }: { page: GatePage }) {
       <TriangleAlert />
       <AlertTitle>Đọc kỹ trước khi trả lời</AlertTitle>
       <AlertDescription>
-        Trong các câu có câu kiểm tra. Trả lời chưa đạt thì link này bị khoá với bạn và bạn phải sang link khác; trượt {page.maxFailsBeforeBlock} lần thì IP của bạn bị chặn {formatDuration(page.blockSeconds)}.
+        Trong các câu có câu kiểm tra. Trả lời chưa đạt thì bạn được làm bài khác; trượt {page.maxFailsBeforeBlock} lần thì IP của bạn bị chặn {formatDuration(page.blockSeconds)}.
       </AlertDescription>
     </Alert>
   );
 }
 
-function FailureCard({ failure, page }: { failure: Failure; page: GatePage }) {
-  const [left, setLeft] = useState(5);
-  const next = failure.kind === "failed" ? failure.nextLinkUrl : null;
-
-  // Có link khác thì tự chuyển sau vài giây (vẫn có nút bấm ngay).
-  useEffect(() => {
-    if (!next) return;
-    const h = setInterval(() => setLeft((x) => x - 1), 1000);
-    return () => clearInterval(h);
-  }, [next]);
-  useEffect(() => {
-    if (next && left <= 0) window.location.href = next;
-  }, [left, next]);
-
+function FailureCard({ failure, page, busy, onRetry }: { failure: Failure; page: GatePage; busy: boolean; onRetry: () => void }) {
   if (failure.kind === "blocked")
     return (
       <Card className="border-destructive/40">
         <CardHeader className="text-center">
           <ShieldAlert className="mx-auto size-10 text-destructive" />
-          <CardTitle>IP của bạn tạm thời bị chặn</CardTitle>
+          <CardTitle>Bạn tạm thời bị chặn</CardTitle>
           <CardDescription>
             Bạn đã trả lời chưa đạt {page.maxFailsBeforeBlock} lần.{" "}
-            {failure.until ? `Thử lại sau ${new Date(failure.until).toLocaleString("vi-VN")}.` : `Thử lại sau ${formatDuration(page.blockSeconds)}.`}
+            {failure.until ? `Có thể thử lại sau ${new Date(failure.until).toLocaleString("vi-VN")}.` : `Có thể thử lại sau ${formatDuration(page.blockSeconds)}.`}
           </CardDescription>
         </CardHeader>
       </Card>
@@ -348,38 +336,17 @@ function FailureCard({ failure, page }: { failure: Failure; page: GatePage }) {
       </Card>
     );
 
-  if (failure.kind === "linkLocked")
-    return (
-      <Card className="border-amber-300">
-        <CardHeader className="text-center">
-          <TriangleAlert className="mx-auto size-10 text-amber-600" />
-          <CardTitle>Bạn đã trả lời chưa đạt ở link này</CardTitle>
-          <CardDescription>Không làm lại được link này. Hãy mở link khác.</CardDescription>
-        </CardHeader>
-      </Card>
-    );
-
-  const remaining = Math.max(0, failure.failLimit - failure.failCount);
   return (
     <Card className="border-amber-300">
       <CardHeader className="text-center">
         <TriangleAlert className="mx-auto size-10 text-amber-600" />
-        <CardTitle>Trả lời chưa chính xác</CardTitle>
-        <CardDescription>
-          Bạn đã trượt {failure.failCount}/{failure.failLimit} lần. Còn {remaining} lần nữa IP của bạn bị chặn {formatDuration(page.blockSeconds)}. Link này đã khoá với bạn.
-        </CardDescription>
+        <CardTitle>Chưa đạt — còn {failure.attemptsLeft} lần thử</CardTitle>
+        <CardDescription>Hết lượt thử bạn sẽ bị chặn tạm {formatDuration(page.blockSeconds)}.</CardDescription>
       </CardHeader>
       <CardContent className="text-center">
-        {next ? (
-          <>
-            <p className="mb-3 text-sm text-muted-foreground">Hệ thống chuyển bạn sang link khác sau {Math.max(0, left)} giây…</p>
-            <Button size="lg" onClick={() => (window.location.href = next)}>
-              <ExternalLink /> Sang link khác ngay
-            </Button>
-          </>
-        ) : (
-          <p className="text-sm text-muted-foreground">Hiện chưa có link khác để làm. Hãy mở một link khác hoặc quay lại sau.</p>
-        )}
+        <Button size="lg" onClick={onRetry} disabled={busy}>
+          {busy && <Loader2 className="animate-spin" />} Làm bài khác
+        </Button>
       </CardContent>
     </Card>
   );

@@ -40,7 +40,7 @@ function DepositForm() {
 
   // Lệnh đang theo dõi: cổng thử nghiệm mở tab riêng, chuyển khoản chờ admin — hỏi lại trạng thái.
   useEffect(() => {
-    if (!intent || ["succeeded", "failed", "rejected", "expired"].includes(intent.status)) return;
+    if (!intent || ["succeeded", "failed", "rejected"].includes(intent.status)) return;
     const h = setInterval(async () => {
       try {
         const d = await api<Deposit>(`/payments/deposits/${intent.intentId}`);
@@ -116,7 +116,7 @@ function DepositForm() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              Lệnh nạp <StatusBadge entry={depositStatus(intent.status)} />
+              Lệnh nạp <StatusBadge entry={depositStatus(intent.status, intent.failureCode)} />
             </CardTitle>
             <CardDescription>
               {PROVIDER_LABEL[intent.provider] ?? intent.provider} · {formatVnd(intent.amountVnd)} · tạo {formatDateTime(intent.createdAt)}

@@ -39,11 +39,9 @@ function toolDetail(t: Tool): string {
   if (t.required === false) parts.push("không bắt buộc");
   if (t.minItems != null || t.maxItems != null) parts.push(`số lượng ${t.minItems ?? 0}–${t.maxItems ?? "∞"}`);
   if (t.maxLength) parts.push(`tối đa ${t.maxLength} ký tự`);
-  if (t.min != null || t.max != null) parts.push(`khoảng ${t.min ?? "−∞"}…${t.max ?? "∞"}${t.integer ? " (số nguyên)" : ""}${t.tolerance ? `, sai số ${t.tolerance}` : ""}`);
+  if (t.min != null || t.max != null) parts.push(`khoảng ${t.min ?? "−∞"}…${t.max ?? "∞"}${t.integer ? " (số nguyên)" : ""}`);
   if (t.allowTie) parts.push("cho phép hoà");
-  if (t.matchThreshold != null) parts.push(`ngưỡng khớp ${t.matchThreshold}`);
   if (t.attributes?.length) parts.push(`thuộc tính: ${t.attributes.map((a) => `${a.name}${a.required ? "*" : ""}`).join(", ")}`);
-  if (t.spanTool) parts.push(`đoạn nguồn: ${t.spanTool}`);
   return parts.join(" · ");
 }
 
@@ -107,10 +105,10 @@ export default function AdminProjectDetailPage() {
                         <X /> Từ chối
                       </Button>
                     }
-                    title="Từ chối dự án"
-                    description="Dự án bị huỷ, ký quỹ hoàn về người thuê."
+                    title="Từ chối — dự án về Nháp để người thuê sửa"
+                    description="Lý do bạn nhập sẽ hiện to ở đầu trang dự án của người thuê. Tiền ký quỹ hoàn về ví họ."
                     destructive
-                    fields={[{ name: "reason", label: "Lý do", type: "textarea", required: true }]}
+                    fields={[{ name: "reason", label: "Lý do từ chối (bắt buộc)", type: "textarea", required: true, placeholder: "Nói rõ cần sửa gì để người thuê sửa đúng chỗ" }]}
                     onConfirm={async (v) => {
                       await post(`/projects/${p.id}/reject`, { reason: v.reason });
                       done();
@@ -164,14 +162,14 @@ export default function AdminProjectDetailPage() {
 function ReadinessBanner({ readiness: r, status: st }: { readiness?: Readiness; status?: IngestStatus }) {
   if (!r) return null;
   const dang = st ? st.queued + st.processing : 0;
-  if (dang > 0 || r.videoPreparingCount > 0)
+  if (dang > 0)
     return (
       <Alert className="mb-4">
         <Loader2 className="animate-spin" />
         <AlertTitle>Dữ liệu còn đang xử lý</AlertTitle>
         <AlertDescription>
           {dang > 0 && `${dang} file đang xử lý. `}
-          {r.videoPreparingCount > 0 && `${r.videoPreparingCount} video đang chuẩn bị bản xem. `}Nên chờ xong rồi mới duyệt.
+          Nên chờ xong rồi mới duyệt.
         </AlertDescription>
       </Alert>
     );
@@ -376,9 +374,9 @@ function DataPanel({ p, status }: { p: Project; status?: IngestStatus }) {
         <CardTitle>Dữ liệu đã nạp</CardTitle>
         <CardDescription>
           {status
-            ? `Đã xử lý ${formatNumber(status.ready)} · chờ ${status.queued} · đang xử lý ${status.processing} · lỗi ${status.failed}${status.preparingVideo ? ` · video đang chuẩn bị ${status.preparingVideo}` : ""}.`
+            ? `Đã xử lý ${formatNumber(status.ready)} · chờ ${status.queued} · đang xử lý ${status.processing} · lỗi ${status.failed}.`
             : "Đang tải…"}{" "}
-          Bản gốc, không watermark (chỉ admin và chủ dự án xem được).
+          Bản gốc của file (chỉ admin và chủ dự án xem được).
         </CardDescription>
       </CardHeader>
       <CardContent>

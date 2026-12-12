@@ -11,6 +11,7 @@ import { initialData } from "@/components/labeling/schema";
 import { api } from "@/lib/api";
 import { describeLabel } from "@/lib/describe";
 import { cn } from "@/lib/utils";
+import { useViewerCode } from "@/components/protect/khung-bao-ve";
 import type { Attempt, AttemptQuestion, AttemptReview, ReviewResult } from "@/lib/types";
 
 type Tone = "success" | "danger" | "warning" | "muted";
@@ -87,7 +88,8 @@ function ReviewNotice({ review, onRetry }: { review: AttemptReview | undefined; 
  * Xem lại một bài đã nộp: lưới câu tô màu theo kết quả, câu đang chọn (chỉ xem) và kết quả của câu đó —
  * labeler (trang bài làm) và admin (hồ sơ gian lận) dùng chung.
  */
-export function AttemptReviewer({ attempt, graded, title }: { attempt: Attempt; graded: boolean; title?: string }) {
+export function AttemptReviewer({ attempt, graded, title, protect = false }: { attempt: Attempt; graded: boolean; title?: string; /** Trang của người làm: bọc mẫu trong khung bảo vệ (C24). Admin / người thuê không bật. */ protect?: boolean }) {
+  const viewerCode = useViewerCode();
   const qc = useQueryClient();
   const [idx, setIdx] = useState(0);
   const rv = useAttemptReview(attempt.projectId, attempt.attemptId, graded && attempt.state === "submitted");
@@ -184,13 +186,13 @@ export function AttemptReviewer({ attempt, graded, title }: { attempt: Attempt; 
             schema={attempt.labelSchema}
             modality={q.modality}
             fileUrl={q.fileUrl}
-            watermarkText={q.watermarkText}
             content={q.content}
             question={q.question}
             metadata={q.metadata}
             value={initialData(attempt.labelSchema, q.answer)}
             readOnly
             seed={q.sampleId}
+            protect={protect ? { viewerCode, prefetchUrl: attempt.questions[idx + 1]?.fileUrl } : undefined}
           />
         </>
       )}
