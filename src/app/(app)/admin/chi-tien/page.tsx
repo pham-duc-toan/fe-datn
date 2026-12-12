@@ -113,7 +113,7 @@ function PayoutTable({ items, choChuyen, onDone }: { items: Payout[]; choChuyen:
                   <ActionDialog
                     trigger={<Button size="xs"><Check /> Đã chuyển</Button>}
                     title={`Xác nhận đã chuyển ${formatVnd(x.amountVnd)}`}
-                    description="Chỉ bấm sau khi ngân hàng báo chuyển thành công. Mỗi mã giao dịch chỉ dùng cho một lệnh."
+                    description="Chỉ bấm sau khi ngân hàng báo chuyển thành công."
                     fields={[{ name: "bankTxnRef", label: "Mã giao dịch ngân hàng", placeholder: "FT26120512345", required: true }]}
                     onConfirm={async (v) => { await post(`/payments/admin/payouts/${x.id}/paid`, { bankTxnRef: v.bankTxnRef }); onDone(); }}
                     successMessage="Đã ghi nhận chuyển tiền — người nhận sẽ được báo"
@@ -121,7 +121,6 @@ function PayoutTable({ items, choChuyen, onDone }: { items: Payout[]; choChuyen:
                   <ActionDialog
                     trigger={<Button size="xs" variant="outline"><X /> Không chuyển</Button>}
                     title={`Không chuyển — hoàn ${formatVnd(x.amountVnd)} về ví người rút`}
-                    description="Toàn bộ số tiền về lại ví người rút ngay."
                     destructive
                     confirmLabel="Không chuyển"
                     fields={[
@@ -131,7 +130,7 @@ function PayoutTable({ items, choChuyen, onDone }: { items: Payout[]; choChuyen:
                         type: "textarea",
                         required: true,
                         placeholder: "Số tài khoản không tồn tại",
-                        hint: "Người rút sẽ đọc lý do này trong thông báo — hãy viết bằng lời đơn giản, dễ hiểu.",
+                        hint: "Người rút đọc được lý do này.",
                       },
                     ]}
                     onConfirm={async (v) => { await post(`/payments/admin/payouts/${x.id}/fail`, { reason: v.reason }); onDone(); }}
@@ -176,7 +175,6 @@ export default function AdminPayoutsPage() {
     <>
       <PageHeader
         title="Chi tiền rút"
-        description="Lệnh rút đã duyệt chờ bạn chuyển khoản. Chuyển đúng số tiền tới tài khoản người nhận ở ngân hàng, rồi bấm “Đã chuyển” kèm mã giao dịch. Không chuyển được (sai số tài khoản…) thì bấm “Không chuyển” — tiền tự về lại ví người rút và họ đọc được lý do bạn ghi."
         actions={
           <div className="flex flex-wrap items-center gap-4">
             <label className="flex items-center gap-2 text-sm">

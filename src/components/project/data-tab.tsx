@@ -182,7 +182,7 @@ function SampleQuestion({ s, editable, onSaved, projectId }: { s: Sample; editab
             </button>
           }
           title="Ngữ cảnh riêng của câu"
-          description="Tuỳ chọn — hiện ở đầu câu, phía trên nội dung. Không thay câu hỏi của công cụ. Bỏ trống để xoá."
+          description="Hiện ở đầu câu. Bỏ trống để xoá."
           fields={[{ name: "question", label: "Ngữ cảnh / câu hỏi riêng", type: "textarea", defaultValue: s.question ?? "", placeholder: "vd: Có bao nhiêu người trong ảnh?" }]}
           confirmLabel="Lưu"
           successMessage="Đã lưu ngữ cảnh"
@@ -466,7 +466,6 @@ export function DataTab({ project: p }: { project: Project }) {
         <Card>
           <CardHeader>
             <CardTitle>Nạp dữ liệu</CardTitle>
-            <CardDescription>Mỗi file (hoặc dòng) thành một câu trong bài của người làm khi dự án chạy. File lỗi được báo riêng, không làm hỏng các file còn lại; file trùng nội dung với câu đã có thì được bỏ qua.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <Tabs defaultValue={isFile ? "files" : "manual"}>
@@ -479,7 +478,7 @@ export function DataTab({ project: p }: { project: Project }) {
               </TabsList>
               {isFile && (
                 <TabsContent value="files" className="space-y-2 pt-3">
-                  <p className="text-sm text-muted-foreground">Mỗi file ≤ 5 GB. Đuôi cho phép: {ACCEPT[p.modality]}. File được đẩy thẳng lên kho; sau đó hệ thống xử lý từng file (đọc, đo thông tin, báo file hỏng, bỏ file trùng nội dung).</p>
+                  <p className="text-sm text-muted-foreground">Mỗi file ≤ 5 GB. Đuôi cho phép: {ACCEPT[p.modality]}.</p>
                   <label className={busy ? "pointer-events-none opacity-50" : ""}>
                     <input
                       type="file"
@@ -500,7 +499,7 @@ export function DataTab({ project: p }: { project: Project }) {
               )}
               {p.modality === "image" && (
                 <TabsContent value="zip" className="space-y-2 pt-3">
-                  <p className="text-sm text-muted-foreground">Chỉ nhận jpg / png / webp trong ZIP (≤ 200 MB); ảnh trùng nội dung bị bỏ. ZIP được đẩy thẳng lên kho rồi hệ thống giải nén, kiểm tra từng ảnh ở chế độ nền — có thể rời trang trong lúc chờ.</p>
+                  <p className="text-sm text-muted-foreground">Chỉ nhận jpg / png / webp trong ZIP (≤ 200 MB). Có thể rời trang trong lúc chờ xử lý.</p>
                   <label className={busy ? "pointer-events-none opacity-50" : ""}>
                     <input
                       type="file"
@@ -521,7 +520,7 @@ export function DataTab({ project: p }: { project: Project }) {
               {!isFile && (
                 <TabsContent value="manual" className="space-y-2 pt-3">
                   <p className="text-sm text-muted-foreground">
-                    Điền từng câu vào ô bên dưới — không cần biết JSON. Có nhiều câu sẵn trong file thì dùng tab “Dán JSONL”. Văn bản được nạp ngay, không phải chờ.
+                    Có nhiều câu sẵn trong file thì dùng tab “Dán JSONL”.
                   </p>
                   <ManualRows modality={p.modality} busy={busy} onSubmit={postRows} />
                   {textResult && (
@@ -545,7 +544,7 @@ export function DataTab({ project: p }: { project: Project }) {
               {!isFile && (
                 <TabsContent value="rows" className="space-y-2 pt-3">
                   <p className="text-sm text-muted-foreground">
-                    Mỗi dòng một JSON: <code className="text-xs">{ROW_HINT[p.modality]}</code>. Nhiều hơn 1.000 dòng sẽ tự chia thành nhiều lần gửi. Văn bản được nạp ngay, không phải chờ.
+                    Mỗi dòng một JSON: <code className="text-xs">{ROW_HINT[p.modality]}</code>.
                   </p>
                   <Textarea rows={8} className="font-mono text-xs" value={text} onChange={(e) => setText(e.target.value)} placeholder={ROW_HINT[p.modality]} />
                   <div className="flex gap-2">
@@ -597,7 +596,7 @@ export function DataTab({ project: p }: { project: Project }) {
                           </Field>
                         ))}
                       </div>
-                      <p className="text-xs text-muted-foreground">Khoá bí mật chỉ dùng một lần để liệt kê file và ký link tải — không được lưu lại.</p>
+                      <p className="text-xs text-muted-foreground">Khoá bí mật chỉ dùng một lần, không được lưu lại.</p>
                       <Button disabled={busy || !s3.bucket} onClick={() => void importSource({ source: "s3", s3: { ...s3, endpoint: s3.endpoint || null } })}>
                         <CloudDownload /> Nhập từ S3
                       </Button>
@@ -623,7 +622,7 @@ export function DataTab({ project: p }: { project: Project }) {
           <CardHeader>
             <CardTitle>Tiến trình xử lý</CardTitle>
             <CardDescription>
-              Mỗi file đi qua: đang upload → đã upload, chờ xử lý → đang xử lý file → đã xử lý. Chỉ file đã xử lý mới thành câu hỏi trong bài.
+              Chỉ file đã xử lý mới thành câu hỏi trong bài.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -664,10 +663,6 @@ export function DataTab({ project: p }: { project: Project }) {
       <Card>
         <CardHeader>
           <CardTitle>Câu ({samples.data?.total ?? 0})</CardTitle>
-          <CardDescription>
-            Bản gốc của file. Câu chưa xử lý xong hoặc lỗi hiện kèm trạng thái. Mỗi câu hiện ngữ cảnh riêng (nếu có) — người làm thấy ở đầu câu,
-            phía trên câu hỏi của từng công cụ{draft ? " — bấm biểu tượng bút để đặt ngữ cảnh riêng cho từng câu" : ""}.
-          </CardDescription>
         </CardHeader>
         <CardContent>
           <QueryState query={samples} empty={(d) => d.items.length === 0}>

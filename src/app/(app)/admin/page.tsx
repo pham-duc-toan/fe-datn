@@ -100,7 +100,7 @@ export default function AdminHome() {
         description={
           o
             ? o.aggregatedThrough
-              ? `Dữ liệu tổng hợp tới hết ngày ${formatDate(o.aggregatedThrough)} (không tính hôm nay).`
+              ? `Số liệu tới hết ngày ${formatDate(o.aggregatedThrough)}.`
               : "Chưa có ngày nào được tổng hợp."
             : undefined
         }
@@ -132,7 +132,7 @@ export default function AdminHome() {
             {conThieu === 1
               ? `ngày ${formatDate(o.latestDay)}`
               : `từ ${formatDate(congNgay(o.aggregatedThrough, 1))} đến ${formatDate(o.latestDay)}`}
-            ). Hệ thống tự tổng hợp lúc 00:00 và thử lại khi số liệu chưa đủ; bấm “Tổng hợp ngay” để làm ngay.
+            ). Bấm “Tổng hợp ngay” để cập nhật.
           </AlertDescription>
         </Alert>
       )}

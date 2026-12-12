@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, Ticket } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/common/page-header";
 import { ConsentBox, type Consent } from "@/components/project/consent-box";
@@ -31,14 +31,13 @@ export default function JoinByCodePage() {
 
   return (
     <>
-      <PageHeader title="Tham gia bằng mã mời" description="Mã mời do chủ dự án chia sẻ — vào được cả dự án riêng tư." />
+      <PageHeader title="Tham gia bằng mã mời" />
       <div className="max-w-xl space-y-4">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Ticket className="size-5" /> Nhập mã
             </CardTitle>
-            <CardDescription>Gõ chữ thường, có gạch hay khoảng trắng đều được.</CardDescription>
           </CardHeader>
           <CardContent>
             <form
@@ -75,7 +74,7 @@ export default function JoinByCodePage() {
         {preview && (
           <ConsentBox
             terms={preview.terms}
-            description={`Dự án “${preview.projectName}” yêu cầu đọc và đồng ý điều khoản trước khi tham gia. Đồng ý được ghi lại cùng phiên bản văn bản.`}
+            description={`Dự án “${preview.projectName}” yêu cầu bạn đồng ý điều khoản trước khi tham gia.`}
             submitLabel="Đồng ý và tham gia"
             onSubmit={join}
           />

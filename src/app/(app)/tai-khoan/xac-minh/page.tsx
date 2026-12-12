@@ -67,14 +67,14 @@ function IdentityForm({ v }: { v: IdentityVerification }) {
 
   return (
     <>
-      <PageHeader title="Xác minh danh tính" description="Một số dự án (nội dung nhạy cảm, dữ liệu cần bảo mật) chỉ nhận người đã xác minh và đủ tuổi." />
+      <PageHeader title="Xác minh danh tính" description="Một số dự án chỉ nhận người đã xác minh và đủ tuổi." />
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               Thông tin giấy tờ <StatusBadge entry={verifyStatus(v.status)} />
             </CardTitle>
-            <CardDescription>Số giấy tờ được mã hoá; chỉ hiện 4 số cuối. Mỗi giấy tờ chỉ xác minh được cho một tài khoản.</CardDescription>
+            <CardDescription>Chỉ hiện 4 số cuối. Mỗi giấy tờ chỉ xác minh được cho một tài khoản.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {v.status === "rejected" && v.rejectReason && (

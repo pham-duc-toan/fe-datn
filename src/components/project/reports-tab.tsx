@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ActionDialog } from "@/components/common/action-dialog";
@@ -64,9 +64,6 @@ export function ReportsTab({ project: p }: { project: Project }) {
       <CardHeader className="flex flex-row items-start justify-between">
         <div>
           <CardTitle>Câu hỏi bị báo lỗi</CardTitle>
-          <CardDescription>
-            Người làm báo câu hỏng hoặc khó hiểu. Chỉ bạn quyết định: “Không sao” giữ câu lại, “Loại câu” bỏ câu khỏi việc chấm và khỏi file kết quả.
-          </CardDescription>
         </div>
         <Select
           value={status}

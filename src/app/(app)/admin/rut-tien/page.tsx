@@ -30,7 +30,6 @@ export default function AdminWithdrawalsPage() {
     <>
       <PageHeader
         title="Duyệt rút tiền"
-        description="Lệnh vượt ngưỡng tự duyệt vào đây; tiền của labeler đã bị giữ. Duyệt xong, lệnh chuyển sang mục Chi tiền rút để bạn chuyển khoản. Từ chối thì tiền hoàn lại ví."
         actions={
           <Select value={state} onValueChange={(v) => { setState(v); setPage(1); }}>
             <SelectTrigger className="w-44">
@@ -93,7 +92,7 @@ export default function AdminWithdrawalsPage() {
                               >
                                 <Check /> Duyệt
                               </Button>
-                              <ActionDialog trigger={<Button size="xs" variant="outline"><X /> Từ chối</Button>} title="Từ chối lệnh rút" destructive fields={[{ name: "reason", label: "Lý do", type: "textarea", required: true }]} onConfirm={async (v) => { await post(`/ledger/admin/withdrawals/${w.id}/reject`, { reason: v.reason }); done(); }} />
+                              <ActionDialog trigger={<Button size="xs" variant="outline"><X /> Từ chối</Button>} title="Từ chối lệnh rút" description="Tiền hoàn lại ví người rút." destructive fields={[{ name: "reason", label: "Lý do", type: "textarea", required: true }]} onConfirm={async (v) => { await post(`/ledger/admin/withdrawals/${w.id}/reject`, { reason: v.reason }); done(); }} />
                             </div>
                           )}
                         </TableCell>

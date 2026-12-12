@@ -6,7 +6,7 @@ import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAx
 import { Loader2, Receipt } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { PageHeader } from "@/components/common/page-header";
@@ -116,7 +116,6 @@ export default function SpendingPage() {
     <>
       <PageHeader
         title="Thống kê chi tiêu"
-        description="Bạn đã nạp, ký quỹ, trả thưởng và hoàn về ví bao nhiêu — theo khoảng thời gian và từng dự án."
         actions={
           <Button onClick={() => void exportStatement()} disabled={!dung || quaDai || exporting}>
             {exporting ? <Loader2 className="animate-spin" /> : <Receipt />} Xuất hoá đơn
@@ -194,7 +193,7 @@ export default function SpendingPage() {
           <CardContent className="-mt-2 text-sm">
             {!range && <p className="text-muted-foreground">Chọn từ ngày và đến ngày để xem.</p>}
             {sai && <p className="text-destructive">Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.</p>}
-            {quaDai && <p className="text-destructive">Mỗi lần xuất hoá đơn tối đa 12 tháng (đến {formatDate(hanMax!)} nếu bắt đầu từ {formatDate(range!.from)}). Xem trên màn hình thì không giới hạn như vậy.</p>}
+            {quaDai && <p className="text-destructive">Mỗi lần xuất hoá đơn tối đa 12 tháng (đến {formatDate(hanMax!)} nếu bắt đầu từ {formatDate(range!.from)}).</p>}
           </CardContent>
         )}
       </Card>
@@ -204,7 +203,7 @@ export default function SpendingPage() {
           <QueryState query={summary}>
             {() => (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <StatCard label="Đã nạp" value={formatVnd(s?.depositedVnd)} hint={projectId ? "Tiền nạp không thuộc dự án nào nên luôn là 0 khi chọn một dự án" : undefined} />
+                <StatCard label="Đã nạp" value={formatVnd(s?.depositedVnd)} hint={projectId ? "Tiền nạp không tính theo dự án" : undefined} />
                 <StatCard label="Đã ký quỹ" value={formatVnd(s?.reservedVnd)} hint="Mỗi lần gửi duyệt tính một lần" />
                 <StatCard label="Đã trả thưởng cho người làm" value={formatVnd(s?.rewardPaidVnd)} />
                 <StatCard label="Đã trả cổng link" value={formatVnd(s?.gatePaidVnd)} />
@@ -216,8 +215,7 @@ export default function SpendingPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Chi theo tháng</CardTitle>
-              <CardDescription>12 tháng gần nhất{projectId ? ", riêng dự án đang chọn" : ""}: thưởng, cổng link và phí nền tảng.</CardDescription>
+              <CardTitle>Chi theo tháng (12 tháng gần nhất)</CardTitle>
             </CardHeader>
             <CardContent>
               <QueryState query={monthly}>
@@ -244,7 +242,6 @@ export default function SpendingPage() {
           <Card className="py-0">
             <CardHeader className="pt-6">
               <CardTitle>Theo dự án</CardTitle>
-              <CardDescription>Dự án mới phát sinh gần nhất xếp trước.</CardDescription>
             </CardHeader>
             <CardContent className="px-0">
               <QueryState query={projects} empty={(d) => d.items.length === 0} emptyTitle="Chưa có khoản chi nào trong khoảng này">

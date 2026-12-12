@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Briefcase, Coins, Fingerprint, PlusCircle, Star, Trophy, Wallet, Link2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { StatCard } from "@/components/common/misc";
 import { StatusBadge } from "@/components/common/status-badge";
@@ -20,12 +20,12 @@ import { ProjectName } from "@/components/labeling/label-view";
  * đang làm, doanh thu link. Trang chính của labeler là Chợ dự án (lướt feed), của người thuê là Dự án của tôi.
  */
 export function AccountSummary({ role }: { role: Role | null }) {
-  if (role !== "business" && role !== "labeler" && role !== "sharer") return null;
+  if (role !== "business" && role !== "labeler") return null;
   return (
     <div className="mb-8 space-y-8">
       {role === "business" && <BusinessHome />}
       {role === "labeler" && <LabelerHome />}
-      {(role === "labeler" || role === "sharer") && (
+      {role === "labeler" && (
         <section>
           <h2 className="mb-3 text-base font-semibold">Kiếm tiền từ link</h2>
           <LinkHome />
@@ -52,7 +52,7 @@ function BusinessHome() {
           <CardContent className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="font-medium">Bạn chưa xác minh danh tính</p>
-              <p className="text-sm text-muted-foreground">Bạn vẫn tạo dự án, nạp dữ liệu, nạp tiền được — chỉ đăng cần ảnh CCCD đã được duyệt.</p>
+              <p className="text-sm text-muted-foreground">Chỉ việc đăng dự án cần CCCD đã được duyệt.</p>
             </div>
             <Button asChild>
               <Link href="/tai-khoan/xac-minh">Gửi ảnh CCCD</Link>
@@ -64,7 +64,6 @@ function BusinessHome() {
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
             <CardTitle>Dự án gần đây</CardTitle>
-            <CardDescription>Dự án của bạn và dự án bạn là thành viên.</CardDescription>
           </div>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" asChild>
@@ -134,7 +133,6 @@ function LabelerHome() {
         <Card>
           <CardHeader>
             <CardTitle>Bài đang làm</CardTitle>
-            <CardDescription>Làm hết các câu rồi nộp cả bài trước hạn.</CardDescription>
           </CardHeader>
           <CardContent>
             {dangLam.length === 0 ? (

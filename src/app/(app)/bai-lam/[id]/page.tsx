@@ -46,7 +46,7 @@ function ResultCard({ s, freeText }: { s: AttemptSummary; freeText: boolean }) {
             <Clock className="size-5 text-muted-foreground" /> Chờ chấm
           </CardTitle>
           <CardDescription>
-            Bài được chấm một lần khi dự án đóng thu bài (hết hạn chót hoặc chủ dự án kết thúc sớm). Tiền thưởng trao cho các bài đạt giống đa số nhất, mỗi suất một bài. Bạn sẽ nhận thông báo kết quả.
+            Chấm khi dự án đóng thu bài; thưởng cho các bài giống đa số nhất.
           </CardDescription>
         </CardHeader>
         {freeText && (
@@ -72,11 +72,11 @@ function ResultCard({ s, freeText }: { s: AttemptSummary; freeText: boolean }) {
         </CardTitle>
         <CardDescription>
           {lapSuat
-            ? `Bài chưa tới ngưỡng đạt, nhưng dự án còn suất trống và bài của bạn nằm trong nhóm giống đa số nhất — đã nhận thưởng ${formatVnd(s.rewardVnd)} vào ví.`
+            ? `Chưa tới ngưỡng đạt nhưng dự án còn suất trống — đã nhận thưởng ${formatVnd(s.rewardVnd)} vào ví.`
             : thuong
             ? `Đã nhận thưởng ${formatVnd(s.rewardVnd)} vào ví.`
             : dat
-              ? "Bài đạt nhưng các suất thưởng đã được trao cho những bài đạt giống đa số hơn. Kết quả vẫn được tính vào uy tín của bạn."
+              ? "Các suất thưởng đã trao cho bài giống đa số hơn. Kết quả vẫn tính vào uy tín của bạn."
               : "Không nhận thưởng. Kết quả chấm là kết quả cuối cùng."}
         </CardDescription>
       </CardHeader>

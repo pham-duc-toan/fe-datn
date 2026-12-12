@@ -21,7 +21,6 @@ export default function DuAnDaThichPage() {
     <>
       <div className="mb-3 flex items-center justify-between gap-3">
         <h1 className="text-xl font-semibold tracking-tight">Dự án đã thích</h1>
-        <p className="hidden text-sm text-muted-foreground sm:block">Sắp hết hạn xếp trước · nhắc bạn trước hạn chót</p>
       </div>
       {q.isLoading ? (
         <Loading label="Đang tải dự án đã thích…" />
@@ -49,7 +48,7 @@ export default function DuAnDaThichPage() {
           trong={
             <Empty title="Chưa có dự án nào">
               Bấm <Heart className="inline size-4 align-text-bottom" /> trên thẻ ở{" "}
-              <Link href="/cho" className="text-primary underline">chợ dự án</Link> để lưu lại làm sau. Dự án đã nộp bài hoặc đã đóng sẽ tự ẩn khỏi đây.
+              <Link href="/cho" className="text-primary underline">chợ dự án</Link> để lưu lại làm sau.
             </Empty>
           }
         />

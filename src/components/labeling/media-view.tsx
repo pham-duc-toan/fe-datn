@@ -384,7 +384,7 @@ export default function MediaView(p: Props) {
       {activeSeg && !readOnly && <p className="text-xs text-muted-foreground">Kéo trên thanh thời gian để đánh dấu đoạn, hoặc dùng nút Bắt đầu / Kết thúc khi đang nghe. Bấm một đoạn để chọn.</p>}
       {activeTrack && !readOnly && (
         <p className="text-xs text-muted-foreground">
-          Dừng ở một khung hình rồi kéo để vẽ khung = thêm keyframe cho chuỗi đang chọn (bỏ chọn để tạo chuỗi mới). Giữa hai keyframe khung được nội suy (nét đứt).
+          Dừng ở một khung hình rồi kéo để vẽ khung, thêm keyframe cho chuỗi đang chọn (bỏ chọn để tạo chuỗi mới).
         </p>
       )}
       <TrackHelpers {...p} t={t} seek={seek} />

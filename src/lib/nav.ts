@@ -13,7 +13,7 @@ export type NavItem = { href: string; label: string; icon: LucideIcon; exact?: b
  */
 export type NavGroup = { title?: string; items: NavItem[]; collapsed?: boolean };
 
-/** Nhóm "Kiếm tiền từ link" — labeler (và tài khoản cũ "sharer"), không phải vai trò riêng. */
+/** Nhóm "Kiếm tiền từ link" — của labeler. */
 const LINK_GROUP: NavGroup = {
   title: "Kiếm tiền từ link",
   items: [
@@ -69,16 +69,6 @@ export const NAV: Record<Role, NavGroup[]> = {
     },
     LINK_GROUP,
   ],
-  // Tài khoản cũ đăng ký với vai trò "sharer" (nay không còn là vai trò).
-  sharer: [
-    {
-      items: [
-        { href: "/tai-khoan/ho-so", label: "Thông tin cá nhân", icon: BadgeCheck },
-        { href: "/vi", label: "Ví & rút tiền", icon: Wallet },
-      ],
-    },
-    LINK_GROUP,
-  ],
   admin: [
     { items: [{ href: "/admin", label: "Tổng quan", icon: Home, exact: true }] },
     {
@@ -130,7 +120,6 @@ export const NAV: Record<Role, NavGroup[]> = {
 export function trangChu(role: Role | null): string {
   if (role === "admin") return "/admin";
   if (role === "business") return "/du-an";
-  if (role === "sharer") return "/link";
   return "/cho";
 }
 

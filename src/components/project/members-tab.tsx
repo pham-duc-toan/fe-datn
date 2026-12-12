@@ -202,9 +202,7 @@ export function MembersTab({ project: p }: { project: Project }) {
         <CardHeader>
           <CardTitle>Thành viên ({members.data?.length ?? 0})</CardTitle>
           <CardDescription>
-            {blockVoidsWork
-              ? "Chặn một người thì mọi bài của họ trong dự án này bị huỷ ngay — kể cả bài đã nộp, các bài đó không được tính."
-              : "Chặn một người thì họ không còn vào được dự án này."}
+            {blockVoidsWork && "Chặn một người thì mọi bài của họ trong dự án này bị huỷ, kể cả bài đã nộp, và không được tính."}
             {!blockCap.allowed && blockCap.reason && <span className="mt-1 block text-amber-700">{blockCap.reason}</span>}
           </CardDescription>
         </CardHeader>
@@ -338,12 +336,13 @@ export function MembersTab({ project: p }: { project: Project }) {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <Field label="Username" hint="Gõ vài chữ đầu để chọn người làm gợi ý; Enter hoặc dấu phẩy để thêm nhiều người.">
+              <Field label="Username" hint="Gõ vài chữ đầu để chọn; thêm được nhiều người.">
                 <UsernamePicker multiple value={usernames} onChange={setUsernames} />
               </Field>
-              <Field label="Email" hint="Mỗi dòng hoặc cách nhau dấu phẩy">
+              <Field label="Email">
                 <Textarea
                   rows={2}
+                  placeholder="Mỗi dòng một email, hoặc cách nhau dấu phẩy"
                   value={emails}
                   onChange={(e) => setEmails(e.target.value)}
                 />
@@ -512,9 +511,6 @@ export function MembersTab({ project: p }: { project: Project }) {
           <CardHeader className="flex flex-row items-start justify-between">
             <div>
               <CardTitle>Đơn xin tham gia</CardTitle>
-              <CardDescription>
-                Cấp độ / uy tín là số hiện tại. Duyệt kiểm lại điều kiện.
-              </CardDescription>
             </div>
             <Select value={jrStatus} onValueChange={setJrStatus}>
               <SelectTrigger className="w-36">

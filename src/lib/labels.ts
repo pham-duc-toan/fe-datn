@@ -27,12 +27,10 @@ export const ROLE_LABEL: Record<string, string> = {
 };
 
 /**
- * Tên một vai trò để hiện. Chia sẻ link là chức năng của mọi tài khoản, không còn là vai trò — nên "sharer" không có trong
- * ROLE_LABEL (bộ lọc, chọn đối tượng thông báo). Tài khoản cũ còn vai trò đó (token vẫn mang) thì hiện như người gán nhãn,
- * không lộ khoá thô.
+ * Tên một vai trò để hiện (bộ lọc, chọn đối tượng thông báo). Vai trò lạ thì hiện nguyên khoá.
  */
-export const roleLabel = (r: string): string => ROLE_LABEL[r] ?? (r === "sharer" ? ROLE_LABEL.labeler : r);
-/** Danh sách tên vai trò của một tài khoản, bỏ trùng (tài khoản cũ labeler + sharer chỉ hiện một "Người gán nhãn"). */
+export const roleLabel = (r: string): string => ROLE_LABEL[r] ?? r;
+/** Danh sách tên vai trò của một tài khoản. */
 export const roleLabels = (roles: string[]): string[] => Array.from(new Set(roles.map(roleLabel)));
 
 export const MODALITY_LABEL: Record<Modality, string> = {
@@ -195,7 +193,7 @@ export const verifyStatus = (s: string | null | undefined) => pick(VERIFY_STATUS
 export function identityState(status: string | null | undefined, roles: string[]): Entry {
   if (status) return verifyStatus(status);
   if (roles.includes("business")) return ["Chưa gửi giấy tờ", "muted"];
-  if (roles.length > 0 && roles.every((r) => r === "labeler" || r === "sharer")) return ["Không cần", "muted"];
+  if (roles.length > 0 && roles.every((r) => r === "labeler")) return ["Không cần", "muted"];
   return verifyStatus(status);
 }
 
@@ -280,7 +278,7 @@ export const HISTORY_ACTION: Record<string, string> = {
 export const FRAUD_TYPE: Record<string, string> = {
   qua_nhanh: "Làm quá nhanh",
   /** Luật cũ đã bỏ (kiến trúc 3.45) — chỉ còn để hiện hồ sơ đã xử lý trước đây. */
-  mot_nhan_lien_tuc: "Chọn một lớp liên tục (luật cũ, đã bỏ)",
+  mot_nhan_lien_tuc: "Chọn một lớp liên tục",
   chung_ip: "Nhiều tài khoản chung IP",
   chung_thiet_bi: "Nhiều tài khoản chung thiết bị",
 };
@@ -296,7 +294,7 @@ export const GATE_OUTCOME: Record<string, string> = {
 
 export const EARNING_KIND: Record<string, string> = {
   projectReward: "Thưởng bài đạt",
-  annotation: "Gán nhãn (cũ)",
+  annotation: "Gán nhãn",
   gateClick: "Cổng link",
   referral: "Giới thiệu",
 };

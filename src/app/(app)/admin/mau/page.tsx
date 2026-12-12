@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Pencil, Plus, Power } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -57,7 +57,7 @@ export default function TemplatesAdminPage() {
     <>
       <PageHeader
         title="Mẫu bài toán"
-        description="Người thuê tạo dự án từ mẫu (chép tập nhãn + hướng dẫn); sửa mẫu không đổi dự án đã tạo."
+        description="Sửa mẫu không đổi dự án đã tạo."
         actions={
           <Button onClick={() => setForm(empty())}>
             <Plus /> Mẫu mới
@@ -68,7 +68,6 @@ export default function TemplatesAdminPage() {
         <Card className="mb-6">
           <CardHeader>
             <CardTitle>{form.id ? "Sửa mẫu" : "Mẫu mới"}</CardTitle>
-            <CardDescription>Tập nhãn được kiểm bằng chính bộ đọc tập nhãn của dự án.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-3 sm:grid-cols-3">

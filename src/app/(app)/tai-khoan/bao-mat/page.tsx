@@ -72,7 +72,7 @@ export default function SecurityPage() {
 
   return (
     <>
-      <PageHeader title="Bảo mật" description="Mật khẩu, xác thực hai lớp và phiên đăng nhập." />
+      <PageHeader title="Bảo mật" />
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
@@ -84,8 +84,8 @@ export default function SecurityPage() {
               <Field label="Mật khẩu hiện tại">
                 <Input type="password" required value={cur} onChange={(e) => setCur(e.target.value)} />
               </Field>
-              <Field label="Mật khẩu mới" hint="8–128 ký tự">
-                <Input type="password" required minLength={8} value={next} onChange={(e) => setNext(e.target.value)} />
+              <Field label="Mật khẩu mới">
+                <Input type="password" required minLength={8} placeholder="8–128 ký tự" value={next} onChange={(e) => setNext(e.target.value)} />
               </Field>
               <Button type="submit" disabled={busy}>
                 {busy && <Loader2 className="animate-spin" />} Đổi mật khẩu
@@ -185,13 +185,12 @@ export default function SecurityPage() {
         <Card>
           <CardHeader>
             <CardTitle>Phiên đăng nhập</CardTitle>
-            <CardDescription>Đăng xuất khỏi mọi thiết bị, kể cả thiết bị này.</CardDescription>
           </CardHeader>
           <CardContent>
             <ActionDialog
               trigger={<Button variant="destructive"><LogOut /> Đăng xuất mọi nơi</Button>}
               title="Đăng xuất khỏi mọi thiết bị?"
-              description="Mọi phiên đăng nhập sẽ bị thu hồi ngay."
+              description="Kể cả thiết bị này."
               destructive
               confirmLabel="Đăng xuất mọi nơi"
               onConfirm={async () => {

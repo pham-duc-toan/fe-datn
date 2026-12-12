@@ -20,13 +20,13 @@ type Tone = "success" | "danger" | "warning" | "muted";
 type Verdict = { label: string; tone: Tone; note: string };
 
 const RESULT: Record<ReviewResult, Verdict> = {
-  match: { label: "Giống đa số", tone: "success", note: "Câu trả lời trùng kết quả gộp của những người cùng làm câu này." },
-  mismatch: { label: "Khác đa số", tone: "danger", note: "Câu trả lời khác kết quả gộp của những người cùng làm câu này." },
+  match: { label: "Giống đa số", tone: "success", note: "Trùng với đa số người làm câu này." },
+  mismatch: { label: "Khác đa số", tone: "danger", note: "Khác với đa số người làm câu này." },
   skipped: { label: "Bỏ trống", tone: "warning", note: "Câu bỏ trống được tính là không giống đa số." },
   notCounted: {
     label: "Không tính",
     tone: "muted",
-    note: "Câu này không có đa số rõ ràng (ý kiến chia đều, quá ít người trả lời) hoặc đã bị loại khỏi dự án — không tính cho ai.",
+    note: "Câu này không có đa số rõ ràng hoặc đã bị loại khỏi dự án — không tính cho ai.",
   },
 };
 
@@ -39,13 +39,13 @@ const CELL: Record<Tone, string> = {
 
 function verdictOf(q: AttemptQuestion, review: Map<string, ReviewResult> | null): Verdict | null {
   if (q.goldCorrect === true)
-    return { label: "Câu kiểm tra · đúng", tone: "success", note: "Câu kiểm tra có đáp án chuẩn do chủ dự án đặt. Đáp án chuẩn không được công bố." };
+    return { label: "Câu kiểm tra · đúng", tone: "success", note: "Khớp đáp án chuẩn của chủ dự án (đáp án không được công bố)." };
   if (q.goldCorrect === false)
     return {
       label: "Câu kiểm tra · sai",
       tone: "danger",
       note: q.answer
-        ? "Câu kiểm tra có đáp án chuẩn do chủ dự án đặt, câu trả lời chưa khớp. Đáp án chuẩn không được công bố."
+        ? "Chưa khớp đáp án chuẩn của chủ dự án (đáp án không được công bố)."
         : "Câu kiểm tra bỏ trống được tính là sai.",
     };
   const r = review?.get(q.sampleId);
@@ -69,11 +69,11 @@ function ReviewNotice({ review, onRetry }: { review: AttemptReview | undefined; 
   if (review.state === "pending")
     return (
       <p className="flex items-center gap-2 text-xs text-muted-foreground">
-        <Loader2 className="size-3.5 animate-spin" /> Đang tính kết quả từng câu so với đa số… (tự cập nhật)
+        <Loader2 className="size-3.5 animate-spin" /> Đang tính kết quả từng câu…
       </p>
     );
   if (review.state === "archived")
-    return <p className="text-xs text-muted-foreground">Dự án đã lưu trữ — không còn kết quả giống / khác đa số của từng câu. Câu kiểm tra vẫn hiện đúng / sai.</p>;
+    return <p className="text-xs text-muted-foreground">Dự án đã lưu trữ nên không còn kết quả giống / khác đa số của từng câu.</p>;
   return (
     <p className="flex flex-wrap items-center gap-2 text-xs text-destructive">
       Chưa tính được kết quả từng câu.

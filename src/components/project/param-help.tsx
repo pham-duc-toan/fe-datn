@@ -25,8 +25,8 @@ export const PARAM_HELP = {
     shows: "Dự án công khai và cần duyệt hiện ở chợ; dự án riêng tư chỉ thành viên mới thấy.",
   },
   question: {
-    effect: "Bắt buộc trước khi đăng, mỗi công cụ một câu. Cho biết người làm dùng công cụ này để trả lời gì (vd “Khoanh tất cả xe trong ảnh”). Lưu ý cách làm (khoanh sát mép…) cũng viết luôn vào câu này.",
-    shows: "Dòng nổi bật ngay trên công cụ ở MỌI câu trong bài, ở trang dự án trong chợ và trên cổng vượt link.",
+    effect: "Mỗi công cụ một câu, bắt buộc trước khi đăng. Nói rõ người làm dùng công cụ để trả lời gì (vd “Khoanh tất cả xe trong ảnh”); lưu ý cách làm cũng viết vào đây.",
+    shows: "Dòng nổi bật trên công cụ ở mọi câu trong bài, ở trang dự án trong chợ và trên cổng vượt link.",
   },
   tools: {
     effect: "Quyết định người làm trả lời bằng cách nào (chọn lớp, vẽ khung, bôi đoạn…).",
@@ -49,7 +49,7 @@ export const PARAM_HELP = {
     shows: "“… suất” trên thẻ dự án ở chợ.",
   },
   deadline: {
-    effect: "Bắt buộc, có giới hạn số ngày tối đa của nền tảng. Không giới hạn người làm nên dự án chỉ đóng thu bài khi tới hạn chót (hoặc bạn kết thúc sớm), rồi chấm. Mỗi bài có hạn làm riêng, không quá hạn chót của dự án.",
+    effect: "Dự án nhận bài tới hạn chót (hoặc khi bạn kết thúc sớm) rồi mới chấm. Mỗi bài có hạn làm riêng, không quá hạn chót này.",
     shows: "Hạn chót ở chợ; đồng hồ đếm ngược ở trang làm bài.",
   },
   professional: {
@@ -66,11 +66,11 @@ export const PARAM_HELP = {
   },
   minLevel: {
     effect: "Người có cấp thấp hơn không vào được dự án.",
-    shows: "Chợ dự án chỉ hiện dự án người làm làm được ngay — người chưa đủ cấp không thấy dự án ở chợ.",
+    shows: "Người chưa đủ cấp không thấy dự án ở chợ.",
   },
   minReputation: {
     effect: "Người có uy tín (0–100) thấp hơn không vào được dự án.",
-    shows: "Chợ dự án chỉ hiện dự án người làm làm được ngay — người chưa đủ uy tín không thấy dự án ở chợ.",
+    shows: "Người chưa đủ uy tín không thấy dự án ở chợ.",
   },
   entranceTest: {
     effect: "Phải làm đạt bài test (dùng câu vàng mục đích “bài test”) mới được vào. Đặt số câu và điểm đạt.",
@@ -97,7 +97,7 @@ export const PARAM_HELP = {
     shows: "Labeler không thấy.",
   },
   sampleQuestion: {
-    effect: "Ngữ cảnh / câu hỏi riêng cho câu này (tuỳ chọn) — vd câu hỏi gốc của cặp câu trả lời, câu hỏi về từng ảnh. Không thay câu hỏi của công cụ. Cùng nội dung nhưng ngữ cảnh riêng khác nhau là hai câu khác nhau.",
+    effect: "Ngữ cảnh riêng cho câu này (tuỳ chọn), vd câu hỏi gốc của cặp câu trả lời. Không thay câu hỏi của công cụ.",
     shows: "Dải ngữ cảnh ở đầu câu đó, phía trên nội dung cần gán nhãn.",
   },
 } satisfies Record<string, ParamHelp>;

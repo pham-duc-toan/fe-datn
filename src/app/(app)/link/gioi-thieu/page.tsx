@@ -21,7 +21,7 @@ export default function ReferralPage() {
   const link = q.data ? `${typeof window !== "undefined" ? window.location.origin : ""}/dang-ky?ref=${q.data.code}` : "";
   return (
     <>
-      <PageHeader title="Giới thiệu bạn bè" description="Bạn nhận 10% doanh thu cổng link của người được mời (lấy từ phần nền tảng), sau khi họ tự kiếm đủ ngưỡng." />
+      <PageHeader title="Giới thiệu bạn bè" description="Bạn nhận 10% doanh thu cổng link của người được mời, sau khi họ tự kiếm đủ ngưỡng." />
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
@@ -46,7 +46,7 @@ export default function ReferralPage() {
         <Card>
           <CardHeader>
             <CardTitle>Nhập mã người giới thiệu</CardTitle>
-            <CardDescription>Chỉ tài khoản mới (trong 7 ngày kể từ đăng ký) nhập được.</CardDescription>
+            <CardDescription>Chỉ nhập được trong 7 ngày đầu sau khi đăng ký.</CardDescription>
           </CardHeader>
           <CardContent>
             {q.data?.referredBy ? (

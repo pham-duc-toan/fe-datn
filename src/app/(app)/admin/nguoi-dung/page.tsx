@@ -45,7 +45,7 @@ function UserRow({ u, done }: { u: U; done: () => void }) {
         <TableCell>
           <div className="flex justify-end gap-1">
             {u.status === "active" ? (
-              <ActionDialog trigger={<Button size="xs" variant="outline"><Ban /> Khoá</Button>} title={`Khoá ${u.displayName}?`} destructive fields={[{ name: "reason", label: "Lý do", type: "textarea", required: true }]} onConfirm={async (v) => { await post(`/users/admin/${u.userId}/block`, { reason: v.reason }); done(); }} successMessage="Đã khoá tài khoản" />
+              <ActionDialog trigger={<Button size="xs" variant="outline"><Ban /> Khoá</Button>} title={`Khoá ${u.displayName}?`} description="Đăng nhập bị chặn ngay; người bị khoá nhận email kèm lý do." destructive fields={[{ name: "reason", label: "Lý do", type: "textarea", required: true }]} onConfirm={async (v) => { await post(`/users/admin/${u.userId}/block`, { reason: v.reason }); done(); }} successMessage="Đã khoá tài khoản" />
             ) : (
               <Button
                 size="xs"
@@ -97,7 +97,7 @@ function ViewerCodeLookup({ done }: { done: () => void }) {
     <Card className="mb-4">
       <CardHeader>
         <CardTitle className="text-base">Tra mã người xem</CardTitle>
-        <CardDescription>Mã in mờ trên ảnh chụp màn hình bị lộ — nhập để biết ai đã chụp. Chỉ tra được mã của người có tài khoản; mã của khách vãng lai trên trang vượt link thì không.</CardDescription>
+        <CardDescription>Không tra được mã của khách chưa có tài khoản.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <form
@@ -139,7 +139,7 @@ export default function AdminUsersPage() {
   const done = () => void qc.invalidateQueries({ queryKey: ["admin-users"] });
   return (
     <>
-      <PageHeader title="Người dùng" description="Khoá có hiệu lực ngay: đăng nhập bị chặn, phiên đang dùng bị thu hồi, người bị khoá nhận email có lý do." />
+      <PageHeader title="Người dùng" />
       <ViewerCodeLookup done={done} />
       <form
         className="mb-4 flex flex-wrap gap-2"

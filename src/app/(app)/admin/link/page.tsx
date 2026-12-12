@@ -72,7 +72,6 @@ function DisableLinkCard() {
     <Card>
       <CardHeader>
         <CardTitle>Vô hiệu hoá một link</CardTitle>
-        <CardDescription>Nhập mã link, hoặc dán cả link rút gọn (dạng .../g/mã). Link bị vô hiệu hoá ngừng hoạt động ngay.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <form
@@ -82,7 +81,7 @@ function DisableLinkCard() {
             void find();
           }}
         >
-          <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Mã link hoặc link rút gọn" />
+          <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="abc123 hoặc …/g/abc123" />
           <Button type="submit" disabled={busy || !tachMaLink(text)}>
             {busy ? <Loader2 className="animate-spin" /> : <Search />} Tìm
           </Button>
@@ -100,7 +99,7 @@ function DisableLinkCard() {
                 <StatusBadge entry={linkStatus(link.status)} />
                 {link.statusReason && <span className="ml-2 text-muted-foreground">{link.statusReason}</span>}
               </dd>
-              <dt className="text-muted-foreground">Người chia sẻ</dt>
+              <dt className="text-muted-foreground">Người tạo link</dt>
               <dd>{link.ownerId ? <UserName id={link.ownerId} /> : "—"}</dd>
               <dt className="text-muted-foreground">Ngày tạo</dt>
               <dd>{formatDateTime(link.createdAt)}</dd>
@@ -114,7 +113,7 @@ function DisableLinkCard() {
                 trigger={<Button variant="destructive" size="sm">Vô hiệu hoá</Button>}
                 title="Vô hiệu hoá link"
                 destructive
-                description="Link ngừng hoạt động ngay. Tiền đã trả cho người chia sẻ không thu hồi được."
+                description="Link ngừng hoạt động ngay. Tiền đã trả cho người tạo link không thu hồi được."
                 fields={[{ name: "reason", label: "Lý do", type: "textarea", required: true }]}
                 successMessage="Đã vô hiệu hoá link"
                 onConfirm={async (v) => {
@@ -139,7 +138,7 @@ export default function AdminLinksPage() {
 
   return (
     <>
-      <PageHeader title="Kiểm duyệt link" description="Vô hiệu hoá một link, tên miền bị chặn, giới thiệu nghi lạm dụng." />
+      <PageHeader title="Kiểm duyệt link" />
       <Tabs defaultValue={params.get("tab") ?? "vo-hieu"}>
         <TabsList>
           <TabsTrigger value="vo-hieu">Vô hiệu hoá một link</TabsTrigger>
@@ -154,11 +153,11 @@ export default function AdminLinksPage() {
             <CardHeader className="flex flex-row items-start justify-between">
               <div>
                 <CardTitle>Tên miền bị chặn</CardTitle>
-                <CardDescription>Chặn cả tên miền con và vô hiệu hoá ngay mọi link đang chạy tới đó.</CardDescription>
               </div>
               <ActionDialog
                 trigger={<Button size="sm"><Plus /> Chặn tên miền</Button>}
                 title="Chặn tên miền"
+                description="Chặn cả tên miền con và vô hiệu hoá ngay mọi link đang chạy tới đó."
                 fields={[
                   {
                     name: "domain",
@@ -226,7 +225,7 @@ export default function AdminLinksPage() {
           <Card>
             <CardHeader>
               <CardTitle>Giới thiệu bị gắn cờ</CardTitle>
-              <CardDescription>Người dùng vẫn nhập mã thành công, nhưng hoa hồng chỉ tính sau khi admin chấp nhận.</CardDescription>
+              <CardDescription>Hoa hồng chỉ tính sau khi bạn chấp nhận.</CardDescription>
             </CardHeader>
             <CardContent>
               <QueryState query={flagged} empty={(d) => d.length === 0}>

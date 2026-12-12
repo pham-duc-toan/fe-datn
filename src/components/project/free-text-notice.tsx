@@ -16,11 +16,11 @@ export function schemaToolKinds(schema: unknown): string[] {
 
 const NOI_DUNG = {
   business:
-    "Câu trả lời mở không có đáp án định sẵn nên cần thêm thời gian xử lý khi dự án kết thúc — kết quả và tiền công cho người làm sẽ có muộn hơn các dạng khác.",
+    "Câu trả lời mở không có đáp án định sẵn nên khi dự án kết thúc, kết quả và tiền công cho người làm có muộn hơn các dạng khác.",
   labeler:
-    "Dự án có câu trả lời mở: hệ thống phân tích ý nghĩa từng câu để chấm, nên khi dự án kết thúc, kết quả và tiền công của bạn sẽ có muộn hơn các dạng khác. Hãy viết đúng ý, rõ ràng — câu lạc đề hoặc gõ bừa sẽ không được tính.",
+    "Khi dự án kết thúc, kết quả và tiền công của bạn sẽ có muộn hơn các dạng khác. Hãy viết đúng ý, rõ ràng — câu lạc đề hoặc gõ bừa sẽ không được tính.",
   pending:
-    "Dự án có câu trả lời mở — hệ thống đang phân tích ngữ nghĩa từng câu trước khi chấm. Bước này lâu hơn các dạng khác; kết quả và tiền công sẽ có ngay khi phân tích xong.",
+    "Bước này lâu hơn các dạng khác; kết quả và tiền công có ngay khi phân tích xong.",
 } as const;
 
 export function FreeTextNotice({ audience, className }: { audience: keyof typeof NOI_DUNG; className?: string }) {

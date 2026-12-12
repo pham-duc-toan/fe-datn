@@ -72,8 +72,8 @@ export function GoldTab({ project: p }: { project: Project }) {
         <CardHeader>
           <CardTitle>Câu hỏi vàng ({gold.data?.length ?? 0})</CardTitle>
           <CardDescription>
-            Câu có sẵn đáp án. “Kiểm tra chất lượng”: chen vào MỌI bài làm (người làm không phân biệt được) — sai một câu là bài không đạt. “Bài test đầu vào”: dùng
-            cho bài test trước khi tham gia. Câu vàng không tính vào số câu của bài.{!editable && goldCap.reason ? ` ${goldCap.reason}` : ""}
+            “Kiểm tra chất lượng”: chen vào mọi bài làm, sai một câu là bài không đạt. “Bài test đầu vào”: dùng cho bài test trước khi tham gia. Câu vàng không tính
+            vào số câu của bài.{!editable && goldCap.reason ? ` ${goldCap.reason}` : ""}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -173,7 +173,6 @@ export function GoldTab({ project: p }: { project: Project }) {
           <CardHeader className="flex flex-row items-start justify-between">
             <div>
               <CardTitle>Đáp án cho câu {sample.originalName}</CardTitle>
-              <CardDescription>Gán nhãn như người làm sẽ làm — đáp án được kiểm như một nhãn thật.</CardDescription>
             </div>
             <Button variant="ghost" size="icon-sm" onClick={() => setSample(null)}>
               <X />

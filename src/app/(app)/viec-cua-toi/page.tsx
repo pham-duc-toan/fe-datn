@@ -83,12 +83,12 @@ export default function MyWorkPage() {
           {terms.error && <p className="text-sm text-destructive">{errorMessage(terms.error)}</p>}
         </DialogContent>
       </Dialog>
-      <PageHeader title="Bài làm của tôi" description="Mỗi dự án bạn làm một bài (cả dự án), nộp một lần, được chấm khi dự án đóng thu bài." />
+      <PageHeader title="Bài làm của tôi" />
       <div className="space-y-6">
         <Card>
           <CardHeader>
             <CardTitle>Bài làm</CardTitle>
-            <CardDescription>Thưởng trả cho cả bài khi đạt: giống đa số từ ngưỡng của dự án trở lên và không sai câu kiểm tra.</CardDescription>
+            <CardDescription>Chấm khi dự án đóng; thưởng cho bài giống đa số nhất.</CardDescription>
           </CardHeader>
           <CardContent>
             <QueryState query={attempts} empty={(d) => d.length === 0}>

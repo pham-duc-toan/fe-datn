@@ -84,7 +84,7 @@ function DepositForm() {
       <Card>
         <CardHeader>
           <CardTitle>Nạp tiền vào ví người thuê</CardTitle>
-          <CardDescription>Tiền nạp dùng để ký quỹ dự án. Hạn mức mặc định 10.000 – 500.000.000đ mỗi lần.</CardDescription>
+          <CardDescription>Tiền nạp dùng để ký quỹ dự án. Mỗi lần nạp 10.000 – 500.000.000đ.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <Field label="Số tiền (đồng)">
@@ -149,7 +149,7 @@ function DepositForm() {
                     Tôi đã chuyển khoản
                   </Button>
                 )}
-                {intent.status === "awaitingApproval" && <p className="text-muted-foreground">Admin đang đối chiếu sao kê, có thể mất vài giờ. Bạn có thể rời trang.</p>}
+                {intent.status === "awaitingApproval" && <p className="text-muted-foreground">Admin đang đối chiếu, có thể mất vài giờ.</p>}
               </>
             ) : intent.status === "pending" ? (
               <div className="space-y-2">
@@ -203,7 +203,7 @@ function WithdrawPanel({ available }: { available: number }) {
       <Card>
         <CardHeader>
           <CardTitle>Rút tiền</CardTitle>
-          <CardDescription>Khả dụng: {formatVnd(available)}. Bạn nhận đủ số tiền rút; mức rút tối thiểu do hệ thống đặt.</CardDescription>
+          <CardDescription>Khả dụng: {formatVnd(available)}. Bạn nhận đủ số tiền rút.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           <Field label="Số tiền (đồng)">
@@ -317,7 +317,6 @@ function Earnings() {
       <CardHeader className="flex flex-row flex-wrap items-end justify-between gap-3">
         <div>
           <CardTitle>Thu nhập theo ngày</CardTitle>
-          <CardDescription>Mọi khoản thu vào thẳng số dư rút được ngay khi phát sinh.</CardDescription>
         </div>
         <div className="flex items-end gap-2">
           <Field label="Từ">
@@ -360,13 +359,13 @@ export default function WalletPage() {
   const bal = useQuery({ queryKey: ["balance"], queryFn: () => api<Balance>("/ledger/me/balance") });
   const isBiz = activeRole === "business";
   // Thu nhập (thù lao nhãn, vượt link, hoa hồng) chỉ có ở labeler; tiền người thuê nạp không rút ra được.
-  const earns = roles.includes("labeler") || roles.includes("sharer");
+  const earns = roles.includes("labeler");
   const [tab, setTab] = useUrlState("tab", isBiz ? "nap-tien" : "rut-tien");
   const b = bal.data;
 
   return (
     <>
-      <PageHeader title="Ví" description="Số dư, nạp tiền, rút tiền và lịch sử giao dịch." />
+      <PageHeader title="Ví" />
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {(isBiz || roles.includes("business")) && (
           <>

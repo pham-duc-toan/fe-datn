@@ -25,7 +25,7 @@ export default function LevelPage() {
 
   return (
     <>
-      <PageHeader title="Cấp độ & bảng xếp hạng" description="Cấp tính từ số câu trong các bài đạt (kênh chuyên nghiệp) và điểm uy tín; uy tín giảm có thể xuống cấp." />
+      <PageHeader title="Cấp độ & bảng xếp hạng" description="Cấp tính từ số câu trong bài đạt và điểm uy tín; uy tín giảm thì có thể xuống cấp." />
       <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
         <QueryState query={level}>
           {(lv) => (

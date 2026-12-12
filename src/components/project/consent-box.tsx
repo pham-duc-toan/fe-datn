@@ -28,7 +28,7 @@ export function ConsentBox({ terms, onSubmit, submitLabel = "Đồng ý", descri
         <CardTitle className="flex items-center gap-2">
           <ShieldAlert className="size-5 text-amber-600" /> Điều khoản của dự án
         </CardTitle>
-        <CardDescription>{description ?? "Bạn cần đọc và đồng ý trước khi tham gia. Đồng ý được ghi lại cùng phiên bản văn bản."}</CardDescription>
+        <CardDescription>{description ?? "Bạn cần đồng ý trước khi tham gia."}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {terms.sensitiveContent && (

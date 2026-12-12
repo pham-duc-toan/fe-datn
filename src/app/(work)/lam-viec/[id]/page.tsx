@@ -61,15 +61,15 @@ const FLAG_KEY = (aid: string) => `crowd:attempt-flags:${aid}`;
 
 /** Tour giới thiệu trang làm bài và công cụ (tự mở lần đầu) — mỗi điểm dừng là một phần tử `data-tour`. */
 const TOUR: TourStep[] = [
-  { target: "danh-sach-cau", title: "Danh sách câu hỏi", body: "Bấm số để nhảy tới câu bất kỳ, làm theo thứ tự tuỳ ý. Ô xanh là câu đã trả lời, chấm vàng là câu bạn đánh dấu xem lại, viền đỏ là câu chưa hợp lệ." },
-  { target: "cau-hoi", title: "Câu hỏi của công cụ", body: "Mỗi công cụ có câu hỏi riêng, hiện nổi bật trên ô công cụ: đọc trước khi gán để biết dùng công cụ đó trả lời gì. Câu nào có dải “Về mẫu này” ở đầu thì đó là ngữ cảnh riêng của mẫu." },
-  { target: "khu-gan-nhan", title: "Khu gán nhãn", body: "Mẫu ở bên trái, các công cụ ở bên phải. Chọn lớp trên ô công cụ rồi gán lên mẫu; công cụ vẽ (khung, đa giác, điểm…) thì kéo / bấm trực tiếp trên mẫu." },
-  { target: "tap-cong-cu", title: "Tập dùng công cụ", body: "Chưa quen công cụ nào thì bấm đây để tập với dữ liệu mẫu: hướng dẫn từng bước, tự làm thử rồi chấm ngay — không ảnh hưởng bài làm. Nút báo “mới” khi dự án có công cụ bạn chưa tập." },
-  { target: "danh-dau", title: "Đánh dấu xem lại", body: "Chưa chắc câu nào thì đánh dấu để quay lại sau." },
-  { target: "bao-loi", title: "Báo lỗi câu", body: "Mẫu hỏng (không xem được, sai nội dung…) thì báo lỗi. Không bị trừ uy tín; câu bị báo sai nhiều sẽ được loại khỏi chấm." },
-  { target: "luu-nhap", title: "Nháp lưu trên máy", body: "Mọi câu trả lời tự lưu nháp ngay trên trình duyệt này. Đổi máy hoặc xoá dữ liệu trình duyệt thì mất nháp." },
-  { target: "dong-ho", title: "Thời gian còn lại", body: "Hết giờ mà chưa nộp thì bài bị huỷ. Dự án còn nhận bài thì bạn bắt đầu lại được." },
-  { target: "nop-bai", title: "Nộp cả bài", body: "Làm xong thì nộp CẢ BÀI một lần — sau khi nộp không sửa được. Câu bỏ trống bị tính là không giống đa số." },
+  { target: "danh-sach-cau", title: "Danh sách câu hỏi", body: "Bấm số để chuyển câu. Ô xanh: đã trả lời · chấm vàng: đánh dấu xem lại · viền đỏ: chưa hợp lệ." },
+  { target: "cau-hoi", title: "Câu hỏi của công cụ", body: "Đọc câu hỏi trên mỗi công cụ trước khi gán." },
+  { target: "khu-gan-nhan", title: "Khu gán nhãn", body: "Chọn lớp ở ô công cụ, hoặc kéo / bấm trực tiếp trên mẫu để vẽ." },
+  { target: "tap-cong-cu", title: "Tập dùng công cụ", body: "Chưa quen công cụ nào thì tập thử với dữ liệu mẫu, không ảnh hưởng bài làm." },
+  { target: "danh-dau", title: "Đánh dấu xem lại", body: "Chưa chắc câu nào thì đánh dấu để xem lại sau." },
+  { target: "bao-loi", title: "Báo lỗi câu", body: "Mẫu hỏng thì báo lỗi, không bị trừ uy tín." },
+  { target: "luu-nhap", title: "Nháp lưu trên máy", body: "Nháp lưu trên máy này; đổi máy hoặc xoá dữ liệu trình duyệt thì mất." },
+  { target: "dong-ho", title: "Thời gian còn lại", body: "Hết giờ mà chưa nộp thì bài bị huỷ; dự án còn nhận bài thì bạn bắt đầu lại được." },
+  { target: "nop-bai", title: "Nộp cả bài", body: "Nộp cả bài một lần, không sửa được sau khi nộp. Câu bỏ trống tính là không giống đa số." },
 ];
 
 export default function ExamPage() {
@@ -295,7 +295,6 @@ export default function ExamPage() {
             <CardTitle className="text-sm">
               Đã trả lời {answered.size}/{attempt.questions.length}
             </CardTitle>
-            <CardDescription className="text-xs">Bấm số để chuyển câu. Bài chỉ nộp một lần cho cả dự án.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="grid grid-cols-6 gap-1.5 lg:grid-cols-5">
@@ -330,7 +329,7 @@ export default function ExamPage() {
                 ? "Trình duyệt không cho lưu nháp — đừng tải lại trang trước khi nộp"
                 : savedAt
                   ? `Đã lưu nháp trên máy lúc ${new Date(savedAt).toLocaleTimeString("vi-VN")}`
-                  : "Câu trả lời lưu nháp trên máy này; nộp bài mới gửi lên"}
+                  : "Nháp lưu trên máy này; nộp bài mới gửi lên"}
             </p>
           </CardContent>
         </Card>

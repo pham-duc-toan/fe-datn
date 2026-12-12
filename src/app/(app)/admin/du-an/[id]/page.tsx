@@ -106,7 +106,7 @@ export default function AdminProjectDetailPage() {
                       </Button>
                     }
                     title="Từ chối — dự án về Nháp để người thuê sửa"
-                    description="Lý do bạn nhập sẽ hiện to ở đầu trang dự án của người thuê. Tiền ký quỹ hoàn về ví họ."
+                    description="Lý do hiện ở đầu trang dự án của người thuê; ký quỹ hoàn về ví họ."
                     destructive
                     fields={[{ name: "reason", label: "Lý do từ chối (bắt buộc)", type: "textarea", required: true, placeholder: "Nói rõ cần sửa gì để người thuê sửa đúng chỗ" }]}
                     onConfirm={async (v) => {
@@ -352,7 +352,6 @@ function SchemaPanel({ p }: { p: Project }) {
       <Card>
         <CardHeader>
           <CardTitle>Câu hỏi theo công cụ</CardTitle>
-          <CardDescription>Người làm thấy câu hỏi ngay trên từng công cụ; mẫu có ngữ cảnh riêng thì hiện thêm ở đầu câu.</CardDescription>
         </CardHeader>
         <CardContent>
           <ToolQuestions schema={p.labelSchema} />
@@ -375,8 +374,7 @@ function DataPanel({ p, status }: { p: Project; status?: IngestStatus }) {
         <CardDescription>
           {status
             ? `Đã xử lý ${formatNumber(status.ready)} · chờ ${status.queued} · đang xử lý ${status.processing} · lỗi ${status.failed}.`
-            : "Đang tải…"}{" "}
-          Bản gốc của file (chỉ admin và chủ dự án xem được).
+            : "Đang tải…"}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -413,7 +411,6 @@ function GoldPanel({ p }: { p: Project }) {
     <Card>
       <CardHeader>
         <CardTitle>Câu hỏi vàng ({gold.data?.length ?? 0})</CardTitle>
-        <CardDescription>Mẫu có sẵn đáp án đúng. “Kiểm tra chất lượng” chen vào mọi bài làm; “Bài test đầu vào” dùng cho bài test trước khi tham gia.</CardDescription>
       </CardHeader>
       <CardContent>
         <QueryState query={gold} empty={(d) => d.length === 0}>
@@ -465,7 +462,6 @@ function MembersPanel({ p }: { p: Project }) {
       <CardHeader>
         <CardTitle>Thành viên ({members.data?.length ?? 0})</CardTitle>
         <CardDescription>
-          Chủ dự án và người đã tham gia.{" "}
           <Link href={`/admin/nguoi-dung`} className="underline">
             Tra người dùng
           </Link>

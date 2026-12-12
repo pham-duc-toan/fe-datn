@@ -152,7 +152,6 @@ function XemTruocTrenCho({ p }: { p: Project }) {
         Cho người làm xem trước 1 câu trên chợ dự án
       </label>
       <p className="text-xs text-muted-foreground">
-        Hệ thống tự lấy 1 câu thật (không phải câu kiểm tra). Câu hỏi và công cụ của bài luôn hiện trên thẻ.
         Gạt là lưu ngay, đổi được cả khi dự án đang chạy.
       </p>
       {chan && <p className="text-xs text-amber-700 dark:text-amber-400">{PREVIEW_BLOCK_REASON[chan] ?? "Dự án này không cho xem trước câu."}</p>}
@@ -238,7 +237,6 @@ export function ConfigTab({ project: p }: { project: Project }) {
         <Button type="button" variant="ghost" onClick={() => setTour(true)} title="Xem lại tour giới thiệu trang cấu hình">
           <GraduationCap /> Xem lại hướng dẫn
         </Button>
-        <span className="text-xs text-muted-foreground">Bấm biểu tượng ⓘ cạnh mỗi ô để xem nó làm gì với dự án và người làm thấy ở đâu.</span>
       </div>
       {tour && (
         <SpotlightTour
@@ -290,7 +288,7 @@ export function ConfigTab({ project: p }: { project: Project }) {
 
       <SaveCard
         title="Công cụ gán nhãn"
-        description="Mỗi công cụ là một cách trả lời và BẮT BUỘC có câu hỏi riêng để người làm biết dùng nó để trả lời gì."
+        description="Mỗi công cụ bắt buộc có câu hỏi riêng."
         onSave={() => save("labelSchema", { ...schema, modality: p.modality })}
         cap={can(p, "editSchema")}
         readOnly={<ToolQuestions schema={p.labelSchema} />}
@@ -301,7 +299,7 @@ export function ConfigTab({ project: p }: { project: Project }) {
       <SaveCard
         title="Tiền thưởng và số suất"
         tour="cfg-gia"
-        description="Tiền tính cho CẢ DỰ ÁN: mỗi người làm hết các câu rồi nộp một bài. Không giới hạn số người làm: thu bài tới hạn chót (hoặc khi bạn kết thúc sớm), mỗi suất thưởng trao cho một bài đạt."
+        description="Tiền tính cho cả dự án: mỗi người làm hết các câu rồi nộp một bài; mỗi suất thưởng trao cho một bài đạt."
         cap={can(p, "editPricing")}
         readOnly={
           <KeyValue
@@ -327,13 +325,13 @@ export function ConfigTab({ project: p }: { project: Project }) {
               {gateBudget > 0 && <> + ngân sách cổng link {formatVnd(gateBudget)}</>} = <b>{formatVnd(slots * (reward + feePerPass) + gateBudget)}</b>.
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Ký quỹ chỉ tính theo số suất thưởng — người làm thêm không tốn tiền. Suất chưa có ai đạt được hoàn về ví khi dự án kết thúc. Số câu hiện tại: {rdy.data?.questionCount ?? p.questionCount} câu.
+              Người làm thêm không tốn thêm tiền. Suất chưa có ai đạt được hoàn về ví khi dự án kết thúc. Số câu hiện tại: {rdy.data?.questionCount ?? p.questionCount} câu.
             </p>
           </div>
         }
       >
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field label={<L k="reward">Tiền thưởng mỗi suất (đ)</L>} hint={lim ? `Tối thiểu ${formatVnd(lim.minRewardVnd)} — cho cả bài, không theo câu` : "Cho cả bài, không theo câu"}>
+          <Field label={<L k="reward">Tiền thưởng mỗi suất (đ)</L>} hint={lim ? `Tối thiểu ${formatVnd(lim.minRewardVnd)}` : undefined}>
             <Input type="number" min={0} value={price.rewardVnd} onChange={(e) => setPrice({ ...price, rewardVnd: e.target.value })} />
           </Field>
           <Field
@@ -386,13 +384,13 @@ export function ConfigTab({ project: p }: { project: Project }) {
               </AlertDescription>
             </Alert>
           ) : ch.allowLinkGateway ? (
-            <p className="text-xs text-muted-foreground">Cổng link trả theo từng nhãn khách vãng lai gán, với đơn giá do hệ thống quy định; tiêu trong ngân sách cổng — không đụng vào tiền thưởng của người làm. Cần câu vàng mục đích “kiểm tra chất lượng”.</p>
+            <p className="text-xs text-muted-foreground">Cổng link trả theo từng nhãn khách vãng lai gán, tiêu trong ngân sách cổng, không đụng vào tiền thưởng của người làm. Cần câu vàng “kiểm tra chất lượng”.</p>
           ) : null
         }
       >
         {ch.allowLinkGateway && (
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Đơn giá mỗi nhãn khách vãng lai" hint="Do hệ thống quy định, người thuê không đổi được. Chốt vào dự án lúc đăng.">
+            <Field label="Đơn giá mỗi nhãn khách vãng lai" hint="Do hệ thống quy định, chốt lúc đăng.">
               <div className="flex h-9 items-center rounded-md border bg-muted px-3 text-sm font-medium tabular-nums">{formatVnd(gateUnit)} / nhãn</div>
             </Field>
             <Field label={<L k="gateBudget">Ngân sách cổng link (đ)</L>} hint="Cộng vào ký quỹ">
@@ -441,8 +439,8 @@ export function ConfigTab({ project: p }: { project: Project }) {
         }
       >
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={<L k="minLevel">Cấp độ tối thiểu</L>} hint="Trống = không yêu cầu">
-            <Input type="number" min={1} max={5} value={el.minLevel} onChange={(e) => setEl({ ...el, minLevel: e.target.value })} />
+          <Field label={<L k="minLevel">Cấp độ tối thiểu</L>}>
+            <Input type="number" min={1} max={5} placeholder="Không yêu cầu" value={el.minLevel} onChange={(e) => setEl({ ...el, minLevel: e.target.value })} />
           </Field>
           <Field label={<L k="minReputation">Uy tín tối thiểu (0–100)</L>}>
             <Input type="number" min={0} max={100} value={el.minReputation} onChange={(e) => setEl({ ...el, minReputation: e.target.value })} />
@@ -466,7 +464,6 @@ export function ConfigTab({ project: p }: { project: Project }) {
       <SaveCard
         title="Bảo vệ nội dung & NDA"
         tour="cfg-bao-ve"
-        description="Dự án nhạy cảm chỉ nhận người đã xác minh danh tính và đủ tuổi, phải đồng ý cảnh báo trước; nội dung được che cho tới khi bấm hiện."
         cap={can(p, "editProtection")}
         readOnly={
           <KeyValue
@@ -495,7 +492,7 @@ export function ConfigTab({ project: p }: { project: Project }) {
           <Switch checked={prot.ndaRequired} onCheckedChange={(v) => setProt({ ...prot, ndaRequired: v, ndaText: v && !prot.ndaText.trim() ? defaultNda(name) : prot.ndaText })} /> Yêu cầu ký thoả thuận bảo mật (NDA) <HelpTip k="nda" />
         </label>
         {prot.ndaRequired && (
-          <Field label="Văn bản NDA" hint={p.ndaVersion ? `Phiên bản hiện tại: ${p.ndaVersion}. Nhập lại văn bản để lưu.` : "Người làm phải đọc và đồng ý trước khi vào dự án."}>
+          <Field label="Văn bản NDA" hint={p.ndaVersion ? `Phiên bản hiện tại: ${p.ndaVersion}. Nhập lại văn bản để lưu.` : undefined}>
             <Textarea rows={8} value={prot.ndaText} onChange={(e) => setProt({ ...prot, ndaText: e.target.value })} />
           </Field>
         )}
@@ -513,10 +510,9 @@ export function ConfigTab({ project: p }: { project: Project }) {
         </CardContent>
       </Card>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
         <SaveCard
           title={<L k="tags">Chủ đề (để gợi ý người làm)</L>}
-          description="Bộ gợi ý dùng chủ đề để đưa dự án tới người làm hay làm việc cùng loại."
           cap={can(p, "editTags")}
           readOnly={
             <KeyValue

@@ -129,7 +129,7 @@ function AttemptView({ attemptId }: { attemptId: string }) {
         ]}
       />
       <p className="text-xs text-muted-foreground">
-        Hệ thống chỉ biết thời gian của cả bài, không biết thời gian từng câu. Bấm từng ô để xem câu hỏi và đáp án người này đã chọn.
+        Bấm từng ô để xem câu hỏi và đáp án đã chọn.
       </p>
       <AttemptReviewer attempt={a} graded={!!s.gradedAt} title="Câu trả lời" />
     </div>
@@ -146,7 +146,7 @@ function SharedSection({ c, name }: { c: CaseDetail; name: (u: string) => string
       <div className="space-y-1">
         <p className="text-sm font-medium">Mức trùng đáp án giữa các tài khoản (cùng dự án)</p>
         {trung.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Các tài khoản không làm chung dự án nào trong khoảng này — không so được.</p>
+          <p className="text-sm text-muted-foreground">Các tài khoản không làm chung dự án nào — không so được.</p>
         ) : (
           <Table>
             <TableHeader>
@@ -175,7 +175,7 @@ function SharedSection({ c, name }: { c: CaseDetail; name: (u: string) => string
             </TableBody>
           </Table>
         )}
-        <p className="text-xs text-muted-foreground">Trùng y hệt cả vị trí khung / nội dung chữ thì nhiều khả năng một người làm cho nhiều tài khoản; câu chọn lớp dễ trùng tự nhiên hơn.</p>
+        <p className="text-xs text-muted-foreground">Trùng y hệt cả khung vẽ / chữ gõ thì nhiều khả năng một người làm cho nhiều tài khoản; câu chọn lớp dễ trùng tự nhiên.</p>
       </div>
       <div className="space-y-1">
         <p className="text-sm font-medium">Bài nộp từ {c.type === "chung_ip" ? "địa chỉ IP" : "thiết bị"} này</p>
@@ -274,8 +274,7 @@ function Detail({ id, onDone }: { id: string; onDone: () => void }) {
           <ActionDialog
             trigger={<Button variant="destructive">Xác nhận gian lận</Button>}
             title="Xác nhận gian lận"
-            destructive
-            description="Có thể khoá tài khoản, trừ uy tín, hoặc cả hai. Người bị trừ uy tín nhận được thông báo kèm ghi chú."
+            destructive
             fields={[
               { name: "note", label: "Ghi chú (lý do — người bị trừ uy tín sẽ đọc được)", type: "textarea", required: true },
               { name: "blockAccounts", label: "Khoá mọi tài khoản trong hồ sơ", type: "checkbox", defaultValue: true },
@@ -284,7 +283,7 @@ function Detail({ id, onDone }: { id: string; onDone: () => void }) {
                 label: "Trừ uy tín (số điểm)",
                 type: "number",
                 placeholder: "Để trống nếu không trừ",
-                hint: "Từ 1 đến 100, thấp nhất về 0. Uy tín sẽ tăng dần lại khi người đó làm tốt các bài sau.",
+                hint: "Từ 1 đến 100.",
               },
               ...(c.userIds.length > 1
                 ? c.userIds.map((u) => ({ name: `tru_${u}`, label: `Trừ uy tín của ${tenCua(u)}`, type: "checkbox" as const, defaultValue: true }))
@@ -328,8 +327,7 @@ export default function FraudPage() {
   return (
     <>
       <PageHeader
-        title="Hồ sơ nghi gian lận"
-        description="Hệ thống không tự khoá ai — chỉ mở hồ sơ để admin xem. Ngưỡng phát hiện chỉnh ở Cài đặt."
+        title="Hồ sơ nghi gian lận"
         actions={
           <>
             <Select value={type} onValueChange={(v) => { setType(v); setPage(1); }}>

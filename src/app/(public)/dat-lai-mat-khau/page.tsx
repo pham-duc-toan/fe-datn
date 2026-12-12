@@ -64,8 +64,8 @@ export default function ResetPage() {
             }
           }}
         >
-          <Field label="Mật khẩu mới" hint="8–128 ký tự">
-            <Input type="password" required minLength={8} value={pw} onChange={(e) => setPw(e.target.value)} />
+          <Field label="Mật khẩu mới">
+            <Input type="password" required minLength={8} placeholder="8–128 ký tự" value={pw} onChange={(e) => setPw(e.target.value)} />
           </Field>
           <Field label="Nhập lại mật khẩu">
             <Input type="password" required minLength={8} value={pw2} onChange={(e) => setPw2(e.target.value)} />

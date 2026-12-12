@@ -30,7 +30,6 @@ export default function MyProjectsPage() {
     <>
       <PageHeader
         title="Dự án của tôi"
-        description="Các dự án bạn sở hữu."
         actions={
           <>
             <Select value={status} onValueChange={(v) => { setStatus(v); setPage(1); }}>

@@ -30,13 +30,7 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 const ROLE_KEY = "crowd.activeRole";
-const ROLE_PRIORITY: Role[] = ["admin", "business", "labeler", "sharer"];
-
-/** Vai trò làm việc: bỏ "sharer" cũ (chia sẻ link nay là chức năng chung), trừ khi tài khoản chỉ có mỗi nó. */
-function workRoles(roles: Role[]): Role[] {
-  const r = roles.filter((x) => x !== "sharer");
-  return r.length > 0 ? r : roles;
-}
+const ROLE_PRIORITY: Role[] = ["admin", "business", "labeler"];
 
 function pickRole(roles: Role[]): Role | null {
   let saved: string | null = null;
@@ -67,7 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const m = await api<Me>("/me");
       setMe(m);
-      setActiveRoleState(pickRole(workRoles(m.roles)));
+      setActiveRoleState(pickRole(m.roles));
       setAccessToken(readTokens()?.accessToken ?? null);
       setStatus("authed");
     } catch (e) {
@@ -176,7 +170,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       status,
       me,
-      roles: workRoles(me?.roles ?? []),
+      roles: me?.roles ?? [],
       activeRole,
       setActiveRole,
       claims: accessToken ? decodeClaims(accessToken) : {},

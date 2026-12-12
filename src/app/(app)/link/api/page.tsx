@@ -59,7 +59,7 @@ export default function ApiKeyPage() {
     <>
       <PageHeader
         title="API rút gọn link"
-        description="Rút gọn link từ script, plugin hay website của bạn mà không cần đăng nhập. Lượt vượt link tạo bằng API vẫn tính tiền vào ví của bạn."
+        description="Lượt vượt link tạo bằng API vẫn tính tiền vào ví của bạn."
       />
       <div className="max-w-3xl space-y-6">
         {fresh && (
@@ -71,7 +71,7 @@ export default function ApiKeyPage() {
                 <code className="rounded bg-muted px-2 py-1 font-mono text-sm break-all">{fresh}</code>
                 <CopyButton value={fresh} />
               </div>
-              Hệ thống chỉ lưu bản băm của token. Quên token thì tạo token mới (token cũ hết hiệu lực ngay).
+              Quên token thì tạo token mới, token cũ hết hiệu lực ngay.
             </AlertDescription>
           </Alert>
         )}
@@ -100,7 +100,6 @@ export default function ApiKeyPage() {
         <Card>
           <CardHeader>
             <CardTitle>Rút gọn link</CardTitle>
-            <CardDescription>Gửi một request GET kèm API token và link đích, nhận về JSON.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4 text-sm">
             <Code>{`${endpoint}?api=${k}&url=yourdestinationlink.com`}</Code>
@@ -117,7 +116,7 @@ export default function ApiKeyPage() {
             <p>Lỗi (kèm mã HTTP tương ứng):</p>
             <Code>{`{"status":"error","code":"url_khong_hop_le","message":"Link dich phai la dia chi http(s) day du."}`}</Code>
             <p className="text-muted-foreground">
-              Link mới ở trạng thái chờ quét an toàn vài giây rồi mới hoạt động. Link đích độc hại hoặc vi phạm sẽ bị chặn ngay.
+              Link mới hoạt động sau vài giây quét an toàn; link đích độc hại hoặc vi phạm bị chặn.
             </p>
           </CardContent>
         </Card>

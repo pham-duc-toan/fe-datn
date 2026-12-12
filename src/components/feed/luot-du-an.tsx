@@ -171,7 +171,7 @@ export function LuotDuAn({
     if (!x.requestId || !x.sessionId) return;
     try {
       await khongQuanTam(x.c.id, x.c.position, x.requestId, x.sessionId);
-      toast.success("Đã ẩn dự án này. Gợi ý sau sẽ ít loại này hơn.");
+      toast.success("Đã ẩn dự án này.");
     } catch {
       // Ẩn ở trang này vẫn giữ; bộ gợi ý không nhận được thì lần sau có thể hiện lại.
     }

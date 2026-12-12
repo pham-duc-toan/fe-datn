@@ -233,21 +233,37 @@ export function KhungBaoVe({
   }, []);
 
   // Lớp chữ mờ: tạo bằng DOM thuần, trôi vị trí mỗi 5 giây, gắn lại nếu bị xoá / sửa kiểu.
+  // Trình duyệt chuẩn hoá chuỗi style ("inset:0" → "inset: 0px") nên KHÔNG so với hằng STYLE_LOP mà so với bản chuẩn hoá
+  // (`chuan`, tính một lần). Chỉ ghi lại style khi thật sự lệch, và bỏ các bản ghi do chính mình gây ra (takeRecords) —
+  // nếu không, mỗi lần ghi style lại đánh thức observer, observer lại ghi style … và trang đứng hình.
   useEffect(() => {
     const box = boxRef.current;
     if (!box || !viewerCode) return;
+    const mau = document.createElement("canvas");
+    mau.style.cssText = STYLE_LOP;
+    const chuan = mau.style.cssText;
     let c: HTMLCanvasElement | null = null;
     let dich = 0;
+    let mo: MutationObserver | null = null;
+    const nguyen = () => !!c && c.parentElement === box && c.style.cssText === chuan && !c.hidden && c.className === "";
     const dung = () => {
       if (!c) {
         c = document.createElement("canvas");
         c.setAttribute("aria-hidden", "true");
         c.setAttribute("data-ma-nguoi-xem", "");
+        mo?.observe(c, { attributes: true, attributeFilter: ["style", "class", "hidden"] });
       }
-      c.style.cssText = STYLE_LOP;
+      if (c.style.cssText !== chuan) c.style.cssText = STYLE_LOP;
+      if (c.hidden) c.hidden = false;
+      if (c.className !== "") c.className = "";
       if (c.parentElement !== box) box.appendChild(c);
       ve(c, box.clientWidth, box.clientHeight, viewerCode, dich);
+      mo?.takeRecords();
     };
+    mo = new MutationObserver(() => {
+      if (!nguyen()) dung();
+    });
+    mo.observe(box, { childList: true });
     dung();
     const nhip = setInterval(() => {
       dich = (dich + 37) % 400;
@@ -255,15 +271,10 @@ export function KhungBaoVe({
     }, 5000);
     const ro = new ResizeObserver(dung);
     ro.observe(box);
-    const mo = new MutationObserver(() => {
-      if (!c || c.parentElement !== box || c.style.cssText.replace(/\s/g, "") !== STYLE_LOP.replace(/\s/g, "")) dung();
-    });
-    mo.observe(box, { childList: true });
-    if (c) mo.observe(c, { attributes: true, attributeFilter: ["style", "class", "hidden"] });
     return () => {
       clearInterval(nhip);
       ro.disconnect();
-      mo.disconnect();
+      mo?.disconnect();
       c?.remove();
     };
   }, [viewerCode]);
@@ -289,14 +300,14 @@ export function KhungBaoVe({
         <div role="button" tabIndex={0} onClick={() => setChe(false)} className="absolute inset-0 z-40 flex cursor-pointer flex-col items-center justify-center gap-2 bg-background/70 text-center">
           <EyeOff className="size-6" />
           <p className="font-medium">Quay lại để tiếp tục làm bài</p>
-          <p className="text-sm text-muted-foreground">Nội dung được ẩn khi bạn rời trang. Bấm vào đây hoặc quay lại cửa sổ này để hiện lại. Đồng hồ làm bài vẫn chạy.</p>
+          <p className="text-sm text-muted-foreground">Nội dung được ẩn khi bạn rời trang. Đồng hồ làm bài vẫn chạy.</p>
         </div>
       )}
       {devtools && (
         <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-2 bg-background text-center">
           <ShieldAlert className="size-6" />
           <p className="font-medium">Đóng công cụ nhà phát triển để tiếp tục</p>
-          <p className="text-sm text-muted-foreground">Nội dung được ẩn cho tới khi bạn đóng công cụ này. Bài làm của bạn vẫn được giữ.</p>
+          <p className="text-sm text-muted-foreground">Bài làm của bạn vẫn được giữ.</p>
         </div>
       )}
     </div>

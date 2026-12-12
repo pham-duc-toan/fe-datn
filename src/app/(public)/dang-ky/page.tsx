@@ -95,7 +95,7 @@ export default function RegisterPage() {
           <MailCheck className="mx-auto size-10 text-primary" />
           <CardTitle className="text-xl">Đăng ký thành công</CardTitle>
           <CardDescription>
-            Chúng tôi đã gửi email xác thực tới <b>{email}</b>. Bạn vẫn dùng được ngay; cần xác thực email để rút tiền và đăng dự án.
+            Đã gửi email xác thực tới <b>{email}</b>. Cần xác thực email để rút tiền và đăng dự án.
             {invitation && " Sau khi xác thực, lời mời vào dự án sẽ tự gắn vào tài khoản."}
           </CardDescription>
         </CardHeader>
@@ -111,7 +111,7 @@ export default function RegisterPage() {
     <Card className="w-full max-w-md">
       <CardHeader>
         <CardTitle className="text-xl">Tạo tài khoản</CardTitle>
-        <CardDescription>{invitation ? "Bạn được mời vào một dự án — đăng ký đúng email được mời để nhận lời mời." : "Miễn phí, chọn một hoặc nhiều vai trò."}</CardDescription>
+        {invitation && <CardDescription>Đăng ký đúng email được mời để nhận lời mời vào dự án.</CardDescription>}
       </CardHeader>
       <CardContent>
         {error && (
@@ -127,7 +127,7 @@ export default function RegisterPage() {
             label="Username"
             required
             error={fieldErrors.username?.join(" ") || (usernameTouched && usernameErr) || undefined}
-            hint="Tên đăng nhập không trùng (3–30 ký tự: a-z, 0-9, dấu chấm, gạch dưới). Người thuê mời bạn vào dự án bằng tên này."
+            hint="3–30 ký tự: a-z, 0-9, dấu chấm, gạch dưới."
           >
             <Input
               required
@@ -143,8 +143,8 @@ export default function RegisterPage() {
           <Field label="Tên hiển thị" required hint={fieldErrors.displayName?.join(" ")}>
             <Input required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
-          <Field label="Mật khẩu" required hint={fieldErrors.password?.join(" ") || "8–128 ký tự"}>
-            <Input type="password" required minLength={8} maxLength={128} value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Field label="Mật khẩu" required hint={fieldErrors.password?.join(" ")}>
+            <Input type="password" required minLength={8} maxLength={128} placeholder="8–128 ký tự" value={password} onChange={(e) => setPassword(e.target.value)} />
           </Field>
           <div className="space-y-2">
             <span className="text-sm font-medium">Vai trò</span>
@@ -166,13 +166,13 @@ export default function RegisterPage() {
               <div>
                 <span className="text-sm font-medium">Bạn muốn làm loại việc nào? (tuỳ chọn)</span>
                 <p className="text-xs text-muted-foreground">
-                  Chọn một lần lúc đăng ký để chợ dự án gợi ý đúng hơn ngay từ đầu. Sau đó hệ thống tự học từ những bài bạn làm, bạn không cần cập nhật.
+                  Để chợ dự án gợi ý đúng hơn cho bạn.
                 </p>
               </div>
-              <Field label="Lĩnh vực am hiểu" hint={fieldErrors["skills.domains"]?.join(" ") || "Tối đa 5"}>
+              <Field label="Lĩnh vực am hiểu" hint={fieldErrors["skills.domains"]?.join(" ")}>
                 <TagPicker kind="domain" value={domains} onChange={setDomains} max={5} />
               </Field>
-              <Field label="Ngôn ngữ thành thạo" hint={fieldErrors["skills.languages"]?.join(" ") || "Tối đa 3"}>
+              <Field label="Ngôn ngữ thành thạo" hint={fieldErrors["skills.languages"]?.join(" ")}>
                 <TagPicker kind="language" value={languages} onChange={setLanguages} max={3} />
               </Field>
               <div className="space-y-2">
@@ -188,7 +188,7 @@ export default function RegisterPage() {
               </div>
             </div>
           )}
-          {ref && <p className="text-xs text-muted-foreground">Mã giới thiệu: <b>{ref}</b> — sẽ được áp dụng sau khi đăng ký.</p>}
+          {ref && <p className="text-xs text-muted-foreground">Mã giới thiệu: <b>{ref}</b></p>}
           <Button type="submit" className="w-full" disabled={busy || roles.length === 0 || Boolean(usernameErr) || !shownUsername}>
             {busy && <Loader2 className="animate-spin" />} Đăng ký
           </Button>

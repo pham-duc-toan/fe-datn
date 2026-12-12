@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff, GitMerge, Pencil, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -42,7 +42,6 @@ export default function TagsAdminPage() {
     <>
       <PageHeader
         title="Thẻ lĩnh vực & ngôn ngữ"
-        description="Labeler chọn thẻ cho hồ sơ kỹ năng, người thuê chọn thẻ cho dự án; gợi ý dự án tính theo số thẻ trùng nhau."
         actions={
           <ActionDialog
             key={kind}
@@ -52,7 +51,7 @@ export default function TagsAdminPage() {
               </Button>
             }
             title={`Thêm thẻ ${TAG_KIND_LABEL[kind].toLowerCase()}`}
-            description="Mã thẻ không đổi được sau khi tạo; bỏ trống thì tự sinh từ tên (bỏ dấu, nối bằng “-”)."
+            description="Mã không đổi được sau khi tạo; bỏ trống thì tự sinh từ tên."
             fields={[
               { name: "name", label: "Tên hiển thị", required: true, placeholder: kind === "domain" ? "Y tế" : "Tiếng Việt" },
               { name: "code", label: "Mã", placeholder: kind === "domain" ? "y-te" : "vi", hint: kind === "language" ? "Nên dùng mã ISO 639-1: vi, en, ja…" : undefined },
@@ -78,9 +77,6 @@ export default function TagsAdminPage() {
             <Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Lọc theo tên / mã" className="max-w-xs" />
           </div>
           <CardTitle className="sr-only">{TAG_KIND_LABEL[kind]}</CardTitle>
-          <CardDescription>
-            Đổi tên chỉ đổi chữ hiển thị. Ẩn: không ai chọn mới được, nơi đã gắn vẫn giữ. Gộp: dành cho thẻ trùng nghĩa (vd “Y khoa” vào “Y tế”) — hồ sơ và dự án đang gắn được chuyển sang thẻ đích.
-          </CardDescription>
         </CardHeader>
         <CardContent>
           {query.isPending ? (
@@ -125,7 +121,6 @@ export default function TagsAdminPage() {
                               </Button>
                             }
                             title="Đổi tên thẻ"
-                            description={`Mã “${t.code}” giữ nguyên — hồ sơ và dự án đã gắn tự hiện tên mới.`}
                             fields={[{ name: "name", label: "Tên hiển thị", required: true, defaultValue: t.name }]}
                             confirmLabel="Lưu"
                             successMessage="Đã đổi tên"
@@ -141,7 +136,7 @@ export default function TagsAdminPage() {
                               </Button>
                             }
                             title={t.hidden ? `Hiện lại “${t.name}”?` : `Ẩn “${t.name}”?`}
-                            description={t.hidden ? "Thẻ lại xuất hiện trong ô chọn." : "Không ai chọn mới được; hồ sơ và dự án đã gắn vẫn giữ thẻ."}
+                            description={t.hidden ? undefined : "Không ai chọn mới được; hồ sơ và dự án đã gắn vẫn giữ thẻ."}
                             confirmLabel={t.hidden ? "Hiện lại" : "Ẩn"}
                             successMessage={t.hidden ? "Đã hiện lại thẻ" : "Đã ẩn thẻ"}
                             onConfirm={async () => {

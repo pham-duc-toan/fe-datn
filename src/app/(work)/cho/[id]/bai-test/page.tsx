@@ -106,7 +106,7 @@ export default function EntranceTestPage() {
 
   return (
     <>
-      <PageHeader back={{ href: `/cho/${id}`, label: project.data?.name ?? "Dự án" }} title="Bài test đầu vào" description="Chấm tự động theo đáp án có sẵn; đáp án không được hiện. Mỗi lần làm 30 phút, tối đa 3 lần." actions={attempt ? <ToolGuideButton schema={attempt.labelSchema} /> : undefined} />
+      <PageHeader back={{ href: `/cho/${id}`, label: project.data?.name ?? "Dự án" }} title="Bài test đầu vào" description="Mỗi lần làm 30 phút, tối đa 3 lần." actions={attempt ? <ToolGuideButton schema={attempt.labelSchema} /> : undefined} />
       {result && (
         <Alert className="mb-6" variant={result.passed ? "default" : "destructive"}>
           {result.passed ? <CheckCircle2 /> : <XCircle />}
@@ -129,7 +129,6 @@ export default function EntranceTestPage() {
             <Card>
               <CardHeader>
                 <CardTitle>Bạn đã là thành viên dự án</CardTitle>
-                <CardDescription>Không cần làm lại bài test. Vào làm bài ngay khi dự án đang nhận bài.</CardDescription>
               </CardHeader>
               <CardContent>
                 <Button asChild>
@@ -145,14 +144,14 @@ export default function EntranceTestPage() {
                 <CardTitle className="flex items-center gap-2">
                   <Hourglass className="size-5 text-muted-foreground" /> Đang chờ chủ dự án duyệt
                 </CardTitle>
-                <CardDescription>Bạn đã đạt bài test và đơn xin tham gia đã được gửi kèm điểm. Không cần làm lại bài — chủ dự án duyệt xong là bạn vào làm được.</CardDescription>
+                <CardDescription>Đơn xin tham gia đã gửi kèm điểm; không cần làm lại bài test.</CardDescription>
               </CardHeader>
             </Card>
           ) : (
             <Card>
               <CardHeader>
                 <CardTitle>Sẵn sàng?</CardTitle>
-                <CardDescription>Đọc kỹ hướng dẫn của dự án trước khi bắt đầu. Bắt đầu sẽ tính một lần làm.</CardDescription>
+                <CardDescription>Bắt đầu sẽ tính một lần làm.</CardDescription>
               </CardHeader>
               <CardContent>
                 <Button onClick={() => void start()} disabled={busy || project.isPending}>

@@ -202,7 +202,7 @@ export default function TimKiemPage() {
           }}
           trong={
             <Empty title="Không tìm thấy dự án phù hợp">
-              {dangLoc ? "Thử bỏ bớt bộ lọc hoặc đổi từ khoá." : "Thử từ khoá khác — gõ không dấu hay sai vài chữ vẫn tìm được."}
+              {dangLoc ? "Thử bỏ bớt bộ lọc hoặc đổi từ khoá." : "Thử từ khoá khác."}
             </Empty>
           }
         />

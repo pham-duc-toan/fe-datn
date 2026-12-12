@@ -124,7 +124,7 @@ function ToolPractice({ lessons, learned, onClose }: { lessons: Lesson[]; learne
               Bài {idx + 1}/{lessons.length}: {lesson.title}
             </h2>
             <p className="text-sm text-muted-foreground">{lesson.intro}</p>
-            <p className="mt-1 text-xs text-muted-foreground">Dữ liệu tập có sẵn, không phải mẫu của dự án — không lưu, không tính điểm, không ảnh hưởng bài làm.</p>
+            <p className="mt-1 text-xs text-muted-foreground">Dữ liệu tập không lưu, không tính điểm, không ảnh hưởng bài làm.</p>
           </div>
           <Button variant="outline" size="sm" onClick={() => setTour(true)}>
             <GraduationCap /> Xem hướng dẫn

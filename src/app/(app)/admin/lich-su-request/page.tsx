@@ -174,7 +174,7 @@ function Phia({ side }: { side: Side | null }) {
         )}
         {(kind === "file" || kind === "text_large") && (
           <p className="text-xs text-muted-foreground">
-            {kind === "file" ? "Nội dung dạng file" : "Nội dung chữ quá lớn"} — chỉ lưu mã băm SHA-256 để đối chiếu với file gốc:
+            {kind === "file" ? "Nội dung dạng file" : "Nội dung chữ quá lớn"} — chỉ lưu mã băm SHA-256:
           </p>
         )}
         {sha && kind !== "none" && <p className="mt-1 break-all font-mono text-xs">SHA-256: {sha}</p>}
@@ -259,7 +259,7 @@ export default function LichSuRequestPage() {
     <>
       <PageHeader
         title="Nhật ký truy cập"
-        description="Mọi lần người dùng gọi vào hệ thống và mọi lần hệ thống gọi dịch vụ bên ngoài (cổng thanh toán, kiểm tra link, gửi email…), giữ nguyên nội dung để làm bằng chứng khi tra lại. Lịch sử chỉ được thêm, không ai sửa hay xoá được; mỗi bản ghi giữ 30 ngày."
+        description="Mỗi bản ghi giữ 30 ngày."
       />
       <form
         className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4 lg:items-end"
@@ -316,7 +316,7 @@ export default function LichSuRequestPage() {
         <Alert className="mb-4">
           <Link2 />
           <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
-            Đang xem các request của cùng một thao tác (kể cả lời gọi ra dịch vụ bên ngoài mà thao tác đó gây ra).
+            Chỉ các request cùng một thao tác.
             <Button size="xs" variant="ghost" onClick={() => apply({ ...form, correlationId: "" })}>
               <X /> Bỏ lọc
             </Button>

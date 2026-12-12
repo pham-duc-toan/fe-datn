@@ -105,7 +105,6 @@ export default function LabelerProjectPage() {
             <Card>
               <CardHeader>
                 <CardTitle>Câu hỏi của dự án</CardTitle>
-                <CardDescription>Mỗi câu trong bài, bạn trả lời các câu hỏi này bằng công cụ tương ứng (vài câu có thêm ngữ cảnh riêng). Lần đầu vào trang làm bài, tour hướng dẫn sẽ chỉ cách dùng.</CardDescription>
               </CardHeader>
               <CardContent>
                 <ToolQuestions schema={p.labelSchema} />
@@ -116,8 +115,7 @@ export default function LabelerProjectPage() {
             <CardHeader>
               <CardTitle>Bạn sẽ làm gì</CardTitle>
               <CardDescription>
-                Một bài gồm {p.questionCount} câu (mỗi câu một mẫu, kèm vài câu kiểm tra). Làm như bài kiểm tra: được quay lại sửa, bỏ qua câu
-                khó để làm sau — cuối cùng nộp cả bài một lần.
+                Một bài gồm {p.questionCount} câu, kèm vài câu kiểm tra. Nộp cả bài một lần, trước đó được quay lại sửa.
               </CardDescription>
             </CardHeader>
             <CardContent>

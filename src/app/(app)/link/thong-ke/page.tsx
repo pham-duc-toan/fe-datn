@@ -40,7 +40,7 @@ function GroupTable({ title, rows, label }: { title: string; rows: Group[]; labe
               <TableHead>Mục</TableHead>
               <TableHead className="text-right">Xem</TableHead>
               <TableHead className="text-right">Tính tiền</TableHead>
-              <TableHead className="text-right">Doanh thu</TableHead>
+              <TableHead className="text-right">Doanh thu ước tính</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -73,7 +73,6 @@ export default function GateStatsPage() {
     <>
       <PageHeader
         title="Thống kê cổng link"
-        description="Doanh thu ở đây là ước tính; số chính thức xem ở ví."
         actions={
           <div className="flex items-end gap-2">
             <Field label="Từ">
@@ -94,7 +93,7 @@ export default function GateStatsPage() {
       <Card className="mb-6">
         <CardHeader>
           <CardTitle>Theo ngày</CardTitle>
-          <CardDescription>Lượt chỉ sinh tiền khi đạt câu vàng, không phải chính chủ, không trùng IP trong 24 giờ, và dự án còn ngân sách cổng.</CardDescription>
+          <CardDescription>Chỉ tính tiền khi đạt câu vàng, không phải chính chủ, không trùng IP trong 24 giờ và dự án còn ngân sách.</CardDescription>
         </CardHeader>
         <CardContent className="h-72">
           <ResponsiveContainer width="100%" height="100%">

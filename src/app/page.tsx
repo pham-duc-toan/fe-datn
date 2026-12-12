@@ -12,9 +12,9 @@ import { trangChu } from "@/lib/nav";
 const FEATURES = [
   { icon: Briefcase, title: "Người thuê", text: `Tạo dự án là một bộ câu hỏi giao cho nhiều người làm — mỗi câu chọn nhãn hoặc tự gõ câu trả lời, với ${Object.keys(TOOL_LABEL).length} loại công cụ. Nạp dữ liệu, ký quỹ và nhận kết quả đã gộp lại.` },
   { icon: Users, title: "Người gán nhãn", text: "Chọn dự án trong chợ, làm cả bài như bài kiểm tra, đạt ngưỡng của dự án thì nhận trọn tiền thưởng, rút về tài khoản." },
-  { icon: Link2, title: "Cổng link", text: "Rút gọn link, khách giải 1–3 câu gán nhãn nhanh trước khi tới đích — người chia sẻ hưởng doanh thu." },
+  { icon: Link2, title: "Cổng link", text: "Rút gọn link, khách giải 1–3 câu gán nhãn nhanh trước khi tới đích — người tạo link hưởng doanh thu." },
   { icon: ShieldCheck, title: "Chất lượng", text: "Câu kiểm tra có đáp án sẵn, gộp câu trả lời của nhiều người, chấm câu trả lời tự gõ theo nghĩa và chống gian lận." },
-  { icon: Wallet, title: "Ký quỹ minh bạch", text: "Sổ cái kép, đối soát tự động, VNPay / MoMo, thống kê chi tiêu theo từng dự án, chỉ trả thưởng cho bài đạt, hoàn phần suất thừa." },
+  { icon: Wallet, title: "Ký quỹ minh bạch", text: "Nạp tiền qua VNPay / MoMo, thống kê chi tiêu theo từng dự án, chỉ trả thưởng cho bài đạt, hoàn phần suất thừa." },
 ];
 
 export default function Home() {

@@ -131,7 +131,7 @@ function ToolEditor({ tool, projectName, modality, all, onChange, onRemove, onMo
         </div>
       </div>
       <p className="text-xs text-muted-foreground">
-        {TOOL_GUIDE[tool.kind].what} <span className="italic">Ví dụ: {TOOL_GUIDE[tool.kind].example}</span>
+        {TOOL_GUIDE[tool.kind].what}
       </p>
       <Field
         label={
@@ -141,7 +141,6 @@ function ToolEditor({ tool, projectName, modality, all, onChange, onRemove, onMo
         }
         required
         error={tool.question?.trim() ? undefined : "Chưa có câu hỏi — dự án chưa đăng được."}
-        hint="Người làm thấy câu này ngay trên công cụ."
       >
         <Textarea
           rows={2}
@@ -154,10 +153,11 @@ function ToolEditor({ tool, projectName, modality, all, onChange, onRemove, onMo
       {hasClasses && (
         <Field
           label="Các lớp"
-          hint={tool.kind === "classification" ? "Nhãn người làm được chọn — mỗi dòng một lớp, ít nhất 2 lớp. Vd: ô tô / xe máy / xe đạp" : "Nhãn gắn cho mỗi đối tượng người làm vẽ / bôi — mỗi dòng một lớp"}
+          hint={tool.kind === "classification" ? "Ít nhất 2 lớp." : undefined}
         >
           <Textarea
             rows={3}
+            placeholder={"Mỗi dòng một lớp, vd:\nô tô\nxe máy"}
             value={classText}
             onChange={(e) => {
               setClassText(e.target.value);
@@ -186,17 +186,17 @@ function ToolEditor({ tool, projectName, modality, all, onChange, onRemove, onMo
       <div className="flex flex-wrap gap-3">
         {isListTool && (
           <>
-            <Field label="Tối thiểu" hint="Số đối tượng ít nhất" className="w-28">
+            <Field label="Tối thiểu" className="w-28">
               <Input className="h-8" type="number" value={tool.minItems ?? ""} onChange={(e) => set({ minItems: numOrNull(e.target.value) ?? undefined })} />
             </Field>
-            <Field label="Tối đa" hint="Trống = không giới hạn" className="w-28">
-              <Input className="h-8" type="number" value={tool.maxItems ?? ""} onChange={(e) => set({ maxItems: numOrNull(e.target.value) ?? undefined })} />
+            <Field label="Tối đa" className="w-28">
+              <Input className="h-8" type="number" placeholder="Không giới hạn" value={tool.maxItems ?? ""} onChange={(e) => set({ maxItems: numOrNull(e.target.value) ?? undefined })} />
             </Field>
           </>
         )}
         {tool.kind === "freeText" && <FreeTextNotice audience="business" className="basis-full" />}
         {(tool.kind === "transcription" || tool.kind === "freeText") && (
-          <Field label="Độ dài tối đa" hint="Số ký tự" className="w-32">
+          <Field label="Độ dài tối đa (ký tự)" className="w-32">
             <Input className="h-8" type="number" value={tool.maxLength ?? ""} onChange={(e) => set({ maxLength: numOrNull(e.target.value) ?? undefined })} />
           </Field>
         )}
@@ -267,7 +267,7 @@ export function SchemaEditor({
   return (
     <div className="space-y-3">
       {(modality === "audio" || modality === "video") && (
-        <Field label="Cắt file dài thành đoạn (giây)" hint="5–3600. Mỗi đoạn là một câu riêng (vd file 5 phút, cắt 30 giây → 10 câu). Bỏ trống = mỗi file một câu." className="max-w-md">
+        <Field label="Cắt file dài thành đoạn (giây)" hint="5–3600. Mỗi đoạn là một câu riêng; bỏ trống = mỗi file một câu." className="max-w-md">
           <Input type="number" value={value.segmentSeconds ?? ""} onChange={(e) => onChange({ ...value, segmentSeconds: numOrNull(e.target.value) })} />
         </Field>
       )}

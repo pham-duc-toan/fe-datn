@@ -29,7 +29,6 @@ export default function AdminDepositsPage() {
     <>
       <PageHeader
         title="Đối chiếu nạp chuyển khoản"
-        description="Tìm giao dịch trong sao kê theo nội dung chuyển khoản và số tiền, nhập mã giao dịch ngân hàng khi duyệt (một mã chỉ cho một lệnh)."
         actions={
           <Select value={status} onValueChange={(v) => { setStatus(v); setPage(1); }}>
             <SelectTrigger className="w-44">

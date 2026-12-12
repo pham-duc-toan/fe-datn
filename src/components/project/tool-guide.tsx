@@ -4,7 +4,7 @@ import { BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { MODALITY_LABEL, TOOL_LABEL, TOOLS_BY_MODALITY } from "@/lib/labels";
+import { TOOL_LABEL, TOOLS_BY_MODALITY } from "@/lib/labels";
 import type { Modality, ToolKind } from "@/lib/types";
 
 type Guide = { what: string; when: string; example: string };
@@ -24,7 +24,7 @@ export const TOOL_GUIDE: Record<ToolKind, Guide> = {
   number: {
     what: "Người làm nhập một con số trong khoảng cho trước.",
     when: "Đếm số lượng, chấm điểm theo thang, ước lượng tuổi / giá.",
-    example: "“Có bao nhiêu người trong ảnh?” — Nhỏ nhất 0, Lớn nhất 50, Số nguyên, Số nguyên.",
+    example: "“Có bao nhiêu người trong ảnh?” — Nhỏ nhất 0, Lớn nhất 50, Số nguyên.",
   },
   bbox: {
     what: "Kéo khung chữ nhật bao quanh từng đối tượng, gắn lớp cho mỗi khung.",
@@ -69,7 +69,7 @@ export const TOOL_GUIDE: Record<ToolKind, Guide> = {
   track: {
     what: "Theo một đối tượng qua nhiều khung hình video bằng chuỗi khung chữ nhật.",
     when: "Theo dõi xe, người chạy qua camera.",
-    example: "Lớp “xe máy”: khoanh chiếc xe ở các khung hình then chốt, hệ thống nội suy ở giữa.",
+    example: "Lớp “xe máy”: khoanh chiếc xe ở các khung hình then chốt.",
   },
   pairwise: {
     what: "Người làm chọn phương án tốt hơn giữa A và B (có thể cho “ngang nhau”).",
@@ -85,7 +85,7 @@ export const TOOL_GUIDE: Record<ToolKind, Guide> = {
 
 /** Giải thích các trường trong phần soạn câu hỏi. */
 export const FIELD_GUIDE: { name: string; text: string; example?: string }[] = [
-  { name: "Loại công cụ", text: "Cách người làm trả lời câu hỏi này (chọn lớp, vẽ khung, gõ chữ…). Mỗi công cụ là một câu hỏi trên màn hình gán nhãn, theo đúng thứ tự." },
+  { name: "Loại công cụ", text: "Cách người làm trả lời câu hỏi này (chọn lớp, vẽ khung, gõ chữ…)." },
   { name: "Bắt buộc", text: "Bật thì người làm phải trả lời câu này mới nộp được bài. Tắt khi câu có thể bỏ trống (vd ảnh không có vật thể nào để khoanh)." },
   { name: "Các lớp", text: "Danh sách nhãn người làm được chọn, mỗi dòng một lớp. Phân loại cần ít nhất 2 lớp.", example: "ô tô\nxe máy\nxe đạp" },
   { name: "Cho chọn nhiều lớp", text: "Chỉ với Phân loại: người làm chọn được nhiều lớp cho một câu." },
@@ -97,14 +97,6 @@ export const FIELD_GUIDE: { name: string; text: string; example?: string }[] = [
   { name: "Thuộc tính của từng đối tượng", text: "Câu hỏi phụ cho MỖI khung / đa giác / đoạn người làm vẽ: chữ, lựa chọn, có/không, số.", example: "Khung “ô tô” kèm thuộc tính “màu” (lựa chọn: trắng, đen, đỏ) và “bị che khuất” (có/không)." },
   { name: "Cắt file dài thành đoạn", text: "Âm thanh / video: cắt mỗi file thành các đoạn N giây, mỗi đoạn là một câu riêng. Trống = mỗi file một câu.", example: "File 5 phút, cắt 30 giây → 10 câu." },
 ];
-
-/** Các loại dữ liệu mà công cụ này dùng được (theo bảng công cụ theo loại dữ liệu). */
-function usedFor(k: ToolKind): string {
-  return (Object.keys(TOOLS_BY_MODALITY) as Modality[])
-    .filter((m) => TOOLS_BY_MODALITY[m].includes(k))
-    .map((m) => MODALITY_LABEL[m])
-    .join(" · ");
-}
 
 export function ToolGuideDialog({ modality }: { modality: Modality }) {
   const kinds = TOOLS_BY_MODALITY[modality];
@@ -118,7 +110,7 @@ export function ToolGuideDialog({ modality }: { modality: Modality }) {
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>Hướng dẫn soạn câu hỏi</DialogTitle>
-          <DialogDescription>Mỗi công cụ là một câu hỏi người làm trả lời cho mỗi câu của dự án.</DialogDescription>
+          <DialogDescription className="sr-only">Các loại công cụ và các trường cấu hình.</DialogDescription>
         </DialogHeader>
         <Tabs defaultValue="cong-cu">
           <TabsList>
@@ -137,9 +129,6 @@ export function ToolGuideDialog({ modality }: { modality: Modality }) {
                   </p>
                   <p className="rounded bg-muted/60 p-2">
                     <b>Ví dụ:</b> {g.example}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    <b>Dùng cho dự án:</b> {usedFor(k)}
                   </p>
                 </div>
               );

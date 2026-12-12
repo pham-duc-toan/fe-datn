@@ -1,6 +1,6 @@
 /* Kiểu dữ liệu theo DTO của backend (camelCase, enum là chuỗi camelCase). */
 
-export type Role = "business" | "labeler" | "sharer" | "admin";
+export type Role = "business" | "labeler" | "admin";
 export type Modality = "image" | "text" | "audio" | "video" | "pair" | "list";
 export type Paged<T> = { items: T[]; page: number; pageSize: number; total: number };
 export type Json = Record<string, unknown>;

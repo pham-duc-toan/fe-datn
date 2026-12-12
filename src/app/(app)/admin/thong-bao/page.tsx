@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Megaphone } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
@@ -31,7 +31,7 @@ export default function AnnouncementsPage() {
   const [busy, setBusy] = useState(false);
   return (
     <>
-      <PageHeader title="Thông báo toàn hệ thống" description="Người nhận thấy thông báo loại “hệ thống” sau vài giây. Gửi email thì dùng tiết kiệm." />
+      <PageHeader title="Thông báo toàn hệ thống" />
       <div className="grid gap-6 lg:grid-cols-[400px_1fr]">
         <Card>
           <CardHeader>
@@ -60,7 +60,7 @@ export default function AnnouncementsPage() {
               </Select>
             </Field>
             <label className="flex items-center gap-2 text-sm">
-              <Switch checked={email} onCheckedChange={setEmail} /> Gửi thêm email (người không tắt email loại hệ thống)
+              <Switch checked={email} onCheckedChange={setEmail} /> Gửi thêm email (trừ người đã tắt)
             </label>
             <Button
               disabled={busy || !title.trim() || !body.trim()}
@@ -86,7 +86,6 @@ export default function AnnouncementsPage() {
         <Card>
           <CardHeader>
             <CardTitle>Đã gửi</CardTitle>
-            <CardDescription>Mới nhất trước.</CardDescription>
           </CardHeader>
           <CardContent>
             <QueryState query={list} empty={(d) => d.length === 0}>

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Field } from "@/components/common/misc";
@@ -80,7 +80,6 @@ export default function LoginPage() {
     <Card className="w-full max-w-md">
       <CardHeader>
         <CardTitle className="text-xl">{challenge ? "Xác thực hai lớp" : "Đăng nhập"}</CardTitle>
-        <CardDescription>{challenge ? "Nhập mã 6 số trong ứng dụng xác thực của bạn." : "Chào mừng quay lại Crowd Label."}</CardDescription>
       </CardHeader>
       <CardContent>
         {error && (

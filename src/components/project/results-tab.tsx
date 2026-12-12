@@ -135,8 +135,7 @@ function ExportCard({ p }: { p: Project }) {
       <CardHeader>
         <CardTitle>Tải kết quả</CardTitle>
         <CardDescription>
-          File cho kỹ sư / mô hình học máy: kết quả tổng hợp từ nhãn của các bài đạt, kèm những chỗ bạn đã sửa. Bấm “Tạo file” — hệ thống tạo ở chế độ nền,
-          xong thì hiện nút tải về (có thể rời trang trong lúc chờ). Sửa kết quả sau khi đã tạo file thì bấm “Tạo lại” để file có giá trị mới.
+          Kết quả tổng hợp từ nhãn của các bài đạt, kèm những chỗ bạn đã sửa. Sửa kết quả sau khi tạo file thì bấm “Tạo lại”.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -300,8 +299,7 @@ function EditResult({ p, s, common, onDone }: { p: Project; s: SampleResult; com
       <Alert>
         <Pencil />
         <AlertDescription>
-          Sửa trực tiếp trên câu. Công cụ bạn sửa sẽ dùng giá trị của bạn khi tạo file kết quả; công cụ không sửa giữ kết quả số đông. Việc sửa không thay đổi
-          kết quả chấm bài hay tiền thưởng của người gán nhãn.
+          Công cụ bạn sửa dùng giá trị của bạn khi tạo file kết quả. Việc sửa không đổi kết quả chấm bài hay tiền thưởng của người gán nhãn.
         </AlertDescription>
       </Alert>
       <Workspace {...common} readOnly={false} value={draft} onChange={change} />
@@ -489,10 +487,6 @@ export function ResultsTab({ project: p }: { project: Project }) {
               <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
                 <div>
                   <CardTitle>Kết quả từng câu</CardTitle>
-                  <CardDescription>
-                    Bấm ảnh để xem lớn, bấm dòng để xem nhãn vẽ trên câu và câu trả lời của từng người.
-                    {canEdit && " Thấy số đông chưa đúng thì mở câu và bấm “Sửa kết quả” — file tạo sau đó dùng giá trị của bạn."}
-                  </CardDescription>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
                   <div className="relative">

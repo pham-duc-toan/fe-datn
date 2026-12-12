@@ -10,46 +10,46 @@ export const CREATOR_TOUR: TourStep[] = [
   {
     target: "cfg-checklist",
     title: "Còn thiếu gì để đăng",
-    body: "Danh sách này luôn ghim ở đầu trang khi dự án còn nháp, ở mọi tab. Còn mục đỏ nào thì chưa đăng được; hết mục đỏ thì nút Đăng sáng lên.",
+    body: "Làm hết các mục đỏ thì nút Đăng sáng lên.",
   },
   {
     target: "cfg-xem-truoc",
     title: "Xem như labeler",
-    body: "Mở bản xem trước dựng từ cấu hình đang soạn: thẻ dự án ở chợ và một câu trong bài (gán thử được). Nên mở sau mỗi lần đổi câu hỏi hay công cụ.",
+    body: "Xem thẻ dự án và gán thử một câu — nên mở sau mỗi lần đổi câu hỏi hay công cụ.",
   },
   {
     target: "cfg-thong-tin",
     title: "Thông tin dự án",
-    body: "Tên và mô tả hiện trên thẻ dự án ở chợ. Chế độ tham gia quyết định ai được vào: công khai, cần duyệt đơn, hay chỉ người được mời (riêng tư không hiện ở chợ).",
+    body: "Đặt tên, mô tả và chọn ai được tham gia: công khai, cần duyệt hoặc riêng tư.",
   },
   {
     target: "cfg-cong-cu",
     title: "Công cụ gán nhãn — mỗi công cụ một câu hỏi",
-    body: "Mỗi công cụ là một cách trả lời (chọn lớp, vẽ khung, bôi đoạn…) và BẮT BUỘC có câu hỏi riêng, viết rõ dùng công cụ đó để trả lời gì (vd “Khoanh tất cả xe trong ảnh”). Người làm thấy câu hỏi nổi bật ngay trên công cụ.",
+    body: "Chọn công cụ trả lời và viết câu hỏi riêng cho từng công cụ, vd “Khoanh tất cả xe trong ảnh”.",
   },
   {
     target: "cfg-gia",
     title: "Tiền thưởng và số suất",
-    body: "Thưởng × số suất (cộng phí nền tảng) được giữ ký quỹ lúc đăng. Không giới hạn người làm — thu bài tới hạn chót.",
+    body: "Thưởng × số suất (cộng phí nền tảng) được giữ ký quỹ lúc đăng.",
   },
   {
     target: "cfg-kenh",
     title: "Kênh thu thập",
-    body: "Kênh chuyên nghiệp đưa dự án lên chợ. Cổng vượt link cho khách giải 1–3 câu khi mở link rút gọn, trả theo nhãn từ ngân sách riêng.",
+    body: "Bật chợ dự án và / hoặc cổng vượt link (trả theo nhãn từ ngân sách riêng).",
   },
   {
     target: "cfg-dieu-kien",
     title: "Điều kiện tham gia",
-    body: "Cấp độ, uy tín tối thiểu, xác minh danh tính và bài test đầu vào lọc người làm. Chợ dự án chỉ hiện dự án người làm làm được ngay, nên điều kiện càng cao thì càng ít người thấy dự án.",
+    body: "Đặt cấp độ, uy tín, xác minh và bài test tối thiểu. Điều kiện càng cao thì càng ít người thấy dự án.",
   },
   {
     target: "cfg-bao-ve",
     title: "Bảo vệ nội dung & NDA",
-    body: "Dữ liệu nhạy cảm: chỉ người đã xác minh và đủ tuổi, câu được che tới khi bấm hiện. NDA: người làm ký trước khi vào.",
+    body: "Bật cảnh báo nội dung nhạy cảm hoặc thoả thuận bảo mật (NDA) nếu cần.",
   },
   {
     target: "du-an-tabs",
     title: "Bước tiếp theo",
-    body: "Nạp câu ở tab Dữ liệu (thêm ngữ cảnh riêng cho từng câu nếu cần), thêm câu kiểm tra ở tab Câu vàng, rồi đăng khi danh sách bên trên đã xanh hết. Mỗi ô có biểu tượng ⓘ giải thích chi tiết.",
+    body: "Nạp câu ở tab Dữ liệu, thêm câu kiểm tra ở tab Câu vàng, rồi đăng.",
   },
 ];

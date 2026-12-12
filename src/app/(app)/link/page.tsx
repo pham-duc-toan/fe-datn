@@ -49,7 +49,7 @@ export default function LinksPage() {
     <>
       <PageHeader
         title="Link của tôi"
-        description="Khách mở link giải 1–3 câu gán nhãn nhỏ rồi tới đích; bạn được trả tiền theo lượt vượt hợp lệ vào cùng ví với thu nhập."
+        description="Bạn được trả tiền theo mỗi lượt vượt link hợp lệ, vào cùng ví với thu nhập."
         actions={
           <ActionDialog
             trigger={<Button variant="outline"><FolderPlus /> Chiến dịch mới</Button>}
@@ -66,7 +66,7 @@ export default function LinksPage() {
       <Card className="mb-6">
         <CardHeader>
           <CardTitle>Rút gọn link</CardTitle>
-          <CardDescription>Link đích không sửa được sau khi tạo. Hệ thống kiểm duyệt link đích vài giây trước khi chạy.</CardDescription>
+          <CardDescription>Link đích không sửa được sau khi tạo.</CardDescription>
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="one">
@@ -79,15 +79,14 @@ export default function LinksPage() {
                 <Field label="Link đích" required>
                   <Input value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="https://example.com/bai-viet" />
                 </Field>
-                <Field label="Alias (tuỳ chọn)" hint="3–32 ký tự A-Z 0-9 _ -">
-                  <Input value={form.alias} onChange={(e) => setForm({ ...form, alias: e.target.value })} />
+                <Field label="Alias (tuỳ chọn)">
+                  <Input value={form.alias} onChange={(e) => setForm({ ...form, alias: e.target.value })} placeholder="3–32 ký tự: A-Z 0-9 _ -" />
                 </Field>
                 <Field
                   label="Mật khẩu (tuỳ chọn)"
-                  hint={form.password && (form.password.length < 4 || form.password.length > 100) ? undefined : "Từ 4 đến 100 ký tự"}
                   error={form.password && (form.password.length < 4 || form.password.length > 100) ? `Mật khẩu phải từ 4 đến 100 ký tự (đang có ${form.password.length}).` : undefined}
                 >
-                  <Input type="password" maxLength={100} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+                  <Input type="password" maxLength={100} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="4–100 ký tự" />
                 </Field>
                 <div className="grid grid-cols-2 gap-3">
                   <Field label="Hết hạn">

@@ -47,7 +47,7 @@ export function DeleteProjectButton({
       description={
         draft
           ? `Dự án “${name}” cùng toàn bộ dữ liệu đã nạp (câu, file, câu kiểm tra, thành viên) bị xoá hẳn và không khôi phục được.`
-          : `Dự án “${name}” bị xoá khỏi tài khoản của bạn và không mở lại được. Lịch sử thanh toán và hoá đơn của dự án vẫn được giữ.`
+          : `Dự án “${name}” bị xoá khỏi tài khoản của bạn và không mở lại được. Lịch sử thanh toán của dự án vẫn được giữ.`
       }
       destructive
       confirmLabel={draft ? "Xoá hẳn" : "Xoá dự án"}

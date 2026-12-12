@@ -66,15 +66,15 @@ export default function LinkDetailPage() {
         <Card>
           <CardHeader>
             <CardTitle>Sửa link</CardTitle>
-            <CardDescription>Link đích không sửa được — muốn đổi thì tạo link mới.</CardDescription>
+            <CardDescription>Link đích không sửa được.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <label className="flex items-center gap-2 text-sm">
               <Checkbox checked={changePw} onCheckedChange={(c) => setChangePw(c === true)} /> Đổi mật khẩu
             </label>
             {changePw && (
-              <Field label="Mật khẩu mới" hint="Để trống = bỏ mật khẩu">
-                <Input type="password" value={pw} onChange={(e) => setPw(e.target.value)} />
+              <Field label="Mật khẩu mới">
+                <Input type="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Để trống để bỏ mật khẩu" />
               </Field>
             )}
             <Field label="Hết hạn">

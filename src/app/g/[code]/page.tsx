@@ -231,7 +231,6 @@ export default function GatePage() {
           <Card>
             <CardHeader>
               <CardTitle>Trả lời vài câu nhanh để tới link</CardTitle>
-              <CardDescription>Câu trả lời của bạn giúp gán nhãn dữ liệu cho AI.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               {page.requiresPassword && (

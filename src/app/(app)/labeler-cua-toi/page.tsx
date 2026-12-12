@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/common/page-header";
@@ -36,7 +36,7 @@ export default function LabelerListsPage() {
     <>
       <PageHeader
         title="Danh sách labeler"
-        description="Ưu tiên: được duyệt đơn tự động, mời cả danh sách vào dự án một lần. Chặn: không vào được mọi dự án của bạn."
+        description="Ưu tiên: được duyệt đơn tự động. Chặn: không vào được mọi dự án của bạn."
         actions={
           <ActionDialog
             trigger={<Button><Plus /> Thêm</Button>}
@@ -63,7 +63,6 @@ export default function LabelerListsPage() {
       <Card>
         <CardHeader>
           <CardTitle>{kind === "preferred" ? "Labeler ưu tiên" : "Labeler bị chặn"}</CardTitle>
-          <CardDescription>Đánh giá trung bình từ mọi người thuê.</CardDescription>
         </CardHeader>
         <CardContent>
           <QueryState query={q} empty={(d) => d.length === 0}>

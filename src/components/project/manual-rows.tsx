@@ -49,7 +49,7 @@ const LABEL: Record<string, string> = { text: "văn bản", pair: "cặp câu tr
 /** Ô ngữ cảnh / câu hỏi RIÊNG của một mẫu (tuỳ chọn) — hiện ở đầu câu, không thay câu hỏi của công cụ. */
 export function QuestionInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
-    <Field label="Ngữ cảnh riêng của câu (tuỳ chọn)" hint="Hiện ở đầu câu, phía trên nội dung — vd câu hỏi gốc của cặp câu trả lời. Câu hỏi của từng công cụ đặt ở tab Cấu hình.">
+    <Field label="Ngữ cảnh riêng của câu (tuỳ chọn)" hint="Hiện ở đầu câu, phía trên nội dung.">
       <Input value={value} maxLength={1000} onChange={(e) => onChange(e.target.value)} placeholder="vd: Thủ đô của Việt Nam là gì?" />
     </Field>
   );
@@ -104,7 +104,7 @@ export function ManualRows({
     <div className="space-y-4">
       {modality === "text" && (
         <div className="space-y-2 rounded-md border border-dashed p-3">
-          <Field label="Dán nhiều câu cùng lúc" hint="Mỗi dòng là một câu văn bản.">
+          <Field label="Dán nhiều câu cùng lúc (mỗi dòng một câu)">
             <Textarea rows={4} value={bulk} onChange={(e) => setBulk(e.target.value)} placeholder={"Sản phẩm dùng rất tốt\nGiao hàng chậm, thái độ nhân viên chưa tốt\n…"} />
           </Field>
           <Button type="button" variant="outline" size="sm" onClick={addBulk} disabled={!bulk.trim()}>
@@ -173,7 +173,7 @@ export function ManualRows({
               </>
             )}
 
-            <Field label="Tên để đối chiếu (tuỳ chọn)" hint="Hiện ở trang kết quả, giúp bạn nhận ra câu.">
+            <Field label="Tên câu (tuỳ chọn)">
               <Input value={d.name} onChange={(e) => patch(d.key, { name: e.target.value })} />
             </Field>
             {errors[d.key] && <p className="text-sm text-destructive">Câu {i + 1}: {errors[d.key]}.</p>}

@@ -43,7 +43,7 @@ export const NUT_CHAM = `[data-tour="cham-bai-tap"]`;
 const buocCham: GuideStep = {
   target: NUT_CHAM,
   title: "Chấm bài tập",
-  body: "Xong rồi! Bấm “Chấm bài tập” để xem bạn làm đúng chưa. Bài tập không tính điểm, làm lại bao nhiêu lần cũng được.",
+  body: "Bấm “Chấm bài tập” để xem bạn làm đúng chưa. Bài tập không tính điểm.",
   done: (c) => c.checked,
 };
 
@@ -244,7 +244,7 @@ const bongLuc = (t: number) => ({ x: 80 + 80 * t - 30, y: 150, w: 60, h: 60 });
 const THEO_DOI: Lesson = {
   kind: "track",
   title: "Theo dõi đối tượng",
-  intro: "Khoanh một vật qua nhiều khung hình của video. Chỉ cần vẽ ở vài thời điểm (keyframe), giữa chúng khung tự nội suy.",
+  intro: "Khoanh một vật qua nhiều khung hình của video. Chỉ cần vẽ ở vài thời điểm (keyframe).",
   modality: "video",
   fileUrl: "/huong-dan/qua-bong.mp4",
   content: null,
@@ -256,7 +256,7 @@ const THEO_DOI: Lesson = {
     { target: mau("khung-video"), title: "Keyframe đầu tiên", body: "Kéo chuột trên video để vẽ khung quanh quả bóng. Một chuỗi mới được tạo, có 1 keyframe.", done: (c) => ds<TrackObj>(c.value, "Quả bóng").some((t) => t.keyframes.length >= 1) },
     { target: mau("dong-thoi-gian"), title: "Tới cuối video", body: "Bấm vào đầu bên phải thanh thời gian để tới giây cuối, quả bóng lúc này ở bên phải." },
     { target: mau("khung-video"), title: "Keyframe thứ hai", body: "Chuỗi vừa tạo đang được chọn: vẽ khung quanh quả bóng ở vị trí mới. Khung này thành keyframe thứ hai của CÙNG chuỗi.", done: (c) => ds<TrackObj>(c.value, "Quả bóng").some((t) => t.keyframes.length >= 2) },
-    { target: mau("dong-thoi-gian"), title: "Xem khung nội suy", body: "Bấm vào giữa thanh thời gian: khung nét đứt được tính tự động giữa hai keyframe. Lệch thì vẽ lại khung ở đó để thêm keyframe." },
+    { target: mau("dong-thoi-gian"), title: "Xem khung ở giữa", body: "Bấm vào giữa thanh thời gian để xem khung nét đứt. Lệch thì vẽ lại khung ở đó." },
     buocCham,
   ],
   check: (v) => {
@@ -491,7 +491,7 @@ const DOAN_VAN_BAN: Lesson = {
 const SO_SANH: Lesson = {
   kind: "pairwise",
   title: "So sánh cặp",
-  intro: "Đọc hai phương án rồi chọn bên tốt hơn (hoặc ngang nhau). Trái / phải được xáo ngẫu nhiên để tránh thiên vị.",
+  intro: "Đọc hai phương án rồi chọn bên tốt hơn (hoặc ngang nhau).",
   modality: "pair",
   fileUrl: null,
   content: { a: "Hôm nay trời rất đẹp, chúng tôi đi dạo công viên.", b: "Hôm nay chời rất đẹp, chúng tôi đi rạo công viên." },

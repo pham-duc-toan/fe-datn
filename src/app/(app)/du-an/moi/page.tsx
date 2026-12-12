@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Check, LayoutTemplate, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -20,9 +20,9 @@ import type { Modality, Project, Template, Visibility } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const VIS_HINT: Record<Visibility, string> = {
-  public: "Labeler thấy dự án và tự tham gia (hoặc làm đạt bài test).",
-  approval: "Labeler thấy dự án nhưng phải gửi đơn, bạn duyệt.",
-  private: "Labeler không thấy; chỉ vào khi bạn mời hoặc có mã mời.",
+  public: "Labeler tự tham gia, hoặc làm đạt bài test.",
+  approval: "Labeler gửi đơn, bạn duyệt.",
+  private: "Chỉ vào khi bạn mời hoặc có mã mời.",
 };
 
 export default function NewProjectPage() {
@@ -52,14 +52,14 @@ export default function NewProjectPage() {
 
   return (
     <>
-      <PageHeader title="Tạo dự án" description="Loại dữ liệu không đổi được sau khi tạo — nó quyết định loại file và công cụ dùng được." back={{ href: "/du-an", label: "Dự án của tôi" }} />
+      <PageHeader title="Tạo dự án" description="Loại dữ liệu không đổi được sau khi tạo." back={{ href: "/du-an", label: "Dự án của tôi" }} />
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
         <Card>
           <CardHeader>
             <CardTitle>Thông tin cơ bản</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Field label="Tên dự án" required hint="Tối đa 200 ký tự">
+            <Field label="Tên dự án" required>
               <Input value={name} maxLength={150} onChange={(e) => setName(e.target.value)} placeholder="Phân loại phương tiện giao thông" />
             </Field>
             <Field label="Mô tả">
@@ -99,7 +99,6 @@ export default function NewProjectPage() {
             <CardTitle className="flex items-center gap-2">
               <LayoutTemplate className="size-4" /> Bắt đầu từ gợi ý có sẵn
             </CardTitle>
-            <CardDescription>Điền sẵn cách trả lời và hướng dẫn; sửa được sau.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
             <button type="button" onClick={() => setTpl(null)} className={cn("w-full rounded-md border p-3 text-left text-sm", !tpl && "border-primary bg-primary/5")}>

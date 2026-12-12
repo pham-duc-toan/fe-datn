@@ -28,12 +28,11 @@ export default function NotificationSettingsPage() {
 
   return (
     <>
-      <PageHeader title="Cài đặt thông báo" description="Thông báo trong ứng dụng luôn có; ở đây chọn loại nào gửi thêm email." />
+      <PageHeader title="Cài đặt thông báo" />
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <Card>
           <CardHeader>
             <CardTitle>Gửi email theo loại</CardTitle>
-            <CardDescription>Loại bắt buộc (bảo mật, rút tiền, xác minh danh tính…) không tắt được.</CardDescription>
           </CardHeader>
           <CardContent>
             {prefs.isPending ? (
@@ -56,7 +55,7 @@ export default function NotificationSettingsPage() {
         <Card>
           <CardHeader>
             <CardTitle>Ngôn ngữ thông báo</CardTitle>
-            <CardDescription>Áp cho thông báo và email tạo sau khi đổi.</CardDescription>
+            <CardDescription>Áp cho thông báo mới.</CardDescription>
           </CardHeader>
           <CardContent>
             <Select

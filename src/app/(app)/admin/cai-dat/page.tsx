@@ -313,7 +313,6 @@ export default function SettingsPage() {
     <>
       <PageHeader
         title="Cài đặt hệ thống"
-        description="Mọi con số nghiệp vụ sửa được lúc đang chạy; có hiệu lực cho thao tác mới."
         actions={
           <>
             <Button variant="outline" size="sm" onClick={() => setClosed(new Set([TECH_GROUP]))}>
@@ -338,7 +337,7 @@ export default function SettingsPage() {
             {technical && (
               <Group
                 title="Nâng cao — dành cho đội kỹ thuật"
-                hint="Các mục này điều chỉnh cách hệ thống chạy bên trong (chu kỳ xử lý nền, giới hạn kỹ thuật). Chỉ đổi khi đội kỹ thuật yêu cầu — đặt sai có thể làm hệ thống chậm hoặc gián đoạn."
+                hint="Chỉ đổi khi đội kỹ thuật yêu cầu — đặt sai có thể làm hệ thống chậm hoặc gián đoạn."
                 list={technical[1]}
                 technical
                 open={searching || !closed.has(TECH_GROUP)}

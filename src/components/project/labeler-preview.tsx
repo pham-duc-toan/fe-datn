@@ -55,7 +55,7 @@ export function LabelerPreview({ project: p, draft: d }: { project: Project; dra
       <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
         <SheetHeader>
           <SheetTitle>Người làm sẽ thấy</SheetTitle>
-          <SheetDescription>Bài xem thử dùng câu thật và cấu hình đã lưu. Làm thử không ghi gì, không tính vào người làm.</SheetDescription>
+          <SheetDescription>Làm thử không ghi gì, không tính vào người làm.</SheetDescription>
         </SheetHeader>
         <div className="px-4 pb-6">{mo && <NoiDung p={p} d={d} />}</div>
       </SheetContent>
@@ -162,8 +162,7 @@ function NoiDung({ p, d }: { p: Project; d: PreviewDraft }) {
           </div>
         </div>
         <p className="text-xs text-muted-foreground">
-          Người làm chỉ thấy số suất, tiền thưởng, hạn chót và thời gian ước tính — không thấy có bao nhiêu người đang làm.
-          {previews.length === 0 && " Thẻ chưa có câu xem trước — bật “Cho người làm xem trước 1 câu” ở thẻ Bảo vệ nội dung & NDA (không áp dụng cho dự án NDA / nhạy cảm / riêng tư), hoặc nạp câu cho dự án."}
+          {previews.length === 0 && "Thẻ chưa có câu xem trước — bật “Cho người làm xem trước 1 câu” ở thẻ Bảo vệ nội dung & NDA (không áp dụng cho dự án NDA / nhạy cảm / riêng tư), hoặc nạp câu cho dự án."}
         </p>
         <p className="text-xs text-muted-foreground">Ký quỹ giữ lúc đăng (người làm không thấy): {formatVnd(d.escrowVnd)}.</p>
       </TabsContent>
@@ -196,8 +195,7 @@ function BaiXemThu({ p, t }: { p: Project; t: TrialAttempt }) {
   return (
     <div className="space-y-3">
       <p className="text-xs text-muted-foreground">
-        Bài thật có {t.realQuestionCount} câu; bản xem thử lấy {t.questionCount} câu (có câu kiểm tra xen vào như bài thật — người làm không biết câu nào). Đầu
-        trang làm bài: “Thưởng {formatVnd(t.rewardVnd)} nếu đạt”.
+        Bài thật có {t.realQuestionCount} câu; bản xem thử lấy {t.questionCount} câu.
       </p>
       <div className="flex items-center justify-between text-sm">
         <Button size="sm" variant="ghost" disabled={i === 0} onClick={() => setI(i - 1)}>

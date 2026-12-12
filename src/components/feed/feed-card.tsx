@@ -338,7 +338,7 @@ function ThongTinDayDu({ p, kemCauHoi }: { p: Card; kemCauHoi?: boolean }) {
       <LyDo p={p} />
       <ChiSo p={p} />
       <p className="text-xs text-muted-foreground">
-        Thưởng trả cho {p.slots} bài đạt giống đa số nhất. Không giới hạn người làm — dự án nhận bài tới hạn chót.
+        Thưởng trả cho {p.slots} bài đạt giống đa số nhất.
       </p>
       {kemCauHoi && <CauHoiTrongBai tools={p.tools} />}
       {p.description && (

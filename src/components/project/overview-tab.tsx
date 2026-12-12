@@ -123,7 +123,7 @@ export function OverviewTab({ project: p, onTab }: { project: Project; onTab: (t
         <Alert>
           <CircleDashed />
           <AlertTitle>Đã giữ ký quỹ, chờ admin duyệt</AlertTitle>
-          <AlertDescription>Quá thời hạn duyệt không ai xử lý thì dự án tự về Nháp và hoàn tiền ký quỹ. Muốn sửa lại thì bấm “Huỷ gửi duyệt”.</AlertDescription>
+          <AlertDescription>Quá hạn duyệt, dự án tự về Nháp và hoàn tiền ký quỹ. Muốn sửa thì bấm “Huỷ gửi duyệt”.</AlertDescription>
         </Alert>
       )}
 
@@ -131,7 +131,7 @@ export function OverviewTab({ project: p, onTab }: { project: Project; onTab: (t
         <Card>
           <CardHeader>
             <CardTitle>Chi phí dự kiến</CardTitle>
-            <CardDescription>Danh sách cần làm trước khi đăng ghim ở đầu trang. Đăng sẽ khoá tiền ký quỹ dưới đây từ ví.</CardDescription>
+            <CardDescription>Đăng sẽ khoá tiền ký quỹ này từ ví.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             <KeyValue
@@ -188,7 +188,7 @@ export function OverviewTab({ project: p, onTab }: { project: Project; onTab: (t
           {cost.data && (
             <Card>
               <CardHeader>
-                <CardTitle>Chi phí (sổ cái)</CardTitle>
+                <CardTitle>Chi phí</CardTitle>
                 <CardDescription>Ký quỹ: {ESCROW_STATE[String(cost.data.escrowState)] ?? String(cost.data.escrowState)}</CardDescription>
               </CardHeader>
               <CardContent>
@@ -213,8 +213,7 @@ export function OverviewTab({ project: p, onTab }: { project: Project; onTab: (t
           <CircleDashed />
           <AlertTitle>Đang chấm bài</AlertTitle>
           <AlertDescription>
-            Bài đạt được trả thưởng ngay khi chấm xong. Chấm xong là dự án hoàn thành luôn, kết quả chấm là kết quả cuối cùng; phần ký quỹ của các suất không có bài đạt
-            hoàn về ví ngay lúc đó.
+            Bài đạt được trả thưởng ngay khi chấm xong; ký quỹ của các suất không có bài đạt hoàn về ví ngay lúc đó.
           </AlertDescription>
         </Alert>
       )}
@@ -223,11 +222,6 @@ export function OverviewTab({ project: p, onTab }: { project: Project; onTab: (t
         <Card>
           <CardHeader>
             <CardTitle>Điều khiển dự án</CardTitle>
-            <CardDescription>
-              {c.withdraw.allowed
-                ? "Muốn sửa lại trong lúc chờ duyệt thì huỷ gửi duyệt: dự án về Nháp, tiền ký quỹ hoàn về ví, sửa xong gửi duyệt lại."
-                : "Dự án tự đóng thu bài khi tới hạn chót. Kết thúc sớm: chấm ngay các bài đã nộp, huỷ bài đang làm dở, hoàn phần suất thừa ngay sau khi chấm xong."}
-            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {closeErr && (
@@ -284,7 +278,7 @@ export function OverviewTab({ project: p, onTab }: { project: Project; onTab: (t
                     </Button>
                   }
                   title="Kết thúc sớm dự án?"
-                  description={`Đóng thu bài ngay: ${pr ? `${pr.submitted} bài đã nộp được chấm, ${pr.inProgress} bài đang làm dở bị huỷ` : "các bài đã nộp được chấm, bài đang làm dở bị huỷ"}. Không mở lại được.`}
+                  description={`Đóng thu bài ngay: ${pr ? `${pr.submitted} bài đã nộp được chấm, ${pr.inProgress} bài đang làm dở bị huỷ` : "các bài đã nộp được chấm, bài đang làm dở bị huỷ"}. Không mở lại được. Phần suất thừa hoàn về ví sau khi chấm xong.`}
                   confirmLabel="Kết thúc sớm"
                   onConfirm={() => act("finish", "Đã yêu cầu kết thúc — đang chấm")}
                 />
@@ -340,11 +334,7 @@ export function OverviewTab({ project: p, onTab }: { project: Project; onTab: (t
         <Card className="border-destructive/30">
           <CardHeader>
             <CardTitle>Xoá dự án</CardTitle>
-            <CardDescription>
-              {p.status === "draft"
-                ? "Dự án chưa đăng: xoá hẳn được, kèm toàn bộ dữ liệu đã nạp."
-                : "Dự án đã kết thúc: xoá khỏi danh sách dự án của bạn. Hãy tải kết quả về trước nếu còn cần."}
-            </CardDescription>
+            <CardDescription>{p.status === "draft" ? "Xoá hẳn, kèm toàn bộ dữ liệu đã nạp." : "Hãy tải kết quả về trước khi xoá."}</CardDescription>
           </CardHeader>
           <CardContent>
             <DeleteProjectButton
