@@ -33,7 +33,7 @@ const SAP_XEP: { value: string; label: string }[] = [
 ];
 
 /**
- * Kết quả tìm dự án (kiến trúc 3.62) — /cho/tim-kiem?q=&modality=&domain=&language=&tool=&minReward=&maxMinutes=&noTest=1&sort=
+ * Kết quả tìm dự án (kiến trúc 3.62) — /cho/tim-kiem?q=&modality=&domain=&language=&tool=&minReward=&maxQuestions=&noTest=1&sort=
  * Mọi bộ lọc nằm trên URL (chia sẻ / quay lại được). Thẻ dùng lại kiểu lướt của Chợ dự án. Mỗi bộ lọc hiện số dự án khớp.
  */
 export default function TimKiemPage() {
@@ -44,7 +44,7 @@ export default function TimKiemPage() {
   const [language, setLanguage] = useUrlState("language", TAT_CA);
   const [tool, setTool] = useUrlState("tool", TAT_CA);
   const [minReward, setMinReward] = useUrlState("minReward", "");
-  const [maxMinutes, setMaxMinutes] = useUrlState("maxMinutes", "");
+  const [maxQuestions, setMaxQuestions] = useUrlState("maxQuestions", "");
   const [noTest, setNoTest] = useUrlState("noTest", "");
   const [sort, setSort] = useUrlState("sort", "relevance");
   const [moLoc, setMoLoc] = useState(false);
@@ -58,7 +58,7 @@ export default function TimKiemPage() {
     language: language === TAT_CA ? undefined : language,
     tool: tool === TAT_CA ? undefined : tool,
     minReward: /^\d+$/.test(minReward) ? minReward : undefined,
-    maxMinutes: /^\d+$/.test(maxMinutes) && Number(maxMinutes) > 0 ? maxMinutes : undefined,
+    maxQuestions: /^\d+$/.test(maxQuestions) && Number(maxQuestions) > 0 ? maxQuestions : undefined,
     noEntranceTest: noTest === "1" ? "true" : undefined,
     sort,
   };
@@ -80,7 +80,7 @@ export default function TimKiemPage() {
   const nhom = dau?.facets;
 
   const dangLoc =
-    [modality, domain, language, tool].some((x) => x !== TAT_CA) || !!boLoc.minReward || !!boLoc.maxMinutes || noTest === "1";
+    [modality, domain, language, tool].some((x) => x !== TAT_CA) || !!boLoc.minReward || !!boLoc.maxQuestions || noTest === "1";
 
   return (
     <>
@@ -131,13 +131,13 @@ export default function TimKiemPage() {
             />
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="max-minutes">Làm xong trong (phút)</Label>
+            <Label htmlFor="max-questions">Tối đa số câu</Label>
             <Input
-              id="max-minutes"
+              id="max-questions"
               inputMode="numeric"
-              defaultValue={maxMinutes}
-              placeholder="VD 15"
-              onBlur={(e) => setMaxMinutes(e.target.value.replace(/\D/g, ""))}
+              defaultValue={maxQuestions}
+              placeholder="VD 50"
+              onBlur={(e) => setMaxQuestions(e.target.value.replace(/\D/g, ""))}
             />
           </div>
           <div className="flex items-center gap-2 self-end pb-2">
@@ -155,7 +155,7 @@ export default function TimKiemPage() {
                   setLanguage(TAT_CA);
                   setTool(TAT_CA);
                   setMinReward("");
-                  setMaxMinutes("");
+                  setMaxQuestions("");
                   setNoTest("");
                 }}
               >
