@@ -18,8 +18,7 @@ import { Pager } from "@/components/common/pager";
 import { QueryState } from "@/components/common/states";
 import { StatusBadge, ToneBadge } from "@/components/common/status-badge";
 import { UserName } from "@/components/common/user-name";
-import { PendingTile } from "@/components/project/data-tab";
-import { SampleThumb } from "@/components/project/data-tab";
+import { laMauChu, MauChuDong, PendingTile, SampleThumb } from "@/components/project/data-tab";
 import { useSamples } from "@/hooks/use-samples";
 import { api, post } from "@/lib/api";
 import { describeLabel } from "@/lib/describe";
@@ -380,19 +379,27 @@ function DataPanel({ p, status }: { p: Project; status?: IngestStatus }) {
         <QueryState query={samples} empty={(d) => d.items.length === 0}>
           {(d) => (
             <>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-                {d.items.map((s) => (
-                  <div key={s.id} className="space-y-1 rounded-md border p-1.5">
-                    {s.ingestState !== "ready" ? <PendingTile s={s} /> : <SampleThumb s={s} />}
-                    <p className="truncate text-xs" title={s.originalName}>
-                      {s.originalName}
-                    </p>
-                    <p className="text-[10px] text-muted-foreground">
-                      {s.metadata.width ? `${s.metadata.width}×${s.metadata.height}` : s.metadata.durationSec ? `${s.metadata.durationSec}s` : ""} {formatBytes(s.sizeBytes)}
-                    </p>
-                  </div>
-                ))}
-              </div>
+              {laMauChu(p.modality) ? (
+                <div className="space-y-3">
+                  {d.items.map((s, i) => (
+                    <MauChuDong key={s.id} s={s} stt={(d.page - 1) * d.pageSize + i + 1} />
+                  ))}
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                  {d.items.map((s) => (
+                    <div key={s.id} className="space-y-1 rounded-md border p-1.5">
+                      {s.ingestState !== "ready" ? <PendingTile s={s} /> : <SampleThumb s={s} />}
+                      <p className="truncate text-xs" title={s.originalName}>
+                        {s.originalName}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground">
+                        {s.metadata.width ? `${s.metadata.width}×${s.metadata.height}` : s.metadata.durationSec ? `${s.metadata.durationSec}s` : ""} {formatBytes(s.sizeBytes)}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
               <Pager page={d.page} pageSize={d.pageSize} total={d.total} onChange={setPage} />
             </>
           )}

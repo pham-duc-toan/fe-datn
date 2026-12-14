@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, CheckCircle2, CircleHelp, Clock, CloudDownload, FileArchive, FileUp, Loader2, Pencil, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
@@ -20,7 +20,7 @@ import { ActionDialog } from "@/components/common/action-dialog";
 import { api, del, post, put, uploadToSignedUrl } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatBytes } from "@/lib/format";
-import { ingestState, type Tone } from "@/lib/labels";
+import { ingestState, MODALITY_LABEL, type Tone } from "@/lib/labels";
 import type { IngestResult, IngestStatus, Paged, Project, Sample, ZipImport } from "@/lib/types";
 import { useUrlPage } from "@/lib/use-url-state";
 import { ManualRows } from "./manual-rows";
@@ -192,6 +192,59 @@ function SampleQuestion({ s, editable, onSaved, projectId }: { s: Sample; editab
           }}
         />
       )}
+    </div>
+  );
+}
+
+/** Mẫu chữ (văn bản / cặp / danh sách) — khác ảnh, video, âm thanh: đọc được nội dung là chính, không nén vào ô thu nhỏ. */
+export const laMauChu = (modality: string) => modality === "text" || modality === "pair" || modality === "list";
+
+/**
+ * Một dòng cho mẫu chữ: số thứ tự, loại + độ dài, rồi NỘI DUNG ĐẦY ĐỦ (cuộn nếu dài) — văn bản một khối, cặp hai cột A / B,
+ * danh sách đánh số. Ảnh / video / âm thanh vẫn xếp lưới ô vì xem bằng mắt; chữ thì phải đọc.
+ */
+export function MauChuDong({ s, stt, children }: { s: Sample; stt: number; children?: ReactNode }) {
+  const c = s.content;
+  const khoi = "rounded-md border bg-muted/40 p-3 text-sm leading-relaxed whitespace-pre-wrap break-words";
+  const doDai =
+    s.modality === "pair"
+      ? `${(c?.a ?? "").length + (c?.b ?? "").length} ký tự`
+      : s.modality === "list"
+        ? `${c?.items?.length ?? 0} mục`
+        : `${(c?.text ?? "").length} ký tự`;
+  return (
+    <div className="space-y-2 rounded-md border p-3">
+      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+        <span className="rounded bg-primary/10 px-1.5 py-0.5 font-medium text-primary tabular-nums">#{stt}</span>
+        <span>{MODALITY_LABEL[s.modality as keyof typeof MODALITY_LABEL] ?? s.modality}</span>
+        {s.ingestState === "ready" && <span>· {doDai}</span>}
+        <span className="min-w-0 flex-1 truncate" title={s.originalName}>
+          · {s.originalName}
+        </span>
+        {s.ingestState !== "ready" && <StatusBadge entry={ingestState(s.ingestState)} />}
+      </div>
+      {s.ingestState !== "ready" ? (
+        s.ingestError && <p className="text-xs text-destructive">{s.ingestError}</p>
+      ) : s.modality === "pair" ? (
+        <div className="grid gap-2 sm:grid-cols-2">
+          {(["a", "b"] as const).map((k) => (
+            <div key={k} className="space-y-1">
+              <p className="text-xs font-semibold text-muted-foreground">{k.toUpperCase()}</p>
+              <p className={`${khoi} max-h-48 overflow-y-auto`}>{c?.[k]}</p>
+            </div>
+          ))}
+        </div>
+      ) : s.modality === "list" ? (
+        <ol className={`${khoi} max-h-48 list-decimal space-y-0.5 overflow-y-auto pl-8`}>
+          {(c?.items ?? []).slice(0, 30).map((x, i) => (
+            <li key={i}>{x}</li>
+          ))}
+          {(c?.items?.length ?? 0) > 30 && <li className="list-none text-xs text-muted-foreground">… và {(c?.items?.length ?? 0) - 30} mục nữa</li>}
+        </ol>
+      ) : (
+        <p className={`${khoi} max-h-48 overflow-y-auto`}>{c?.text}</p>
+      )}
+      {children}
     </div>
   );
 }
@@ -668,31 +721,41 @@ export function DataTab({ project: p }: { project: Project }) {
           <QueryState query={samples} empty={(d) => d.items.length === 0}>
             {(d) => (
               <>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-                  {d.items.map((s) => (
-                    <div key={s.id} className="space-y-1 rounded-md border p-1.5">
-                      {s.ingestState !== "ready" ? (
-                        <PendingTile s={s} />
-                      ) : s.modality === "image" && s.fileUrl ? (
-                        <ImageThumb
-                          src={s.fileUrl}
-                          name={s.originalName}
-                          className="h-28 w-full"
-                          onOpen={() => setViewer(d.items.filter((x) => x.modality === "image" && x.fileUrl).findIndex((x) => x.id === s.id))}
-                        />
-                      ) : (
-                        <SampleThumb s={s} />
-                      )}
-                      <p className="truncate text-xs" title={s.originalName}>
-                        {s.originalName}
-                      </p>
-                      <p className="text-[10px] text-muted-foreground">
-                        {s.metadata.width ? `${s.metadata.width}×${s.metadata.height}` : s.metadata.durationSec ? `${s.metadata.durationSec}s` : ""} {formatBytes(s.sizeBytes)}
-                      </p>
-                      <SampleQuestion s={s} editable={draft} onSaved={() => void qc.invalidateQueries({ queryKey: ["samples", p.id] })} projectId={p.id} />
-                    </div>
-                  ))}
-                </div>
+                {laMauChu(p.modality) ? (
+                  <div className="space-y-3">
+                    {d.items.map((s, i) => (
+                      <MauChuDong key={s.id} s={s} stt={(d.page - 1) * d.pageSize + i + 1}>
+                        <SampleQuestion s={s} editable={draft} onSaved={() => void qc.invalidateQueries({ queryKey: ["samples", p.id] })} projectId={p.id} />
+                      </MauChuDong>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                    {d.items.map((s) => (
+                      <div key={s.id} className="space-y-1 rounded-md border p-1.5">
+                        {s.ingestState !== "ready" ? (
+                          <PendingTile s={s} />
+                        ) : s.modality === "image" && s.fileUrl ? (
+                          <ImageThumb
+                            src={s.fileUrl}
+                            name={s.originalName}
+                            className="h-28 w-full"
+                            onOpen={() => setViewer(d.items.filter((x) => x.modality === "image" && x.fileUrl).findIndex((x) => x.id === s.id))}
+                          />
+                        ) : (
+                          <SampleThumb s={s} />
+                        )}
+                        <p className="truncate text-xs" title={s.originalName}>
+                          {s.originalName}
+                        </p>
+                        <p className="text-[10px] text-muted-foreground">
+                          {s.metadata.width ? `${s.metadata.width}×${s.metadata.height}` : s.metadata.durationSec ? `${s.metadata.durationSec}s` : ""} {formatBytes(s.sizeBytes)}
+                        </p>
+                        <SampleQuestion s={s} editable={draft} onSaved={() => void qc.invalidateQueries({ queryKey: ["samples", p.id] })} projectId={p.id} />
+                      </div>
+                    ))}
+                  </div>
+                )}
                 <ImageViewer
                   images={d.items.filter((x) => x.modality === "image" && x.fileUrl).map((x) => ({ src: x.fileUrl!, name: x.originalName }))}
                   index={viewer}
