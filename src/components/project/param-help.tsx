@@ -57,7 +57,7 @@ export const PARAM_HELP = {
     shows: "Dự án hiện trong chợ dự án (nếu không phải riêng tư).",
   },
   linkGateway: {
-    effect: "Khách mở link rút gọn giải 1–3 câu trước khi được chuyển tiếp; trả theo từng nhãn, tiêu trong ngân sách cổng. Ngân sách không còn đủ thì cổng ngừng lấy câu của dự án.",
+    effect: "Khách mở link rút gọn giải vài câu trước khi được chuyển tiếp (số câu do quản trị viên đặt); trả theo từng nhãn, tiêu trong ngân sách cổng. Ngân sách không còn đủ thì cổng ngừng lấy câu của dự án.",
     shows: "Trang vượt link: câu hỏi + nội dung + công cụ làm nhanh.",
   },
   gateBudget: {

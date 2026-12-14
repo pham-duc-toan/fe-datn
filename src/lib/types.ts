@@ -141,9 +141,7 @@ export type Project = {
   ndaVersion: number;
   requireVerifiedIdentity: boolean;
   consentRequired: boolean;
-  /** Người thuê bật mẫu xem trước trên thẻ chợ (mặc định bật; hệ thống tự lấy 1 mẫu thật). */
-  previewEnabled: boolean;
-  /** Mã lý do không được hiện mẫu (NDA / nhạy cảm / riêng tư); null = được. */
+  /** Mã lý do không được hiện mẫu xem trước (NDA / nhạy cảm / riêng tư); null = được. Dự án nào được phép cũng luôn có 1 mẫu. */
   previewBlockedReason: string | null;
   domains: string[];
   languages: string[];
@@ -180,7 +178,6 @@ export type ProjectCanKey =
   | "editGold"
   | "publish"
   | "editTags"
-  | "editPreview"
   | "editRetention"
   | "pause"
   | "resume"
@@ -236,6 +233,8 @@ export type Readiness = {
   platformFeePercent: number;
   /** Đơn giá mỗi nhãn khách vãng lai (cổng link) — do ADMIN đặt, người thuê chỉ được thông báo. */
   gateUnitPriceVnd: number;
+  /** Số câu khách vãng lai phải giải mỗi lượt vượt link (câu vàng + câu thật) — lấy từ setting của admin. */
+  gateQuestionsPerSession: number;
   platformFeePerPassVnd: number;
   estimatedCostVnd: number;
   limits: ProjectLimits;
@@ -731,9 +730,6 @@ export type SearchPage = FeedPage & {
 export type SearchSuggestion = { id: string; name: string };
 
 export type RecoEventKind = "impression" | "open" | "not_interested";
-
-/** PUT /projects/{id}/preview { enabled } — bật / tắt mẫu xem trước trên thẻ chợ. */
-export type PreviewSetting = { enabled: boolean; blockedReason: string | null; showing: boolean };
 
 /** "Xem như labeler" bằng dữ liệu thật (GET /projects/{id}/trial) — không ghi gì. */
 export type TrialAttempt = {

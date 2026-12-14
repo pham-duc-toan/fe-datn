@@ -71,8 +71,8 @@ function NoiDung({ p, d }: { p: Project; d: PreviewDraft }) {
     staleTime: 60_000,
   });
   // Mẫu xem trước của thẻ chợ = mẫu hệ thống tự lấy (trial.previewSampleId — đã có link xem / nội dung trong bài xem
-  // thử). Chỉ hiện khi người thuê bật và dự án (theo cấu hình đang sửa) không NDA / nhạy cảm / riêng tư.
-  const choXemTruoc = p.previewEnabled && !d.ndaRequired && !d.sensitiveContent && d.visibility !== "private";
+  // thử). Dự án nào cũng có, trừ khi (theo cấu hình đang sửa) có NDA / nhạy cảm / riêng tư.
+  const choXemTruoc = !d.ndaRequired && !d.sensitiveContent && d.visibility !== "private";
   const previews: FeedPreview[] = useMemo(() => {
     const id = trial.data?.previewSampleId;
     if (!choXemTruoc || !id) return [];
@@ -162,7 +162,7 @@ function NoiDung({ p, d }: { p: Project; d: PreviewDraft }) {
           </div>
         </div>
         <p className="text-xs text-muted-foreground">
-          {previews.length === 0 && "Thẻ chưa có câu xem trước — bật “Cho người làm xem trước 1 câu” ở thẻ Bảo vệ nội dung & NDA (không áp dụng cho dự án NDA / nhạy cảm / riêng tư), hoặc nạp câu cho dự án."}
+          {previews.length === 0 && (choXemTruoc ? "Thẻ chưa có câu xem trước — nạp câu cho dự án." : "Dự án có NDA, nội dung nhạy cảm hoặc riêng tư nên thẻ không hiện câu xem trước.")}
         </p>
         <p className="text-xs text-muted-foreground">Ký quỹ giữ lúc đăng (người làm không thấy): {formatVnd(d.escrowVnd)}.</p>
       </TabsContent>

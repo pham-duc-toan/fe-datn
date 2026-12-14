@@ -80,13 +80,6 @@ export const FEED_REASON_LABEL: Record<string, string> = {
   kham_pha: "Thử loại mới",
 };
 
-/** Lý do không cho bật câu xem trước (GET /projects/{id}/preview-samples). */
-export const PREVIEW_BLOCK_REASON: Record<string, string> = {
-  xem_truoc_khi_co_nda: "Dự án có NDA nên không cho xem trước câu.",
-  xem_truoc_noi_dung_nhay_cam: "Dự án có nội dung nhạy cảm nên không cho xem trước câu.",
-  xem_truoc_du_an_rieng_tu: "Dự án riêng tư không hiện ở chợ nên không cần câu xem trước.",
-};
-
 export function toolKindsText(kinds: ToolKind[] | null | undefined): string {
   return (kinds ?? []).map((k) => TOOL_LABEL[k] ?? k).join(" · ");
 }

@@ -16,11 +16,11 @@ import { Field, KeyValue } from "@/components/common/misc";
 import { SpotlightTour } from "@/components/tutorial/spotlight-tour";
 import { markCreatorTourDone, readTutorial } from "@/components/tutorial/tutorial-store";
 import { TagPicker } from "@/components/common/tag-picker";
-import { api, patch, put } from "@/lib/api";
+import { api, patch } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatDateTime, formatVnd } from "@/lib/format";
-import { PREVIEW_BLOCK_REASON, projectStatus, TOOL_LABEL, VISIBILITY_LABEL } from "@/lib/labels";
-import type { Capability, LabelSchema, PreviewSetting, Project, Readiness, ToolKind, Visibility } from "@/lib/types";
+import { projectStatus, TOOL_LABEL, VISIBILITY_LABEL } from "@/lib/labels";
+import type { Capability, LabelSchema, Project, Readiness, ToolKind, Visibility } from "@/lib/types";
 import { useTags } from "@/hooks/use-tags";
 import { ToolQuestions } from "./tool-questions";
 import { CREATOR_TOUR } from "./creator-tour";
@@ -115,50 +115,6 @@ function SaveCard({ title, description, children, onSave, cap, readOnly, note, t
   );
 }
 
-/**
- * Bật / tắt mẫu xem trước trên thẻ chợ dự án (P1, kiến trúc 3.39) — lưu NGAY khi gạt (không theo nút Lưu của thẻ), đổi
- * được cả khi dự án đang chạy. Hệ thống tự lấy 1 câu thật; câu hỏi + công cụ luôn hiện.
- */
-function XemTruocTrenCho({ p }: { p: Project }) {
-  const setProject = useSetProject(p.id);
-  const [busy, setBusy] = useState(false);
-  const chan = p.previewBlockedReason;
-  if (!can(p, "editPreview").allowed) {
-    return (
-      <p className="text-sm">
-        Xem trước 1 câu trên chợ dự án: <b>{p.previewEnabled && !chan ? "Bật" : "Tắt"}</b>
-      </p>
-    );
-  }
-  return (
-    <div className="space-y-1.5">
-      <label className="flex items-center gap-2 text-sm">
-        <Switch
-          checked={p.previewEnabled && !chan}
-          disabled={busy || Boolean(chan)}
-          onCheckedChange={async (v) => {
-            setBusy(true);
-            try {
-              const r = await put<PreviewSetting>(`/projects/${p.id}/preview`, { enabled: v });
-              setProject({ ...p, previewEnabled: r.enabled, previewBlockedReason: r.blockedReason });
-              toast.success(r.enabled ? "Đã bật xem trước trên chợ dự án" : "Đã tắt xem trước trên chợ dự án");
-            } catch (e) {
-              toast.error(errorMessage(e));
-            } finally {
-              setBusy(false);
-            }
-          }}
-        />
-        Cho người làm xem trước 1 câu trên chợ dự án
-      </label>
-      <p className="text-xs text-muted-foreground">
-        Gạt là lưu ngay, đổi được cả khi dự án đang chạy.
-      </p>
-      {chan && <p className="text-xs text-amber-700 dark:text-amber-400">{PREVIEW_BLOCK_REASON[chan] ?? "Dự án này không cho xem trước câu."}</p>}
-    </div>
-  );
-}
-
 type ProjectPatchGroup = "info" | "labelSchema" | "pricing" | "channels" | "eligibility" | "protection" | "tags" | "retention";
 
 export function ConfigTab({ project: p }: { project: Project }) {
@@ -199,6 +155,8 @@ export function ConfigTab({ project: p }: { project: Project }) {
   const [gate, setGate] = useState({ budget: p.gateBudgetVnd ? String(p.gateBudgetVnd) : "" });
   // Đơn giá nhãn khách vãng lai do admin đặt (setting) — chỉ hiển thị.
   const gateUnit = rdy.data?.gateUnitPriceVnd ?? p.gateUnitPriceVnd;
+  // Số câu mỗi lượt vượt link do admin đặt (câu vàng + câu thật) — không ghi cứng.
+  const gateQuestions = rdy.data?.gateQuestionsPerSession;
   const [el, setEl] = useState({ minLevel: p.minLevel?.toString() ?? "", minReputation: p.minReputation?.toString() ?? "", requireEntranceTest: p.requireEntranceTest, entranceQuestionCount: String(p.entranceQuestionCount), entrancePassPercent: String(p.entrancePassPercent) });
   const [prot, setProt] = useState({ sensitiveContent: p.sensitiveContent, contentWarning: p.contentWarning ?? "", ndaRequired: p.ndaRequired, ndaText: "", requireVerifiedIdentity: p.requireVerifiedIdentity });
   const [tags, setTags] = useState({ domains: p.domains, languages: p.languages });
@@ -401,7 +359,7 @@ export function ConfigTab({ project: p }: { project: Project }) {
         {(
           [
             ["allowProfessional", "Kênh chuyên nghiệp", "Người làm trong chợ dự án làm bài (cả dự án)", "professional"],
-            ["allowLinkGateway", "Cổng vượt link", "Khách vãng lai giải 1–3 câu khi mở link rút gọn", "linkGateway"],
+            ["allowLinkGateway", "Cổng vượt link", `Khách vãng lai giải ${gateQuestions ? `${gateQuestions} câu` : "vài câu"} khi mở link rút gọn`, "linkGateway"],
           ] as const
         ).map(([k, label, hint, help]) => (
           <label key={k} className="flex items-center justify-between gap-3 rounded-md border p-3">
@@ -499,15 +457,6 @@ export function ConfigTab({ project: p }: { project: Project }) {
           <Switch checked={prot.requireVerifiedIdentity} onCheckedChange={(v) => setProt({ ...prot, requireVerifiedIdentity: v })} /> Chỉ nhận người đã xác minh danh tính <HelpTip k="verifiedIdentity" />
         </label>
       </SaveCard>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Xem trước trên chợ dự án</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <XemTruocTrenCho p={p} />
-        </CardContent>
-      </Card>
 
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
         <SaveCard
