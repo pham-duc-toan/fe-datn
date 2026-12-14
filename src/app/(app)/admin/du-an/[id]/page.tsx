@@ -279,7 +279,6 @@ function ConfigPanel({ p, readiness: r }: { p: Project; readiness?: Readiness })
               ["Cổng vượt link", yesNo(p.allowLinkGateway)],
               ["Đơn giá nhãn khách vãng lai", p.allowLinkGateway ? `${formatVnd(p.gateUnitPriceVnd)} / nhãn (admin đặt)` : "—"],
               ["Ngân sách cổng link", p.allowLinkGateway ? formatVnd(p.gateBudgetVnd) : "—"],
-              ["Gán nhãn cộng tác", yesNo(p.allowCollaborative)],
             ]}
           />
         </CardContent>

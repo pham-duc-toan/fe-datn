@@ -129,7 +129,6 @@ export type Project = {
   deadline: string | null;
   allowProfessional: boolean;
   allowLinkGateway: boolean;
-  allowCollaborative: boolean;
   minLevel: number | null;
   minReputation: number | null;
   requireEntranceTest: boolean;

@@ -195,7 +195,7 @@ export function ConfigTab({ project: p }: { project: Project }) {
     slots: String(p.slots || ""),
     deadline: toLocal(p.deadline),
   });
-  const [ch, setCh] = useState({ allowProfessional: p.allowProfessional, allowLinkGateway: p.allowLinkGateway, allowCollaborative: p.allowCollaborative });
+  const [ch, setCh] = useState({ allowProfessional: p.allowProfessional, allowLinkGateway: p.allowLinkGateway });
   const [gate, setGate] = useState({ budget: p.gateBudgetVnd ? String(p.gateBudgetVnd) : "" });
   // Đơn giá nhãn khách vãng lai do admin đặt (setting) — chỉ hiển thị.
   const gateUnit = rdy.data?.gateUnitPriceVnd ?? p.gateUnitPriceVnd;
@@ -402,7 +402,6 @@ export function ConfigTab({ project: p }: { project: Project }) {
           [
             ["allowProfessional", "Kênh chuyên nghiệp", "Người làm trong chợ dự án làm bài (cả dự án)", "professional"],
             ["allowLinkGateway", "Cổng vượt link", "Khách vãng lai giải 1–3 câu khi mở link rút gọn", "linkGateway"],
-            ["allowCollaborative", "Gán nhãn cộng tác", "Nhiều người cùng làm (chưa mở ở bản này)", null],
           ] as const
         ).map(([k, label, hint, help]) => (
           <label key={k} className="flex items-center justify-between gap-3 rounded-md border p-3">
