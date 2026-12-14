@@ -20,7 +20,6 @@ import { errorMessage } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
 import type { JoinRequest, LabelData, LabelSchema, Paged, ProjectListItem, SampleContent, SampleMeta } from "@/lib/types";
 import { useProject } from "@/components/project/use-project";
-import { useViewerCode } from "@/components/protect/khung-bao-ve";
 
 type Attempt = { attemptId: string; expiresAt: string; labelSchema: LabelSchema; questions: { sampleId: string; fileUrl: string | null; content: SampleContent | null; question: string | null; metadata: SampleMeta }[] };
 type Result = { scorePercent: number; passPercent: number; passed: boolean; joinedProject: boolean; joinRequestId: string | null; attemptsLeft: number };
@@ -36,7 +35,6 @@ function useCountdown(to: string | null) {
 }
 
 export default function EntranceTestPage() {
-  const viewerCode = useViewerCode();
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const qc = useQueryClient();
@@ -221,7 +219,7 @@ export default function EntranceTestPage() {
               schema={attempt.labelSchema}
               modality={modality}
               fileUrl={q.fileUrl}
-              protect={{ viewerCode, prefetchUrl: attempt.questions[idx + 1]?.fileUrl }}
+              protect={{ prefetchUrl: attempt.questions[idx + 1]?.fileUrl }}
               content={q.content}
               question={q.question}
               metadata={q.metadata}

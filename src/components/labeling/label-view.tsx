@@ -2,7 +2,6 @@
 
 import dynamic from "next/dynamic";
 import { Loader2 } from "lucide-react";
-import { useViewerCode } from "@/components/protect/khung-bao-ve";
 import { useProject } from "@/components/project/use-project";
 import { describeLabel } from "@/lib/describe";
 import type { Annotation } from "@/lib/types";
@@ -14,7 +13,6 @@ const Workspace = dynamic(() => import("./workspace").then((m) => m.Workspace), 
  * Dùng cho labeler (lịch sử nhãn): tập nhãn lấy từ dự án của nhãn.
  */
 export function LabelView({ a }: { a: Annotation }) {
-  const viewerCode = useViewerCode();
   const project = useProject(a.projectId);
   const p = project.data;
   if (project.isPending) return <Loader2 className="m-4 animate-spin text-muted-foreground" />;
@@ -44,7 +42,7 @@ export function LabelView({ a }: { a: Annotation }) {
           readOnly
           seed={a.sampleId}
           stacked
-          protect={{ viewerCode }}
+          protect={{}}
         />
       )}
     </div>

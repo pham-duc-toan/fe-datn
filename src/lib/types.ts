@@ -17,8 +17,6 @@ export type Profile = {
   avatarUrl: string | null;
   roles: Role[];
   createdAt: string;
-  /** Mã người xem 8 ký tự in mờ lên nội dung khi làm bài (C24). */
-  viewerCode?: string | null;
 };
 
 export type Badge = { code: string; name: string; awardedAt: string };

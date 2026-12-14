@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Ban, KeyRound, Search, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -15,7 +15,7 @@ import { CopyButton } from "@/components/common/misc";
 import { Pager } from "@/components/common/pager";
 import { QueryState } from "@/components/common/states";
 import { StatusBadge } from "@/components/common/status-badge";
-import { api, ApiError, post } from "@/lib/api";
+import { api, post } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
 import { genericStatus, identityState, roleLabels, ROLE_LABEL } from "@/lib/labels";
@@ -70,61 +70,6 @@ function UserRow({ u, done }: { u: U; done: () => void }) {
   );
 }
 
-/**
- * Tra mã người xem (C24): mã in mờ lên ảnh / video khi người làm xem dữ liệu. Ảnh chụp màn hình bị lộ → nhập mã đọc được
- * trên ảnh để biết tài khoản nào đã xem. Mã khách vãng lai (trang vượt link) không tra được ở đây.
- */
-function ViewerCodeLookup({ done }: { done: () => void }) {
-  const [text, setText] = useState("");
-  const [res, setRes] = useState<{ u: U | null; msg: string | null } | null>(null);
-  const [busy, setBusy] = useState(false);
-  async function tra() {
-    // Chấp nhận chữ thường, khoảng trắng, dấu gạch: chuẩn hoá trước khi gọi.
-    const ma = text.replace(/[\s-]/g, "").toUpperCase();
-    if (!ma) return;
-    setBusy(true);
-    try {
-      setRes({ u: await api<U>(`/users/admin/viewer-code/${encodeURIComponent(ma)}`), msg: null });
-    } catch (e) {
-      if (e instanceof ApiError && e.status === 404) setRes({ u: null, msg: "Không có tài khoản mang mã này." });
-      else if (e instanceof ApiError && e.code === "ma_khong_hop_le") setRes({ u: null, msg: "Mã không đúng dạng: gồm 8 ký tự chữ và số, ví dụ K7QM2XPD." });
-      else setRes({ u: null, msg: errorMessage(e) });
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <Card className="mb-4">
-      <CardHeader>
-        <CardTitle className="text-base">Tra mã người xem</CardTitle>
-        <CardDescription>Không tra được mã của khách chưa có tài khoản.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        <form
-          className="flex flex-wrap gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void tra();
-          }}
-        >
-          <Input className="w-56 font-mono uppercase" placeholder="Mã đọc trên ảnh, ví dụ K7QM2XPD" value={text} onChange={(e) => setText(e.target.value)} />
-          <Button type="submit" variant="outline" disabled={busy || !text.trim()}>
-            <Search /> Tra mã
-          </Button>
-        </form>
-        {res?.msg && <p className="text-sm text-muted-foreground">{res.msg}</p>}
-        {res?.u && (
-          <Table>
-            <TableBody>
-              <UserRow u={res.u} done={() => { done(); setRes(null); }} />
-            </TableBody>
-          </Table>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
 export default function AdminUsersPage() {
   const qc = useQueryClient();
   const [term, setTerm] = useUrlState("q", "");
@@ -140,7 +85,6 @@ export default function AdminUsersPage() {
   return (
     <>
       <PageHeader title="Người dùng" />
-      <ViewerCodeLookup done={done} />
       <form
         className="mb-4 flex flex-wrap gap-2"
         onSubmit={(e) => {

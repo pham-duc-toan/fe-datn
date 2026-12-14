@@ -1,10 +1,5 @@
 /** Hàm thuần của khung bảo vệ (C24) — tách riêng để kiểm thử giao diện gọi được, không phụ thuộc React / trình duyệt. */
 
-/** Mã người xem của khách trang vượt link: 8 ký tự CUỐI của sessionId, bỏ gạch, chữ hoa (UUID v7 — 8 ký tự đầu là thời gian nên trùng). */
-export function viewerCodeCuaKhach(sessionId: string): string {
-  return sessionId.replace(/-/g, "").slice(-8).toUpperCase();
-}
-
 /** Số đo cửa sổ để đoán "công cụ nhà phát triển đang mở". `zoom` = devicePixelRatio hiện tại / lúc vào trang. */
 export type SoDoCuaSo = { outerW: number; innerW: number; outerH: number; innerH: number; zoom: number };
 

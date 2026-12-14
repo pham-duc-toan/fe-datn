@@ -9,7 +9,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Workspace } from "@/components/labeling/workspace";
-import { viewerCodeCuaKhach } from "@/components/protect/khung-bao-ve";
 import { buildPayload } from "@/components/labeling/schema";
 import { api, ApiError } from "@/lib/api";
 import { API_URL } from "@/lib/config";
@@ -269,7 +268,7 @@ export default function GatePage() {
                       schema={session.labelSchema!}
                       modality={q.modality}
                       fileUrl={q.fileUrl}
-                      protect={{ viewerCode: viewerCodeCuaKhach(session.sessionId) }}
+                      protect={{}}
                       content={q.content}
                       question={q.question}
                       metadata={q.metadata}

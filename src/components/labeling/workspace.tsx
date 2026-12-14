@@ -36,10 +36,10 @@ export type WorkspaceProps = {
    */
   onMediaError?: () => void;
   /**
-   * Bật chế độ làm bài có bảo vệ (C24): mã người xem (`undefined` = đang tải). Không truyền (`protect` bỏ trống) = không bảo vệ,
+   * Bật chế độ làm bài có bảo vệ (C24). Không truyền (`protect` bỏ trống) = không bảo vệ,
    * dùng ở trang của chủ dự án / admin.
    */
-  protect?: { viewerCode: string | undefined; /** Link file của câu kế tiếp — nạp sẵn (chỉ câu kế, không nạp cả bài). */ prefetchUrl?: string | null };
+  protect?: { /** Link file của câu kế tiếp — nạp sẵn (chỉ câu kế, không nạp cả bài). */ prefetchUrl?: string | null };
   /** Gọn cho trang vượt link: chỉ cột công cụ dưới mẫu. */
   stacked?: boolean;
 };
@@ -276,7 +276,7 @@ export function Workspace({ schema, modality, fileUrl, content, metadata, questi
     // Văn bản có công cụ đánh dấu đoạn thì phải cho bôi chữ; mọi trường hợp khác chặn chọn / sao chép.
     const choBoiChu = modality === "text" && spanTools.length > 0;
     sample = (
-      <KhungBaoVe viewerCode={protect.viewerCode} allowSelect={choBoiChu}>
+      <KhungBaoVe allowSelect={choBoiChu}>
         {sample}
       </KhungBaoVe>
     );
