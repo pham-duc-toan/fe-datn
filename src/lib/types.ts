@@ -755,3 +755,19 @@ export type TrialCheck = {
   gold: { sampleId: string; answered: boolean; correct: boolean; expected: LabelData }[];
   wouldFailGold: boolean;
 };
+
+/** Trợ lý trò chuyện — /assistant/* */
+export type TroLyHanhDong = { label: string; href: string };
+export type TroLyTin = {
+  id: string;
+  seq: number;
+  sender: "user" | "assistant";
+  text: string;
+  actions: TroLyHanhDong[];
+  createdAt: string;
+};
+export type TroLyCuoc = { id: string; title: string | null; createdAt: string };
+export type TroLyCuocMuc = { id: string; title: string | null; lastMessageAt: string };
+export type TroLyDanhSachCuoc = { items: TroLyCuocMuc[]; nextCursor: string | null };
+export type TroLyDanhSachTin = { items: TroLyTin[]; hasMore: boolean };
+export type TroLyCapHoiDap = { question: TroLyTin; reply: TroLyTin };

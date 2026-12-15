@@ -208,6 +208,14 @@ const MESSAGES: Record<string, string> = {
   da_bi_chan: "Đã bị chặn.",
   da_co_cau_hoi_vang: "Mẫu đã có câu vàng.",
   chua_cau_hinh_google_drive: "Chưa hỗ trợ nhập từ Google Drive.",
+  dang_tra_loi: "Trợ lý đang trả lời câu trước, chờ một chút rồi gửi lại.",
+  tro_ly_ban: "Trợ lý đang bận, hãy thử lại sau ít phút.",
+  cau_hoi_rong: "Hãy nhập câu hỏi.",
+  cau_hoi_qua_dai: "Câu hỏi quá dài (tối đa 1000 ký tự).",
+  trang_khong_hop_le: "Không xác định được trang đang mở, hãy tải lại trang.",
+  ma_tin_khong_hop_le: "Tin nhắn không hợp lệ, hãy gửi lại.",
+  con_tro_khong_hop_le: "Không tải thêm được danh sách, hãy mở lại khung trò chuyện.",
+  khong_co_vai_tro: "Tài khoản của bạn chưa dùng được trợ lý.",
 };
 
 /** Câu có dấu tiếng Việt — backend viết thông báo cho người dùng bằng tiếng Việt có dấu. */
