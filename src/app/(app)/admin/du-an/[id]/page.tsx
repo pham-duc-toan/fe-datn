@@ -20,6 +20,7 @@ import { StatusBadge, ToneBadge } from "@/components/common/status-badge";
 import { UserName } from "@/components/common/user-name";
 import { laMauChu, MauChuDong, PendingTile, SampleThumb } from "@/components/project/data-tab";
 import { useSamples } from "@/hooks/use-samples";
+import { useTags } from "@/hooks/use-tags";
 import { api, post } from "@/lib/api";
 import { describeLabel } from "@/lib/describe";
 import { errorMessage } from "@/lib/errors";
@@ -193,6 +194,7 @@ function ReadinessBanner({ readiness: r, status: st }: { readiness?: Readiness; 
 }
 
 function OverviewPanel({ p }: { p: Project }) {
+  const { name: tagName } = useTags();
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Card>
@@ -207,8 +209,8 @@ function OverviewPanel({ p }: { p: Project }) {
               ["Loại dữ liệu", MODALITY_LABEL[p.modality]],
               ["Chế độ", VISIBILITY_LABEL[p.visibility]],
               ["Chủ dự án", <UserName key="o" id={p.ownerId} />],
-              ["Chủ đề", p.domains.length ? p.domains.join(", ") : "—"],
-              ["Ngôn ngữ", p.languages.length ? p.languages.join(", ") : "—"],
+              ["Lĩnh vực", p.domains.map((c) => tagName("domain", c)).join(", ") || "—"],
+              ["Ngôn ngữ", p.languages.map((c) => tagName("language", c)).join(", ") || "—"],
             ]}
           />
           <Collapsible>

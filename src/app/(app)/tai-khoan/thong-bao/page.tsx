@@ -2,9 +2,8 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PageHeader } from "@/components/common/page-header";
 import { Loading } from "@/components/common/states";
 import { api, put } from "@/lib/api";
@@ -15,7 +14,6 @@ type Pref = { type: string; label: string; mandatory: boolean; emailEnabled: boo
 export default function NotificationSettingsPage() {
   const qc = useQueryClient();
   const prefs = useQuery({ queryKey: ["prefs"], queryFn: () => api<Pref[]>("/notifications/me/preferences") });
-  const lang = useQuery({ queryKey: ["lang"], queryFn: () => api<{ language: string | null }>("/notifications/me/language") });
 
   async function toggle(p: Pref, on: boolean) {
     try {
@@ -29,7 +27,7 @@ export default function NotificationSettingsPage() {
   return (
     <>
       <PageHeader title="Cài đặt thông báo" />
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="max-w-3xl">
         <Card>
           <CardHeader>
             <CardTitle>Gửi email theo loại</CardTitle>
@@ -50,34 +48,6 @@ export default function NotificationSettingsPage() {
                 ))}
               </div>
             )}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Ngôn ngữ thông báo</CardTitle>
-            <CardDescription>Áp cho thông báo mới.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Select
-              value={lang.data?.language ?? "vi"}
-              onValueChange={async (v) => {
-                try {
-                  await put("/notifications/me/language", { language: v });
-                  qc.setQueryData(["lang"], { language: v });
-                  toast.success("Đã đổi ngôn ngữ thông báo");
-                } catch (e) {
-                  toast.error(errorMessage(e));
-                }
-              }}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="vi">Tiếng Việt</SelectItem>
-                <SelectItem value="en">English</SelectItem>
-              </SelectContent>
-            </Select>
           </CardContent>
         </Card>
       </div>

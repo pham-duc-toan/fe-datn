@@ -24,6 +24,17 @@ import { useProject } from "@/components/project/use-project";
 type Attempt = { attemptId: string; expiresAt: string; labelSchema: LabelSchema; questions: { sampleId: string; fileUrl: string | null; content: SampleContent | null; question: string | null; metadata: SampleMeta }[] };
 type Result = { scorePercent: number; passPercent: number; passed: boolean; joinedProject: boolean; joinRequestId: string | null; attemptsLeft: number };
 
+const khoaLuu = (attemptId: string) => `crowd.bai-test.${attemptId}`;
+
+function docDaLuu(attemptId: string): Record<string, LabelData> {
+  try {
+    const s = localStorage.getItem(khoaLuu(attemptId));
+    return s ? (JSON.parse(s) as Record<string, LabelData>) : {};
+  } catch {
+    return {};
+  }
+}
+
 function useCountdown(to: string | null) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -39,7 +50,13 @@ export default function EntranceTestPage() {
   const router = useRouter();
   const qc = useQueryClient();
   const project = useProject(id);
-  const history = useQuery({ queryKey: ["attempts", id], queryFn: () => api<{ attemptId: string; startedAt: string; submittedAt: string | null; scorePercent: number | null; passed: boolean | null }[]>(`/projects/${id}/entrance-test/attempts`) });
+  const history = useQuery({
+    queryKey: ["attempts", id],
+    queryFn: () =>
+      api<{ attemptId: string; startedAt: string; expiresAt: string; submittedAt: string | null; scorePercent: number | null; passed: boolean | null }[]>(
+        `/projects/${id}/entrance-test/attempts`,
+      ),
+  });
   // Dự án tôi đang là thành viên (cùng khoá với trang dự án) và đơn xin tham gia của tôi — để biết bài test đã xong việc của nó chưa.
   const mine = useQuery({ queryKey: ["projects", "mine-ids"], queryFn: () => api<Paged<ProjectListItem>>("/projects", { query: { mine: true, pageSize: 100 } }) });
   const myReq = useQuery({ queryKey: ["join-requests", "mine"], queryFn: () => api<JoinRequest[]>("/projects/join-requests/mine") });
@@ -58,6 +75,13 @@ export default function EntranceTestPage() {
   // Mở trang bài test khi đã là thành viên → về trang dự án (làm lại bài test chỉ bị từ chối). Vừa đạt xong trong phiên này
   // (có `result`) thì ở lại để thấy điểm và nút "Vào làm bài".
   const leaveToProject = isMember && !result && !attempt;
+  // Lần chưa nộp, còn giờ (rời trang giữa chừng): "Làm tiếp" mở lại đúng lần đó.
+  const dangLam = (history.data ?? []).find((h) => !h.submittedAt && new Date(h.expiresAt).getTime() > history.dataUpdatedAt) ?? null;
+
+  // Câu trả lời đang làm lưu ở trình duyệt theo lần làm — quay lại làm tiếp không mất.
+  useEffect(() => {
+    if (attempt) localStorage.setItem(khoaLuu(attempt.attemptId), JSON.stringify(answers));
+  }, [attempt, answers]);
 
   useEffect(() => {
     if (leaveToProject) router.replace(`/cho/${id}`);
@@ -68,9 +92,10 @@ export default function EntranceTestPage() {
     try {
       const a = await post<Attempt>(`/projects/${id}/entrance-test/attempts`);
       setAttempt({ ...a, labelSchema: { ...a.labelSchema, modality: a.labelSchema.modality ?? project.data!.modality } });
-      setAnswers({});
+      setAnswers(docDaLuu(a.attemptId));
       setIdx(0);
       setResult(null);
+      void qc.invalidateQueries({ queryKey: ["attempts", id] });
     } catch (e) {
       toast.error(errorMessage(e));
     } finally {
@@ -86,6 +111,7 @@ export default function EntranceTestPage() {
         answers: attempt.questions.map((q) => ({ sampleId: q.sampleId, payload: buildPayload(attempt.labelSchema, answers[q.sampleId] ?? {}) })),
       });
       setResult(r);
+      localStorage.removeItem(khoaLuu(attempt.attemptId));
       setAttempt(null);
       void qc.invalidateQueries({ queryKey: ["attempts", id] });
       void qc.invalidateQueries({ queryKey: ["projects", "mine-ids"] });
@@ -146,6 +172,19 @@ export default function EntranceTestPage() {
               </CardHeader>
             </Card>
           ) : (
+            dangLam ? (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Bài test đang làm dở</CardTitle>
+                  <CardDescription>Hết giờ lúc {formatDateTime(dangLam.expiresAt)}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Button onClick={() => void start()} disabled={busy || project.isPending}>
+                    {busy ? <Loader2 className="animate-spin" /> : <PlayCircle />} Làm tiếp
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
             <Card>
               <CardHeader>
                 <CardTitle>Sẵn sàng?</CardTitle>
@@ -157,6 +196,7 @@ export default function EntranceTestPage() {
                 </Button>
               </CardContent>
             </Card>
+            )
           )}
           <Card>
             <CardHeader>
@@ -175,7 +215,7 @@ export default function EntranceTestPage() {
                   {(history.data ?? []).map((h) => (
                     <TableRow key={h.attemptId}>
                       <TableCell>{formatDateTime(h.startedAt)}</TableCell>
-                      <TableCell>{formatDateTime(h.submittedAt)}</TableCell>
+                      <TableCell>{h.submittedAt ? formatDateTime(h.submittedAt) : h.attemptId === dangLam?.attemptId ? "Đang làm" : "—"}</TableCell>
                       <TableCell>{h.scorePercent !== null ? `${h.scorePercent}% ${h.passed ? "✓" : "✗"}` : "—"}</TableCell>
                     </TableRow>
                   ))}

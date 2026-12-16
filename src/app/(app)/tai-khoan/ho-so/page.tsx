@@ -64,7 +64,7 @@ function ProfileForm({ p }: { p: Profile }) {
 
   return (
     <>
-      <PageHeader title={`Xin chào, ${p.displayName}`} description="Tên và ảnh hiện với chủ dự án và trên bảng xếp hạng; email không công khai." />
+      <PageHeader title={`Xin chào, ${p.displayName}`} />
       <AccountSummary role={activeRole} />
       <h2 className="mb-3 text-base font-semibold">Hồ sơ cá nhân</h2>
       <div className="grid gap-6 lg:grid-cols-[280px_1fr] lg:items-start">
@@ -95,7 +95,6 @@ function ProfileForm({ p }: { p: Profile }) {
               <Field
                 label="Username"
                 error={usernameErr ?? undefined}
-                hint="Người thuê mời bạn vào dự án bằng tên này."
               >
                 <Input value={username} maxLength={31} onChange={(e) => setUsername(e.target.value.toLowerCase())} />
               </Field>

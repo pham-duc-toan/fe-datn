@@ -261,8 +261,15 @@ export function Workspace({ schema, modality, fileUrl, content, metadata, questi
       >
         <div className="mb-2 flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <div className="truncate text-sm font-semibold">Câu {idx + 1}</div>
-            <div className="text-xs text-muted-foreground">{TOOL_LABEL[t.kind]}{t.allowMultiple ? " · chọn nhiều" : ""}</div>
+            {/* Một công cụ: trang ngoài đã đánh số câu, không lặp "Câu 1" ở đây. */}
+            {tools.length > 1 ? (
+              <>
+                <div className="truncate text-sm font-semibold">Câu {idx + 1}</div>
+                <div className="text-xs text-muted-foreground">{TOOL_LABEL[t.kind]}{t.allowMultiple ? " · chọn nhiều" : ""}</div>
+              </>
+            ) : (
+              <div className="truncate text-sm font-semibold">{TOOL_LABEL[t.kind]}{t.allowMultiple ? " · chọn nhiều" : ""}</div>
+            )}
           </div>
           {t.required !== false ? <Badge variant="secondary">Bắt buộc</Badge> : <Badge variant="outline">Tuỳ chọn</Badge>}
         </div>

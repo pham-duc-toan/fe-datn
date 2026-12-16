@@ -29,7 +29,10 @@ import { useUrlPage, useUrlState } from "@/lib/use-url-state";
 function DepositForm() {
   const router = useRouter();
   const qc = useQueryClient();
-  const providers = useQuery({ queryKey: ["providers"], queryFn: () => api<{ providers: string[] }>("/payments/deposits/providers") });
+  const providers = useQuery({
+    queryKey: ["providers"],
+    queryFn: () => api<{ providers: string[]; minVnd: number; maxVnd: number }>("/payments/deposits/providers"),
+  });
   const [amount, setAmount] = useState("500000");
   const [provider, setProvider] = useState<string>("");
   const [key, setKey] = useState(() => newIdempotencyKey());
@@ -84,11 +87,15 @@ function DepositForm() {
       <Card>
         <CardHeader>
           <CardTitle>Nạp tiền vào ví người thuê</CardTitle>
-          <CardDescription>Tiền nạp dùng để ký quỹ dự án. Mỗi lần nạp 10.000 – 500.000.000đ.</CardDescription>
+          {providers.data && providers.data.maxVnd > 0 && (
+            <CardDescription>
+              Mỗi lần nạp {formatVnd(providers.data.minVnd)} – {formatVnd(providers.data.maxVnd)}
+            </CardDescription>
+          )}
         </CardHeader>
         <CardContent className="space-y-4">
           <Field label="Số tiền (đồng)">
-            <Input type="number" min={0} step={1000} value={amount} onChange={(e) => setAmount(e.target.value)} />
+            <Input type="number" min={providers.data?.minVnd ?? 0} max={providers.data?.maxVnd || undefined} step={1000} value={amount} onChange={(e) => setAmount(e.target.value)} />
           </Field>
           <div className="flex flex-wrap gap-1.5">
             {[200000, 500000, 1000000, 5000000].map((v) => (

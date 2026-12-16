@@ -44,7 +44,6 @@ export const NAV: Record<Role, NavGroup[]> = {
     {
       title: "Tài khoản",
       items: [
-        { href: "/tai-khoan/ho-so", label: "Thông tin cá nhân", icon: BadgeCheck },
         { href: "/tai-khoan/xac-minh", label: "Xác minh danh tính", icon: Fingerprint },
       ],
     },
@@ -64,7 +63,6 @@ export const NAV: Record<Role, NavGroup[]> = {
         { href: "/viec-cua-toi", label: "Bài làm của tôi", icon: ListChecks },
         { href: "/vi", label: "Ví & thu nhập", icon: Wallet },
         { href: "/cap-do", label: "Cấp độ & xếp hạng", icon: Trophy },
-        { href: "/tai-khoan/ho-so", label: "Thông tin cá nhân", icon: BadgeCheck },
       ],
     },
     LINK_GROUP,

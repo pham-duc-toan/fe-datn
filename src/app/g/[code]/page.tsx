@@ -302,7 +302,7 @@ function FailWarning({ page }: { page: GatePage }) {
       <TriangleAlert />
       <AlertTitle>Đọc kỹ trước khi trả lời</AlertTitle>
       <AlertDescription>
-        Trong các câu có câu kiểm tra. Trả lời chưa đạt thì bạn được làm bài khác; trượt {page.maxFailsBeforeBlock} lần thì IP của bạn bị chặn {formatDuration(page.blockSeconds)}.
+        Trong các câu có câu kiểm tra. Trả lời chưa đạt thì bạn được làm bài khác; trượt {page.maxFailsBeforeBlock} lần liên tiếp thì IP của bạn bị chặn {formatDuration(page.blockSeconds)}.
       </AlertDescription>
     </Alert>
   );
@@ -316,7 +316,7 @@ function FailureCard({ failure, page, busy, onRetry }: { failure: Failure; page:
           <ShieldAlert className="mx-auto size-10 text-destructive" />
           <CardTitle>Bạn tạm thời bị chặn</CardTitle>
           <CardDescription>
-            Bạn đã trả lời chưa đạt {page.maxFailsBeforeBlock} lần.{" "}
+            Bạn đã trả lời chưa đạt {page.maxFailsBeforeBlock} lần liên tiếp.{" "}
             {failure.until ? `Có thể thử lại sau ${new Date(failure.until).toLocaleString("vi-VN")}.` : `Có thể thử lại sau ${formatDuration(page.blockSeconds)}.`}
           </CardDescription>
         </CardHeader>

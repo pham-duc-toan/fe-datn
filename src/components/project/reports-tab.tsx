@@ -33,9 +33,9 @@ function asSample(r: ReportedSample): Sample {
   };
 }
 
-/** "Ảnh hỏng ×3 · Câu hỏi không rõ ×1" */
+/** "Câu hỏng / không mở được · Không rõ cách gán" — số lượt nằm ở cột riêng. */
 function reasonsText(r: ReportedSample): string {
-  return r.reasons.map((x) => `${REPORT_REASON[x.reason] ?? x.reason} ×${x.count}`).join(" · ");
+  return r.reasons.map((x) => REPORT_REASON[x.reason] ?? x.reason).join(" · ");
 }
 
 export function ReportsTab({ project: p }: { project: Project }) {

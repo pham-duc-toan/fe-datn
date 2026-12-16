@@ -30,7 +30,7 @@ function UserRow({ u, done }: { u: U; done: () => void }) {
         <TableCell className="pl-4">
           <div className="font-medium">{u.displayName} {u.username && <span className="text-xs font-normal text-muted-foreground">@{u.username}</span>}</div>
           <div className="flex items-center gap-1 text-xs text-muted-foreground">
-            {u.email} <CopyButton value={u.userId} />
+            {u.email} <CopyButton value={u.email} />
           </div>
         </TableCell>
         <TableCell className="text-sm">{roleLabels(u.roles).join(", ")}</TableCell>
