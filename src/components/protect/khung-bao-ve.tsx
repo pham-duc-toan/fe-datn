@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { EyeOff } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { EyeOff, Maximize } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { debuggerBiDung, devtoolsDangMo } from "./do-devtools";
+import { batToanManHinh, boQuaRoiTrang, choKhongCoDevtools, dangKy, layTrangThai, layTrangThaiServer } from "./trang-thai-bao-ve";
 
 /**
  * KHUNG BẢO VỆ (C24, kiến trúc 3.73) — chế độ làm bài "phòng thi" cho trang làm bài, bài test đầu vào, trang vượt link.
@@ -11,11 +12,12 @@ import { debuggerBiDung, devtoolsDangMo } from "./do-devtools";
  * ĐÂY LÀ LỚP RĂN ĐE, KHÔNG PHẢI BẢO MẬT TUYỆT ĐỐI. Trang web không thể chặn quay màn hình, điện thoại chụp màn hình,
  * DevTools mở từ menu trình duyệt, tắt JavaScript hay trình duyệt khác. Mục tiêu: khó lấy dữ liệu hàng loạt bằng thao tác thường.
  *
- * Gồm: che nội dung khi cửa sổ mất focus hoặc tab bị ẩn và khi mở công cụ nhà phát triển, chặn chuột phải / kéo thả /
- * chọn chữ / sao chép / in, chặn phím tắt DevTools - xem nguồn - lưu - in.
+ * Gồm: nội dung chỉ hiện khi trang toàn màn hình (nút của trang hoặc F11); che khi cửa sổ mất focus hoặc tab bị ẩn và khi
+ * mở công cụ nhà phát triển; chặn chuột phải trên toàn trang / kéo thả / chọn chữ / sao chép / in, chặn phím tắt DevTools -
+ * xem nguồn - lưu - in. Phần dò dùng chung cho cả trang: `trang-thai-bao-ve.ts`.
  *
  * Chỉ có MỘT kiểu che cho mọi lý do: ẩn hẳn nội dung (không làm mờ), dừng âm thanh / video đang phát, hiện thông báo
- * yêu cầu đóng lại (DevTools) hoặc quay lại (rời trang).
+ * yêu cầu đóng lại (DevTools), bật toàn màn hình, hoặc quay lại (rời trang).
  */
 
 type KetQuaTai = { ok: true; blob: Blob } | { ok: false; http: number };
@@ -30,7 +32,9 @@ const DEM_TOI_DA = 2;
 function taiFile(url: string): Promise<KetQuaTai> {
   const co = DEM.get(url);
   if (co) return co;
-  const p: Promise<KetQuaTai> = fetch(url, { credentials: "omit", cache: "no-store" })
+  // DevTools đang mở thì chờ đóng rồi mới tải: tab Network không thấy link file.
+  const p: Promise<KetQuaTai> = choKhongCoDevtools()
+    .then(() => fetch(url, { credentials: "omit", cache: "no-store" }))
     .then(async (res): Promise<KetQuaTai> => (res.ok ? { ok: true, blob: await res.blob() } : { ok: false, http: res.status }))
     .catch((): KetQuaTai => ({ ok: false, http: 0 }));
   DEM.set(url, p);
@@ -99,16 +103,6 @@ export function CanvasImage({ src, onError, className }: { src: string; onError?
   return <canvas ref={ref} className={cn("mx-auto max-h-[70vh] max-w-full rounded-md border object-contain", className)} />;
 }
 
-const PHIM_CHAN = (e: KeyboardEvent): boolean => {
-  const k = e.key.toLowerCase();
-  const ctrl = e.ctrlKey || e.metaKey;
-  if (e.key === "F12") return true;
-  if (ctrl && e.shiftKey && (k === "i" || k === "j" || k === "c")) return true;
-  if (ctrl && (k === "u" || k === "s" || k === "p")) return true;
-  if (e.metaKey && e.altKey && (k === "i" || k === "j" || k === "c" || k === "u")) return true;
-  return false;
-};
-
 export function KhungBaoVe({
   children,
   allowSelect = false,
@@ -119,80 +113,15 @@ export function KhungBaoVe({
   allowSelect?: boolean;
   className?: string;
 }) {
-  const [che, setChe] = useState(false);
-  const [devtools, setDevtools] = useState(false);
-  const cheTam = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const tt = useSyncExternalStore(dangKy, layTrangThai, layTrangThaiServer);
+  const lyDo: "devtools" | "toanManHinh" | "roiTrang" | null = tt.devtools ? "devtools" : !tt.toanManHinh ? "toanManHinh" : tt.roiTrang ? "roiTrang" : null;
+  const an = lyDo !== null;
   const noiDung = useRef<HTMLDivElement>(null);
-  const an = che || devtools;
 
   // Ẩn hình thôi thì tiếng vẫn phát: dừng mọi âm thanh / video trong khung.
   useEffect(() => {
     if (an) noiDung.current?.querySelectorAll<HTMLMediaElement>("audio, video").forEach((m) => m.pause());
   }, [an]);
-
-  // Che khi mất focus / tab ẩn / bấm PrintScreen.
-  useEffect(() => {
-    const kiem = () => setChe(document.visibilityState === "hidden" || !document.hasFocus());
-    const roi = () => setChe(true);
-    window.addEventListener("blur", roi);
-    window.addEventListener("focus", kiem);
-    document.addEventListener("visibilitychange", kiem);
-    const phim = (e: KeyboardEvent) => {
-      if (PHIM_CHAN(e)) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    };
-    const phimLen = (e: KeyboardEvent) => {
-      if (e.key === "PrintScreen") {
-        try {
-          void navigator.clipboard?.writeText("").catch(() => undefined);
-        } catch {
-          /* trình duyệt không cho ghi clipboard — vẫn che 2 giây */
-        }
-        setChe(true);
-        if (cheTam.current) clearTimeout(cheTam.current);
-        cheTam.current = setTimeout(kiem, 2000);
-      }
-    };
-    window.addEventListener("keydown", phim, true);
-    window.addEventListener("keyup", phimLen, true);
-    const truocIn = () => setChe(true);
-    window.addEventListener("beforeprint", truocIn);
-    window.addEventListener("afterprint", kiem);
-    kiem();
-    return () => {
-      window.removeEventListener("blur", roi);
-      window.removeEventListener("focus", kiem);
-      document.removeEventListener("visibilitychange", kiem);
-      window.removeEventListener("keydown", phim, true);
-      window.removeEventListener("keyup", phimLen, true);
-      window.removeEventListener("beforeprint", truocIn);
-      window.removeEventListener("afterprint", kiem);
-      if (cheTam.current) clearTimeout(cheTam.current);
-    };
-  }, []);
-
-  // Dò DevTools đang mở: LỚP PHỤ YẾU (không phải bảo mật). Hai tín hiệu: (1) cửa sổ bị chiếm thêm chỗ (DevTools gắn vào
-  // cửa sổ) — chỉ báo khi lệch giữ ổn định từ 1 giây trở lên và đã bù zoom trình duyệt; (2) bẫy `debugger` đo thời gian
-  // (chỉ dừng khi DevTools mở). DevTools mở ở cửa sổ riêng, tắt JavaScript hay trình duyệt khác vẫn qua được.
-  useEffect(() => {
-    const dpr0 = window.devicePixelRatio || 1;
-    let nenDoc = Infinity;
-    let lienTiep = 0;
-    const kiem = () => {
-      const zoom = (window.devicePixelRatio || 1) / dpr0;
-      nenDoc = Math.min(nenDoc, window.outerHeight - window.innerHeight * zoom);
-      const lech = devtoolsDangMo({ outerW: window.outerWidth, innerW: window.innerWidth, outerH: window.outerHeight, innerH: window.innerHeight, zoom }, nenDoc);
-      lienTiep = lech ? lienTiep + 1 : 0;
-      const t0 = performance.now();
-      debugger;
-      const dung = debuggerBiDung(performance.now() - t0);
-      setDevtools(dung || lienTiep >= 2);
-    };
-    const nhip = setInterval(kiem, 500);
-    return () => clearInterval(nhip);
-  }, []);
 
   const chan = (e: { preventDefault: () => void }) => e.preventDefault();
   return (
@@ -218,12 +147,28 @@ export function KhungBaoVe({
         {children}
       </div>
       {an && (
-        <div onClick={() => setChe(false)} role="alert" className="absolute inset-0 z-50 flex flex-col items-center justify-center rounded-md border bg-background text-center">
+        <div
+          onClick={lyDo === "roiTrang" ? boQuaRoiTrang : undefined}
+          role="alert"
+          className="absolute inset-0 z-50 flex flex-col items-center justify-center rounded-md border bg-background text-center"
+        >
           {/* sticky: nội dung cao hơn màn hình thì thông báo vẫn nằm trong tầm nhìn. */}
           <div className="sticky top-4 bottom-4 flex flex-col items-center gap-2 p-4">
-            <EyeOff className="size-6" />
-            <p className="font-medium">{devtools ? "Đóng công cụ nhà phát triển để tiếp tục" : "Quay lại để tiếp tục làm bài"}</p>
-            <p className="text-sm text-muted-foreground">{devtools ? "Bài làm của bạn vẫn được giữ." : "Đồng hồ làm bài vẫn chạy."}</p>
+            {lyDo === "toanManHinh" ? (
+              <>
+                <Maximize className="size-6" />
+                <p className="font-medium">Bật toàn màn hình để xem nội dung</p>
+                <Button size="sm" onClick={batToanManHinh}>
+                  <Maximize /> Toàn màn hình
+                </Button>
+              </>
+            ) : (
+              <>
+                <EyeOff className="size-6" />
+                <p className="font-medium">{lyDo === "devtools" ? "Đóng công cụ nhà phát triển để tiếp tục" : "Quay lại để tiếp tục làm bài"}</p>
+                <p className="text-sm text-muted-foreground">{lyDo === "devtools" ? "Bài làm của bạn vẫn được giữ." : "Đồng hồ làm bài vẫn chạy."}</p>
+              </>
+            )}
           </div>
         </div>
       )}
